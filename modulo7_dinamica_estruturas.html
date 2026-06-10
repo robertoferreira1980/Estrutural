@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 7 — Dinâmica das Estruturas e Análise Sísmica</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141018;--paper:#f4f0fc;--cream:#e8e0f4;--accent:#4a1a6a;--accent2:#8a3aaa;
+    --gold:#c8953a;--rust:#aa3a1a;--muted:#5a4870;--border:#b090c8;--highlight:#f0e8ff;
+    --green:#1a5a2a;--blue:#1a3a7a;--code-bg:#0c0810;--code-text:#d8c8f8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+  .course-header{background:linear-gradient(150deg,#1a0828 0%,#4a1a6a 55%,#200c3a 100%);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'≈≈≈';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:9rem;color:rgba(255,255,255,0.04);font-family:'JetBrains Mono',monospace;letter-spacing:0.3em;}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#c0a0e0;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#7a5a9a;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:70%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+  p{margin-bottom:1.1rem;color:#1a1028;}
+  p+p{text-indent:1.5rem;}
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#ece4f8;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0ec;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#e8f4ea;border-left:4px solid var(--green);}
+  .callout.insight .callout-label{color:var(--green);}
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.91rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#5a3a8a;font-size:0.82rem;}
+  .formula-block strong{color:#d0a8ff;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+  /* RESPONSE SPECTRUM VISUAL */
+  .spectrum-zones{display:flex;gap:0;margin:1.5rem 0;border:1px solid var(--border);border-radius:2px;overflow:hidden;}
+  .sz{flex:1;padding:0.9rem;text-align:center;font-size:0.8rem;border-right:1px solid var(--border);}
+  .sz:last-child{border-right:none;}
+  .sz-label{font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;margin-bottom:0.3rem;}
+  .sz1{background:#fdf0e8;} .sz1 .sz-label{color:var(--rust);}
+  .sz2{background:#fef8ec;} .sz2 .sz-label{color:#8a6010;}
+  .sz3{background:#eaf2f8;} .sz3 .sz-label{color:var(--blue);}
+  .sz-desc{color:var(--muted);font-size:0.72rem;line-height:1.4;}
+  /* MODAL TABLE */
+  .modal-visual{background:var(--cream);border:1px solid var(--border);padding:1.5rem;margin:1.5rem 0;border-radius:2px;}
+  .modal-title{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;}
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#4a2a6a;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #1a0830;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#080410;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#0a180a;color:#5ad060;border:1px solid #1a3018;}
+  .level-medio{background:#1a1408;color:#e0a840;border:1px solid#382c10;}
+  .level-avancado{background:#1a0810;color:#e070a0;border:1px solid #381028;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#d0b8f8;margin-bottom:0.8rem;}
+  .exercise p{color:#8070b0;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#040208;border-color:var(--accent);}
+  .exercise-data{background:#040208;border:1px solid #1a0830;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#3a2858;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #2a1050;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#0a0418;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#030108;border:1px solid #1a0838;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#6a50a0;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#020006;border-color:#1a0858;font-size:0.80rem;}
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}.course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}.exercises-section{padding:2rem 1.5rem;}
+    .spectrum-zones{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 7</h1>
+  <h2>Dinâmica das Estruturas e Análise Sísmica</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">30 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Avançado</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulos 2 e 6</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">07 / 10</span></div>
+  </div>
+</header>
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Sistema de 1 GDL — Equação de Movimento e Resposta</a></li>
+      <li><a href="#sec2">Resposta a Cargas Harmônicas — Ressonância</a></li>
+      <li><a href="#sec3">Sistemas de N GDL — Análise Modal</a></li>
+      <li><a href="#sec4">Superposição Modal — CQC e SRSS</a></li>
+      <li><a href="#sec5">Espectro de Resposta — Teoria e Construção</a></li>
+      <li><a href="#sec6">Análise Sísmica — NBR 15421:2006</a></li>
+      <li><a href="#sec7">Vibrações em Passarelas, Chaminés e Máquinas</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">〜 Mensagem do Módulo</span>
+      <p style="margin:0">A dinâmica estrutural revela um aspecto que a análise estática não enxerga: as estruturas têm <em>memória</em> e <em>personalidade própria</em>. A frequência natural de uma estrutura é a assinatura que determina como ela responde a qualquer excitação. Uma estrutura pode ser perfeitamente segura sob cargas estáticas e entrar em colapso sob cargas dinâmicas menores — se a frequência de excitação coincidir com a natural. Isso é a ressonância, e dominar esse conceito é essencial para qualquer engenheiro estrutural moderno.</p>
+    </div>
+  </div>
+
+  <!-- SEC 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 7.1</span>
+    <h2 class="section-title">Sistema de 1 GDL — Equação de Movimento e Resposta</h2>
+
+    <h3 class="subsection-title">7.1.1 O Modelo Massa-Mola-Amortecedor</h3>
+    <p>O sistema de 1 grau de liberdade (1 GDL) é o modelo fundamental da dinâmica estrutural. Qualquer estrutura complexa, no primeiro modo de vibração, comporta-se de forma equivalente a um sistema massa-mola-amortecedor. Compreender profundamente esse modelo simples é a chave para interpretar análises dinâmicas de qualquer complexidade.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equação de Movimento — Sistema 1 GDL</span>
+      <strong>m·ẍ(t) + c·ẋ(t) + k·x(t) = F(t)</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  m = massa [kg] — inércia: resistência à mudança de velocidade</span>
+      <span class="comment">  c = amortecimento viscoso [N·s/m] — dissipação de energia</span>
+      <span class="comment">  k = rigidez [N/m] — força restauradora elástica</span>
+      <span class="comment">  F(t) = força de excitação [N]</span>
+      <br>
+      <span class="comment">PARÂMETROS MODAIS DERIVADOS:</span>
+      <strong>ωn = √(k/m)             [rad/s] → frequência natural circular</strong>
+      <strong>fn = ωn/(2π)            [Hz]    → frequência natural em hertz</strong>
+      <strong>Tn = 1/fn = 2π/ωn      [s]     → período natural</strong>
+      <strong>ξ  = c/(2·m·ωn)        [−]     → razão de amortecimento (fração do crítico)</strong>
+      <strong>ωd = ωn·√(1−ξ²)        [rad/s] → frequência amortecida</strong>
+      <br>
+      <span class="comment">AMORTECIMENTO CRÍTICO: ccr = 2·m·ωn = 2√(km)</span>
+      <span class="comment">ξ&lt;1: sub-amortecido (estruturas civis — oscila antes de parar)</span>
+      <span class="comment">ξ=1: criticamente amortecido (retorna ao equilíbrio sem oscilar)</span>
+      <span class="comment">ξ&gt;1: super-amortecido (retorno lento sem oscilação)</span>
+    </div>
+
+    <h3 class="subsection-title">7.1.2 Valores de Amortecimento para Estruturas Civis</h3>
+    <table class="data-table">
+      <thead><tr><th>Tipo de Estrutura</th><th>ξ (típico)</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td>Aço soldado (edifícios altos)</td><td>0,01–0,02</td><td>Amortecimento muito baixo — crítico</td></tr>
+        <tr><td>Aço aparafusado</td><td>0,02–0,03</td><td>Ligações adicionam amortecimento</td></tr>
+        <tr><td>Concreto armado</td><td>0,03–0,05</td><td>Fissuração aumenta dissipação</td></tr>
+        <tr><td>Concreto armado com alvenaria</td><td>0,05–0,07</td><td>Paredes contribuem</td></tr>
+        <tr><td>Madeira</td><td>0,05–0,08</td><td>Material naturalmente mais dissipativo</td></tr>
+        <tr><td>Passarelas metálicas</td><td>0,003–0,01</td><td>Verificar vibração por pedestres</td></tr>
+        <tr><td>Pontes (concreto)</td><td>0,02–0,05</td><td>NBR 15421 usa 5% por padrão</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">7.1.3 Vibração Livre Amortecida — Solução Analítica</h3>
+    <div class="formula-block">
+      <span class="formula-label">Vibração Livre Amortecida (F=0, condições iniciais x₀ e ẋ₀)</span>
+      <strong>x(t) = e^(−ξωnt) · [x₀·cos(ωd·t) + (ẋ₀+ξωn·x₀)/ωd · sin(ωd·t)]</strong>
+      <br>
+      <span class="comment">DECREMENTO LOGARÍTMICO — medição experimental de ξ:</span>
+      <strong>δ = ln(xₙ/xₙ₊₁) = 2πξ/√(1−ξ²) ≈ 2πξ  (para ξ &lt;&lt; 1)</strong>
+      <span class="comment">→ Medir amplitudes de picos consecutivos e aplicar: ξ = δ/(2π)</span>
+      <span class="comment">→ Método experimental fundamental para calibração de modelos numéricos</span>
+      <br>
+      <span class="comment">TEMPO DE DECAIMENTO (amplitude reduz para 5% do valor inicial):</span>
+      <strong>t₅% = −ln(0,05)/(ξ·ωn) = 3,0/(ξ·ωn)   [s]</strong>
+      <span class="comment">Ex: edifício de aço fn=0,5Hz, ξ=0,02: t₅%=3,0/(0,02·π)=47,7s — oscila muito!</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 7.2</span>
+    <h2 class="section-title">Resposta a Cargas Harmônicas — Ressonância</h2>
+
+    <h3 class="subsection-title">7.2.1 Fator de Amplificação Dinâmica (DAF)</h3>
+    <p>Quando uma estrutura é submetida a uma força harmônica F(t) = F₀·sin(Ωt), a resposta em regime permanente também é harmônica com a mesma frequência Ω da excitação, mas com amplitude amplificada (ou reduzida) em relação à resposta estática x_est = F₀/k. A razão entre a amplitude dinâmica e a estática é o <strong>Fator de Amplificação Dinâmica (DAF)</strong>.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Fator de Amplificação Dinâmica — D(r,ξ)</span>
+      <strong>D = X / x_est = 1 / √[(1−r²)² + (2ξr)²]</strong>
+      <span class="comment">onde r = Ω/ωn = razão de frequências (frequência de excitação / frequência natural)</span>
+      <br>
+      <span class="comment">COMPORTAMENTO POR REGIÃO:</span>
+      <strong>r &lt;&lt; 1 (excitação lenta): D → 1,0  → resposta quasi-estática</strong>
+      <strong>r = 1 (RESSONÂNCIA):    D = 1/(2ξ)  → amplificação máxima!</strong>
+      <strong>r &gt;&gt; 1 (excitação rápida): D → 0   → estrutura não acompanha</strong>
+      <br>
+      <span class="comment">AMPLIFICAÇÃO NA RESSONÂNCIA (r=1):</span>
+      <strong>D_max = 1/(2ξ)  → para ξ=0,05: D=10; para ξ=0,01: D=50!</strong>
+      <span class="comment">→ Uma força harmônica pode ser 10 a 50× mais danosa que a mesma força estática</span>
+      <span class="comment">→ Regra de projeto: manter fn da estrutura longe da frequência de excitação</span>
+      <strong>Critério prático: r &lt; 0,5 OU r &gt; 1,5  (afastar ao menos 50% de ωn)</strong>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+        <text x="180" y="18" font-family="JetBrains Mono" font-size="10" fill="#4a1a6a" font-weight="bold">FATOR DE AMPLIFICAÇÃO DINÂMICA D(r,ξ)</text>
+        <!-- Eixos -->
+        <line x1="60" y1="240" x2="560" y2="240" stroke="#4a1a6a" stroke-width="1.5"/>
+        <line x1="60" y1="20" x2="60" y2="240" stroke="#4a1a6a" stroke-width="1.5"/>
+        <!-- Labels -->
+        <text x="290" y="258" font-family="JetBrains Mono" font-size="9" fill="#5a4870">r = Ω/ωn</text>
+        <text x="8" y="140" font-family="JetBrains Mono" font-size="9" fill="#5a4870" transform="rotate(-90,20,140)">D (amplif.)</text>
+        <!-- Grid lines -->
+        <line x1="60" y1="190" x2="560" y2="190" stroke="#e0d8f0" stroke-width="0.5"/>
+        <line x1="60" y1="140" x2="560" y2="140" stroke="#e0d8f0" stroke-width="0.5"/>
+        <line x1="310" y1="20" x2="310" y2="240" stroke="#e0d8f0" stroke-width="0.5" stroke-dasharray="4,3"/>
+        <text x="304" y="252" font-family="JetBrains Mono" font-size="8" fill="#4a1a6a">r=1</text>
+        <text x="54" y="244" font-family="JetBrains Mono" font-size="8" fill="#5a4870">0</text>
+        <text x="54" y="193" font-family="JetBrains Mono" font-size="8" fill="#5a4870">1</text>
+        <text x="54" y="143" font-family="JetBrains Mono" font-size="8" fill="#5a4870">2</text>
+        <!-- Curva ξ=0.05 -->
+        <path d="M60,190 Q180,188 260,175 Q290,155 310,68 Q330,145 360,178 Q420,200 560,210" stroke="#4a1a6a" stroke-width="2" fill="none"/>
+        <text x="270" y="60" font-family="JetBrains Mono" font-size="8" fill="#4a1a6a">ξ=0.05 (D=10)</text>
+        <!-- Curva ξ=0.10 -->
+        <path d="M60,190 Q200,188 270,178 Q300,160 310,115 Q325,152 360,172 Q430,192 560,205" stroke="#8a3aaa" stroke-width="2" fill="none"/>
+        <text x="360" y="168" font-family="JetBrains Mono" font-size="8" fill="#8a3aaa">ξ=0.10</text>
+        <!-- Curva ξ=0.20 -->
+        <path d="M60,190 Q220,188 280,182 Q305,168 310,148 Q325,158 380,175 Q450,188 560,200" stroke="#c8953a" stroke-width="2" fill="none"/>
+        <text x="420" y="178" font-family="JetBrains Mono" font-size="8" fill="#c8953a">ξ=0.20</text>
+        <!-- Linha estática D=1 -->
+        <line x1="60" y1="190" x2="560" y2="190" stroke="#888" stroke-width="0.8" stroke-dasharray="5,3"/>
+        <!-- Zona de ressonância -->
+        <rect x="260" y="20" width="100" height="220" fill="#aa3a1a" opacity="0.05"/>
+        <text x="270" y="235" font-family="JetBrains Mono" font-size="7.5" fill="#aa3a1a">EVITAR</text>
+      </svg>
+      <p class="diagram-caption">Figura 7.1 — Fator de amplificação dinâmica D vs. razão de frequências r para diferentes valores de amortecimento ξ. A região de ressonância (r≈1) deve ser evitada no projeto.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 7.3</span>
+    <h2 class="section-title">Sistemas de N GDL — Análise Modal</h2>
+
+    <h3 class="subsection-title">7.3.1 Equação de Movimento Matricial</h3>
+    <div class="formula-block">
+      <span class="formula-label">Equação de Movimento — Sistema de N GDL</span>
+      <strong>[M]·{ẍ} + [C]·{ẋ} + [K]·{x} = {F(t)}</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  [M] = matriz de massa (N×N) — concentrada ou consistente</span>
+      <span class="comment">  [C] = matriz de amortecimento — geralmente modelo de Rayleigh</span>
+      <span class="comment">  [K] = matriz de rigidez (N×N) — do Método das Rigidezes</span>
+      <span class="comment">  {F(t)} = vetor de forças externas</span>
+      <br>
+      <span class="comment">MATRIZ DE MASSA CONCENTRADA (lumped mass):</span>
+      <strong>[M] = diag{m₁, m₂, ..., mₙ}  (diagonal — mais simples)</strong>
+      <span class="comment">MATRIZ DE MASSA CONSISTENTE: [M] = ∫[N]ᵀρ[N]dV (mais precisa)</span>
+      <br>
+      <span class="comment">AMORTECIMENTO DE RAYLEIGH (proporcional à massa e à rigidez):</span>
+      <strong>[C] = α[M] + β[K]</strong>
+      <strong>α = 2ωᵢωⱼ(ξⱼωᵢ−ξᵢωⱼ)/(ωᵢ²−ωⱼ²)</strong>
+      <strong>β = 2(ξᵢωᵢ−ξⱼωⱼ)/(ωᵢ²−ωⱼ²)</strong>
+      <span class="comment">Calibrar com ξ desejado nos modos i e j (geralmente 1° e 3° modo)</span>
+    </div>
+
+    <h3 class="subsection-title">7.3.2 Problema de Autovalores — Frequências e Modos Naturais</h3>
+    <p>As frequências naturais e os modos de vibração de uma estrutura são obtidos pela solução do problema de autovalores livre não amortecido. Esta é a informação fundamental da análise dinâmica — toda resposta transiente pode ser expressa como superposição dos modos naturais.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Problema de Autovalores — Frequências e Modos</span>
+      <span class="comment">Para vibração livre não amortecida: {x}={φ}·e^(iωt)</span>
+      <strong>([K] − ω²[M])·{φ} = {0}</strong>
+      <span class="comment">→ Condição: det([K]−ω²[M]) = 0 → N autovalores ω₁² ≤ ω₂² ≤ ... ≤ ωₙ²</span>
+      <span class="comment">→ N autovetores {φ₁}, {φ₂}, ..., {φₙ} (modos de vibração)</span>
+      <br>
+      <span class="comment">PROPRIEDADES DE ORTOGONALIDADE DOS MODOS:</span>
+      <strong>{φᵢ}ᵀ[M]{φⱼ} = 0  para i ≠ j  (ortogonalidade em relação à massa)</strong>
+      <strong>{φᵢ}ᵀ[K]{φⱼ} = 0  para i ≠ j  (ortogonalidade em relação à rigidez)</strong>
+      <strong>{φᵢ}ᵀ[M]{φᵢ} = Mᵢ  (massa modal do modo i)</strong>
+      <strong>{φᵢ}ᵀ[K]{φᵢ} = Kᵢ = ωᵢ²·Mᵢ  (rigidez modal)</strong>
+      <br>
+      <span class="comment">NORMALIZAÇÃO: convenção mais comum é normalizar pela massa (φᵢᵀMφᵢ=1)</span>
+      <span class="comment">→ Facilita a superposição modal e a análise espectral</span>
+    </div>
+
+    <h3 class="subsection-title">7.3.3 Massa Modal Participante — Critério de Truncamento</h3>
+    <div class="formula-block">
+      <span class="formula-label">Massa Modal Participante — Importância Relativa dos Modos</span>
+      <strong>Γᵢ = {φᵢ}ᵀ·[M]·{1} / ({φᵢ}ᵀ·[M]·{φᵢ}) = fator de participação modal</strong>
+      <strong>mᵢ* = Γᵢ² · ({φᵢ}ᵀ[M]{φᵢ}) = massa modal efetiva do modo i</strong>
+      <br>
+      <span class="comment">SOMA: Σmᵢ* = m_total  (soma de todos os modos = massa total)</span>
+      <br>
+      <span class="comment">CRITÉRIO DE TRUNCAMENTO (NBR 15421 e ASCE 7):</span>
+      <strong>Incluir modos suficientes até Σmᵢ* ≥ 90% da massa total em cada direção</strong>
+      <span class="comment">→ Garante que os modos mais importantes estejam incluídos</span>
+      <span class="comment">→ Para edifícios regulares: geralmente 3–5 modos bastam</span>
+      <span class="comment">→ Para estruturas irregulares ou torsionais: pode exigir 10–20 modos</span>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Interpretação Física dos Modos de Vibração</span>
+      <p style="margin:0"><strong>1° Modo:</strong> translação predominante na direção mais flexível — menor frequência, mais energético. Para edifícios: translação horizontal no sentido do menor I.<br>
+      <strong>2° Modo:</strong> translação na direção perpendicular ao 1°.<br>
+      <strong>3° Modo:</strong> torção da planta em relação ao eixo vertical — frequência maior.<br>
+      <strong>Modos superiores:</strong> flexão em "S", movimentos locais de pavimentos. Frequência alta, participação de massa baixa — geralmente negligenciáveis para cargas sísmicas e de vento.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 7.4</span>
+    <h2 class="section-title">Superposição Modal — CQC e SRSS</h2>
+
+    <h3 class="subsection-title">7.4.1 Desacoplamento das Equações Modais</h3>
+    <p>A propriedade de ortogonalidade dos modos permite transformar o sistema acoplado de N equações em N sistemas de 1 GDL independentes. Cada equação modal tem a mesma forma da equação de 1 GDL estudada na Seção 7.1:</p>
+    <div class="formula-block">
+      <span class="formula-label">Superposição Modal — Desacoplamento</span>
+      <span class="comment">Transformação modal: {x(t)} = [Φ]{q(t)} = Σ {φᵢ}·qᵢ(t)</span>
+      <span class="comment">Substituindo na equação de movimento e usando ortogonalidade:</span>
+      <strong>q̈ᵢ + 2ξᵢωᵢ·q̇ᵢ + ωᵢ²·qᵢ = Γᵢ·f(t)  para cada modo i</strong>
+      <span class="comment">→ N equações de 1 GDL independentes! (desacoplamento)</span>
+      <span class="comment">→ Resolver cada equação modal separadamente (solução de 1 GDL)</span>
+      <span class="comment">→ Superpor: {x(t)} = Σ {φᵢ}·qᵢ(t)</span>
+    </div>
+
+    <h3 class="subsection-title">7.4.2 Combinação de Máximos — CQC e SRSS</h3>
+    <p>Na análise espectral, calculamos o valor máximo da resposta em cada modo, mas os máximos de diferentes modos não ocorrem no mesmo instante. Portanto, não podemos somar diretamente — usamos métodos estatísticos de combinação:</p>
+    <div class="formula-block">
+      <span class="formula-label">Combinações CQC e SRSS — Fórmulas e Critérios de Uso</span>
+      <span class="comment">SRSS — Square Root of Sum of Squares (mais simples):</span>
+      <strong>r_max = √(Σ rᵢ²)  (raiz da soma dos quadrados)</strong>
+      <span class="comment">Válido quando os modos têm frequências bem separadas (ωⱼ/ωᵢ &gt; 1,1)</span>
+      <span class="comment">Erro quando modos são próximos em frequência (subestima a resposta real)</span>
+      <br>
+      <span class="comment">CQC — Complete Quadratic Combination (mais precisa):</span>
+      <strong>r_max = √(ΣΣ ρᵢⱼ·rᵢ·rⱼ)</strong>
+      <strong>ρᵢⱼ = 8ξ²(1+rᵢⱼ)rᵢⱼ^(3/2) / [(1−rᵢⱼ²)² + 4ξ²rᵢⱼ(1+rᵢⱼ)²]</strong>
+      <span class="comment">  rᵢⱼ = ωᵢ/ωⱼ (razão de frequências entre modos i e j)</span>
+      <span class="comment">  ρᵢⱼ = coeficiente de correlação entre modos i e j</span>
+      <span class="comment">Nota: ρᵢᵢ = 1 (autotermos) e ρᵢⱼ → 0 para modos muito separados → CQC → SRSS</span>
+      <br>
+      <span class="comment">REGRA PRÁTICA:</span>
+      <strong>Usar SRSS quando todos os modos têm frequências afastadas (&gt;10%)</strong>
+      <strong>Usar CQC sempre que houver modos próximos — é o padrão atual</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 7.5</span>
+    <h2 class="section-title">Espectro de Resposta — Teoria e Construção</h2>
+
+    <h3 class="subsection-title">7.5.1 O Que é um Espectro de Resposta?</h3>
+    <p>O espectro de resposta é a ferramenta mais poderosa da análise dinâmica de estruturas. Para um dado sinal de excitação (como um registro sísmico), o espectro de resposta fornece o <em>valor máximo da resposta</em> de sistemas de 1 GDL com diferentes períodos T e amortecimento ξ. É uma "biblioteca" que condensa toda a informação dinâmica da excitação em uma curva facilmente utilizável no projeto.</p>
+
+    <div class="spectrum-zones">
+      <div class="sz sz1">
+        <div class="sz-label">Período Curto</div>
+        <div class="sz-desc">T &lt; TA<br>Aceleração cresce com T. Estruturas rígidas: aceleração espectral alta, deslocamento baixo.</div>
+      </div>
+      <div class="sz sz2">
+        <div class="sz-label">Planalto</div>
+        <div class="sz-desc">TA ≤ T ≤ TB<br>Aceleração constante = máxima. Região mais crítica para estruturas de edifícios usuais.</div>
+      </div>
+      <div class="sz sz3">
+        <div class="sz-label">Período Longo</div>
+        <div class="sz-desc">T &gt; TB<br>Aceleração cai. Estruturas flexíveis (edifícios altos): deslocamentos grandes, aceleração reduzida.</div>
+      </div>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Espectro de Projeto — NBR 15421:2006 (Forma Geral)</span>
+      <span class="comment">ESPECTRO ELÁSTICO (5% de amortecimento):</span>
+      <strong>0 ≤ T ≤ TA:  Sa = ag·[1 + T/TA·(2,5·Ca−1)]</strong>
+      <strong>TA ≤ T ≤ TB: Sa = 2,5·Ca·ag = constante (planalto)</strong>
+      <strong>T &gt; TB:      Sa = 2,5·Ca·ag·(TB/T)         (decaimento)</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  ag = aceleração de pico do solo (mapa de zonamento NBR 15421)</span>
+      <span class="comment">  Ca = coeficiente espectral de curto período (função do tipo de solo)</span>
+      <span class="comment">  TA = 0,2·Ts | TB = Ts = Cv/(2,5·Ca) (período de transição)</span>
+      <br>
+      <span class="comment">ESPECTRO DE PROJETO (reduzido pela ductilidade e sobre-resistência):</span>
+      <strong>Sd = Sa / R   (R = fator de modificação de resposta)</strong>
+      <span class="comment">  R = 8: pórticos especiais de concreto (alta ductilidade)</span>
+      <span class="comment">  R = 4: pórticos intermediários / paredes de concreto</span>
+      <span class="comment">  R = 3: pórticos sem detalhamento especial (não recomendado em Z3/Z4)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 7.6</span>
+    <h2 class="section-title">Análise Sísmica — NBR 15421:2006</h2>
+
+    <h3 class="subsection-title">7.6.1 Zonamento Sísmico Brasileiro</h3>
+    <p>O Brasil possui sismicidade moderada comparada às grandes zonas sísmicas mundiais (Andes, Caribe, Oriente Médio), mas não é desprezível. A NBR 15421 mapeia o território em zonas Z0 a Z4, com acelerações de pico ag de 0 a 0,15g:</p>
+    <table class="data-table">
+      <thead><tr><th>Zona</th><th>ag (g)</th><th>Regiões Típicas</th></tr></thead>
+      <tbody>
+        <tr><td>Z0</td><td>0,000</td><td>Amazônia Central, parte do Pará</td></tr>
+        <tr><td>Z1</td><td>0,025</td><td>Grande parte do Sul e Sudeste: SP, RJ, PR, SC</td></tr>
+        <tr><td>Z2</td><td>0,050</td><td>Interior do Nordeste, Mato Grosso</td></tr>
+        <tr><td>Z3</td><td>0,100</td><td>Nordeste Central: CE, RN, PE interiores</td></tr>
+        <tr><td>Z4</td><td>0,150</td><td>Nordeste: região do Maciço de Baturité (CE)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">7.6.2 Procedimento de Análise — Força Lateral Equivalente</h3>
+    <div class="formula-block">
+      <span class="formula-label">Método da Força Lateral Equivalente — NBR 15421</span>
+      <span class="comment">FORÇA DE BASE SÍSMICA:</span>
+      <strong>V = Cs · W</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  Cs = coeficiente sísmico = Sd(T₁) / g  (aceleração espectral de projeto no período T₁)</span>
+      <span class="comment">  W  = peso sísmico total do edifício (carga permanente + fração da variável)</span>
+      <span class="comment">  T₁ = período fundamental estimado (1° modo)</span>
+      <br>
+      <span class="comment">ESTIMATIVA DO PERÍODO FUNDAMENTAL (NBR 15421 Item 11.3):</span>
+      <strong>T₁ = Ct · hₙ^x</strong>
+      <strong>Ct = 0,073; x = 0,75  (pórtico de concreto armado)</strong>
+      <strong>Ct = 0,085; x = 0,75  (pórtico de aço)</strong>
+      <strong>Ct = 0,049; x = 0,75  (paredes de concreto — mais rígido)</strong>
+      <br>
+      <span class="comment">DISTRIBUIÇÃO VERTICAL DA FORÇA SÍSMICA:</span>
+      <strong>Fₖ = V · (Wₖ·hₖ) / Σ(Wᵢ·hᵢ)</strong>
+      <span class="comment">→ Forças maiores nos andares superiores (distribuição triangular inversa)</span>
+      <br>
+      <span class="comment">VERIFICAÇÃO DE DERIVA DE PISO (NBR 15421 Item 5.3):</span>
+      <strong>Δ = δₓe · Cd / I  ≤  Δa  (deriva admissível)</strong>
+      <span class="comment">  δₓe = deriva elástica do modelo linear</span>
+      <span class="comment">  Cd = fator de amplificação de deflexão (≈ 0,7R)</span>
+      <strong>  Δa = 0,007·h  (edifícios de alvenaria) | 0,010·h (concreto/aço)</strong>
+    </div>
+
+    <h3 class="subsection-title">7.6.3 Classificação do Sistema Estrutural e Fatores R</h3>
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Detalhamento Sísmico — O que Muda na Prática?</span>
+      <p style="margin:0">O fator R só pode ser usado se o edifício for detalhado conforme os requisitos correspondentes. Pórticos especiais de concreto (R=8) exigem: confinamento das zonas plásticas com estribos fechados de alta densidade, armadura mínima superior a edifícios convencionais, emendas de armadura fora das zonas plásticas, e ancoragem reforçada nos nós. No Brasil, muitos projetos usam R=4 (sistemas intermediários) sem o detalhamento correspondente — prática inadequada que seria reprovada em qualquer zona sísmica ativa.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 7.7</span>
+    <h2 class="section-title">Vibrações em Passarelas, Chaminés e Máquinas</h2>
+
+    <h3 class="subsection-title">7.7.1 Vibrações Induzidas por Pedestres em Passarelas</h3>
+    <p>O colapso da passarela do Millennium Bridge em Londres (2000) é o caso mais famoso de ressonância induzida por pedestres. A passarela oscilava lateralmente com frequência próxima à frequência de passo lateral dos pedestres (~1 Hz). O problema foi resolvido com a instalação de 37 amortecedores de massa sintonizada (TMD).</p>
+    <div class="formula-block">
+      <span class="formula-label">Vibrações em Passarelas — Critérios SÉTRA e ISO 10137</span>
+      <span class="comment">FREQUÊNCIA DE PASSO HUMANO:</span>
+      <strong>fs_vertical  = 1,6 a 2,4 Hz  (caminhada normal → passo a ≈2 Hz)</strong>
+      <strong>fs_lateral   = 0,8 a 1,2 Hz  (metade da frequência vertical)</strong>
+      <strong>fs_corrida   = 2,0 a 3,5 Hz</strong>
+      <br>
+      <span class="comment">CRITÉRIO DE CONFORTO (ISO 10137 / SÉTRA):</span>
+      <strong>a_max ≤ 0,5 m/s²  (vertical — uso frequente)</strong>
+      <strong>a_max ≤ 0,1 m/s²  (lateral — muito sensível ao balanço)</strong>
+      <br>
+      <span class="comment">ACELERAÇÃO MÁXIMA DE RESPOSTA (carga harmônica de pedestre):</span>
+      <strong>a_max = F₀ · D / m = (N · C_p · g) · (1/2ξ) / m</strong>
+      <span class="comment">  N = número de pedestres simultâneos</span>
+      <span class="comment">  Cp = coeficiente de força de passo ≈ 0,4 (vertical) | ≈ 0,04 (lateral)</span>
+      <br>
+      <span class="comment">ESTRATÉGIA DE PROJETO:</span>
+      <strong>Opção 1: fn &lt; 1,3 Hz ou fn &gt; 2,3 Hz  (afastar de fs_vertical)</strong>
+      <strong>Opção 2: fn &lt; 0,5 Hz ou fn &gt; 1,2 Hz  (afastar de fs_lateral)</strong>
+      <strong>Opção 3: verificar a_max e instalar TMD se necessário</strong>
+    </div>
+
+    <h3 class="subsection-title">7.7.2 Desprendimento de Vórtices — Chaminés e Mastros</h3>
+    <div class="formula-block">
+      <span class="formula-label">Desprendimento de Vórtices — Número de Strouhal</span>
+      <strong>fv = St · V / D</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  St = número de Strouhal ≈ 0,20 (seção circular)</span>
+      <span class="comment">  V  = velocidade do vento [m/s]</span>
+      <span class="comment">  D  = diâmetro da seção transversal [m]</span>
+      <span class="comment">  fv = frequência de desprendimento de vórtices [Hz]</span>
+      <br>
+      <span class="comment">CONDIÇÃO DE RESSONÂNCIA (lock-in):</span>
+      <strong>fv = fn → V_cr = fn · D / St</strong>
+      <span class="comment">Verificar se V_cr &lt; V_k (velocidade de projeto) → risco de ressonância!</span>
+      <br>
+      <span class="comment">EXEMPLO: chaminé D=1m, fn=0,5Hz</span>
+      <strong>V_cr = 0,5·1/0,20 = 2,5 m/s  (muito baixo → provável lock-in em operação)</strong>
+      <span class="comment">→ Necessário verificar amortecimento disponível (ξ mínimo para evitar amplificação)</span>
+      <span class="comment">→ Solução: espiralizar a chaminé (strakes) para quebrar a correlação dos vórtices</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 7</h2>
+    <span class="ex-subtitle">12 exercícios progressivos — da vibração livre à análise sísmica completa de edifício.</span>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Parâmetros Modais — Sistema 1 GDL</h4>
+      <p>Uma reservatório de água de concreto armado, suportado por uma coluna de seção circular vazada (D=40cm, e=6cm), tem massa total (água + estrutura) m=15.000 kg e altura L=6m. Calcule: <strong>(a)</strong> rigidez lateral da coluna (engaste-livre); <strong>(b)</strong> frequência natural fn; <strong>(c)</strong> período natural Tn; <strong>(d)</strong> amortecimento crítico ccr; <strong>(e)</strong> com ξ=0,03, calcule a frequência amortecida ωd.</p>
+      <div class="exercise-data">
+        <p><strong>Coluna:</strong> D_ext=400mm, e=60mm → D_int=280mm | <strong>E:</strong> 30 GPa | <strong>I:</strong> π(D_ext⁴−D_int⁴)/64</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>I = π(400⁴−280⁴)/64 = π(25,6×10⁹−6,15×10⁹)/64 = π·19,45×10⁹/64 = 954×10⁶ mm⁴</strong>
+          <strong>k = 3EI/L³ = 3·30000·954×10⁶/6000³ = 8,586×10¹³/2,16×10¹¹ = 397,5 N/mm = 397.500 N/m</strong>
+          <br>
+          <strong>ωn = √(k/m) = √(397500/15000) = √26,5 = 5,148 rad/s</strong>
+          <strong>fn = ωn/2π = 5,148/6,283 = 0,819 Hz</strong>
+          <strong>Tn = 1/fn = 1,220 s</strong>
+          <br>
+          <strong>ccr = 2·m·ωn = 2·15000·5,148 = 154.440 N·s/m</strong>
+          <strong>c = ξ·ccr = 0,03·154440 = 4633 N·s/m (amortecimento real)</strong>
+          <br>
+          <strong>ωd = ωn·√(1−ξ²) = 5,148·√(1−0,0009) = 5,148·0,99955 = 5,145 rad/s</strong>
+          <span class="comment">→ ωd ≈ ωn para ξ pequeno (diferença desprezível para ξ&lt;0,1)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Decremento Logarítmico — Medição de Amortecimento</h4>
+      <p>Em um ensaio de vibração livre de uma passarela metálica, mediu-se as amplitudes de 5 picos consecutivos: x₁=8,2mm, x₂=6,5mm, x₃=5,1mm, x₄=4,0mm, x₅=3,2mm. <strong>(a)</strong> Calcule o decremento logarítmico δ para cada par de picos; <strong>(b)</strong> Determine ξ médio; <strong>(c)</strong> Verifique se a passarela atende o critério SÉTRA para uso frequente (a_max≤0,5m/s²) se fn=2,0Hz e a carga de pedestres gera F₀=1kN.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>δ₁₂ = ln(8,2/6,5) = ln(1,262) = 0,233</strong>
+          <strong>δ₂₃ = ln(6,5/5,1) = ln(1,275) = 0,243</strong>
+          <strong>δ₃₄ = ln(5,1/4,0) = ln(1,275) = 0,243</strong>
+          <strong>δ₄₅ = ln(4,0/3,2) = ln(1,250) = 0,223</strong>
+          <strong>δ_med = (0,233+0,243+0,243+0,223)/4 = 0,2355</strong>
+          <strong>ξ = δ/(2π) = 0,2355/6,283 = 0,0375  (3,75% — bom amortecimento para aço)</strong>
+          <br>
+          <span class="comment">VERIFICAÇÃO DE CONFORTO:</span>
+          <strong>m_passarela (estimar): supor m=5000 kg | k = m·(2π·fn)² = 5000·(4π)² = 789.568 N/m</strong>
+          <strong>x_est = F₀/k = 1000/789568 = 0,00127 m = 1,27 mm</strong>
+          <strong>D = 1/(2ξ) = 1/(2·0,0375) = 13,3  (em ressonância r=1)</strong>
+          <strong>x_max = D·x_est = 13,3·1,27 = 16,9 mm</strong>
+          <strong>a_max = ωn²·x_max = (2π·2)²·0,0169 = 157,9·0,0169 = 2,67 m/s²</strong>
+          <strong>2,67 &gt; 0,5 m/s² → NÃO ATENDE o critério SÉTRA! → instalar TMD</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Análise Modal — Pórtico de 2 Pavimentos</h4>
+      <p>Um pórtico de 2 pavimentos tem massas concentradas m₁=m₂=10.000 kg (cada pavimento) e rigidezes k₁=2.000 kN/m (piso 1) e k₂=1.500 kN/m (piso 2). Monte a equação de autovalores, determine as frequências naturais ω₁ e ω₂ e os modos de vibração {φ₁} e {φ₂}.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Matrizes (coordenadas: x₁=deslocamento pavimento 1, x₂=pavimento 2):</span>
+          <strong>[M] = 10000·[1 0; 0 1] kg</strong>
+          <strong>[K] = [(k₁+k₂)  −k₂; −k₂  k₂] = [3500  −1500; −1500  1500] kN/m</strong>
+          <br>
+          <span class="comment">det([K]−ω²[M]) = 0:</span>
+          <strong>(3500−10ω²)(1500−10ω²) − (−1500)² = 0</strong>
+          <strong>100ω⁴ − 50000ω² + 5.250.000 − 2.250.000 = 0</strong>
+          <strong>100ω⁴ − 50000ω² + 3.000.000 = 0</strong>
+          <strong>ω⁴ − 500ω² + 30000 = 0</strong>
+          <strong>ω² = (500 ± √(250000−120000))/2 = (500 ± √130000)/2 = (500 ± 360,6)/2</strong>
+          <strong>ω₁² = 69,7 → ω₁ = 8,35 rad/s → f₁ = 1,33 Hz | T₁ = 0,75 s</strong>
+          <strong>ω₂² = 430,3 → ω₂ = 20,74 rad/s → f₂ = 3,30 Hz | T₂ = 0,30 s</strong>
+          <br>
+          <span class="comment">Modo 1 ({φ₁} para ω₁²=69,7):</span>
+          <strong>(3500−697)φ₁₁ = 1500·φ₁₂ → φ₁₂/φ₁₁ = 2803/1500 = 1,87</strong>
+          <strong>{φ₁} = {1,0; 1,87}ᵀ  (ambos positivos — translação uniforme)</strong>
+          <span class="comment">Modo 2 ({φ₂} para ω₂²=430,3):</span>
+          <strong>(3500−4303)φ₂₁ = 1500·φ₂₂ → φ₂₂/φ₂₁ = −803/1500 = −0,535</strong>
+          <strong>{φ₂} = {1,0; −0,535}ᵀ  (sentidos opostos — modo de "torção")</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Massa Modal Participante — Quantos Modos Incluir?</h4>
+      <p>Um edifício de 5 pavimentos tem os seguintes modos e massas modais participantes (em % da massa total, direção X): Modo 1→72,4%; Modo 2→18,3%; Modo 3→6,8%; Modo 4→2,1%; Modo 5→0,4%. <strong>(a)</strong> Calcule a massa acumulada após cada modo; <strong>(b)</strong> Determine o número mínimo de modos para satisfazer o critério de 90% da massa modal; <strong>(c)</strong> Se o 1° modo fosse um modo torsional (baixa participação lateral), qual seria a implicação para a análise sísmica?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Massa acumulada:</span>
+          <strong>Após Modo 1: 72,4%</strong>
+          <strong>Após Modo 2: 72,4+18,3 = 90,7% ← CRITERIO SATISFEITO (≥90%)</strong>
+          <strong>Após Modo 3: 97,5%</strong>
+          <strong>Após Modo 4: 99,6%</strong>
+          <strong>Após Modo 5: 100,0%</strong>
+          <br>
+          <strong>(b) Mínimo de modos: 2 modos (acumula 90,7% &gt; 90%)</strong>
+          <span class="comment">→ Para este edifício regular, 2 modos bastam para a análise sísmica na direção X</span>
+          <span class="comment">→ Recomendação prática: usar ao menos 3 modos (inclui modo de torção)</span>
+          <br>
+          <span class="comment">(c) SE 1° MODO É TORSIONAL:</span>
+          <span class="comment">→ Participação lateral do 1° modo é baixa (&lt;40%)</span>
+          <span class="comment">→ Seria necessário incluir mais modos para atingir 90%</span>
+          <span class="comment">→ Pode significar edifício torcionalmente irregular → NBR 15421 exige análise dinâmica</span>
+          <span class="comment">→ Verificar índice de irregularidade torsional: Δmax/Δmedio &gt; 1,2 → irregular</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Combinação CQC vs. SRSS — Quando a Diferença é Significativa</h4>
+      <p>Uma estrutura tem 3 modos com as seguintes respostas máximas (em mm): r₁=12,5; r₂=9,8; r₃=6,2. As frequências são: f₁=1,0Hz; f₂=1,15Hz; f₃=3,2Hz. ξ=0,05 em todos os modos. <strong>(a)</strong> Calcule a combinação SRSS; <strong>(b)</strong> Calcule ρ₁₂ para os modos 1 e 2 (próximos); <strong>(c)</strong> Calcule a combinação CQC; <strong>(d)</strong> Discuta a diferença percentual entre os métodos.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) SRSS:</span>
+          <strong>r_SRSS = √(12,5²+9,8²+6,2²) = √(156,25+96,04+38,44) = √290,73 = 17,05 mm</strong>
+          <br>
+          <span class="comment">(b) Coeficiente de correlação ρ₁₂ (modos 1 e 2, r₁₂=f₁/f₂=1,0/1,15=0,870):</span>
+          <strong>ρ₁₂ = 8·0,05²·(1+0,870)·0,870^(3/2) / [(1−0,870²)²+4·0,05²·0,870·(1+0,870)²]</strong>
+          <strong>Num = 8·0,0025·1,870·0,811 = 0,03028</strong>
+          <strong>Den1 = (1−0,7569)² = (0,2431)² = 0,05910</strong>
+          <strong>Den2 = 4·0,0025·0,870·(1,870)² = 0,01·0,870·3,497 = 0,03042</strong>
+          <strong>ρ₁₂ = 0,03028/(0,05910+0,03042) = 0,03028/0,08952 = 0,338</strong>
+          <br>
+          <span class="comment">(c) CQC (r₁₃ e r₂₃ ≈ 0 pois modos 1,2 e 3 são afastados):</span>
+          <strong>r_CQC = √(r₁²+r₂²+r₃²+2·ρ₁₂·r₁·r₂)</strong>
+          <strong>      = √(290,73+2·0,338·12,5·9,8) = √(290,73+82,9) = √373,6 = 19,33 mm</strong>
+          <br>
+          <strong>Diferença: (19,33−17,05)/17,05×100% = 13,4%</strong>
+          <span class="comment">→ Diferença de 13% — significativa! Para modos próximos sempre usar CQC</span>
+          <span class="comment">→ SRSS subestima em 13% neste caso (inconservador)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Força Sísmica — Edifício em Zona Z2 (NBR 15421)</h4>
+      <p>Um edifício de concreto armado de 8 pavimentos (H=24m) em Cuiabá/MT (Zona Z2, ag=0,05g, Solo C: Ca=0,30, Cv=0,54). Peso sísmico por pavimento W_k=3.200 kN. Sistema de paredes de concreto (R=5, I=1,0). <strong>(a)</strong> Estime T₁; <strong>(b)</strong> Calcule Sd(T₁); <strong>(c)</strong> Calcule V e distribua por pavimento; <strong>(d)</strong> Verifique deriva máxima (Δ admissível para concreto = h/100).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>W_total = 8·3200 = 25.600 kN</strong>
+          <br>
+          <strong>(a) T₁ = Ct·hₙ^0,75 = 0,049·24^0,75 = 0,049·9,849 = 0,483 s</strong>
+          <br>
+          <span class="comment">(b) Ts = Cv/(2,5·Ca) = 0,54/(2,5·0,30) = 0,72s | T₁=0,483s &lt; Ts → planalto</span>
+          <strong>Sa = 2,5·Ca·ag = 2,5·0,30·0,05g = 0,0375g</strong>
+          <strong>Sd = Sa/R = 0,0375g/5 = 0,0075g = 0,0075·9,81 = 0,0736 m/s²</strong>
+          <strong>Cs = Sd/g = 0,0075</strong>
+          <br>
+          <strong>(c) V = Cs·W = 0,0075·25600 = 192 kN</strong>
+          <span class="comment">Distribuição (pavimentos h=3m, hₖ = 3,6,9,...,24m):</span>
+          <strong>Σ(Wₖ·hₖ) = 3200·(3+6+9+12+15+18+21+24) = 3200·108 = 345.600 kN·m</strong>
+          <strong>F₁ = 192·3200·3/345600 = 5,33 kN | F₈ = 192·3200·24/345600 = 42,7 kN</strong>
+          <br>
+          <span class="comment">(d) Deriva elástica estimada (análise simplificada):</span>
+          <strong>δe_topo ≈ V·H³/(3EI) → EI ≈ V·H/Cs·ωn² (necessita modelo completo)</strong>
+          <strong>Δadm = 0,010·h_pav = 0,010·3000 = 30 mm/piso (NBR 15421 concreto)</strong>
+          <span class="comment">→ Verificar com modelo computacional — resultado analítico insuficiente aqui</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Desprendimento de Vórtices — Chaminé Industrial</h4>
+      <p>Uma chaminé de concreto D=1,5m, H=40m, fn=0,85Hz, m=180.000 kg, ξ=0,015. O vento de projeto é V₀=35m/s (S₁S₃=1,0, S₂=1,05 a H=40m). <strong>(a)</strong> Calcule a velocidade crítica de lock-in; <strong>(b)</strong> Verifique se V_cr &lt; V_k; <strong>(c)</strong> Se houver lock-in, estime a amplitude de oscilação e a aceleração máxima.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Vk = 35·1,0·1,05·1,0 = 36,75 m/s</strong>
+          <strong>V_cr = fn·D/St = 0,85·1,5/0,20 = 6,375 m/s</strong>
+          <br>
+          <strong>V_cr = 6,375 m/s &lt;&lt; Vk = 36,75 m/s → LOCK-IN OCORRE EM OPERAÇÃO NORMAL!</strong>
+          <span class="comment">→ A chaminé entra em ressonância com vento de apenas 6,4 m/s — comum na maioria dos dias</span>
+          <br>
+          <span class="comment">AMPLITUDE NA RESSONÂNCIA (força de lift harmônica):</span>
+          <strong>F_lift = CL·(ρV²/2)·D·H = 0,20·(1,25·6,375²/2)·1,5·40 = 0,20·25,38·60 = 304,6 N</strong>
+          <span class="comment">CL ≈ 0,20 (coeficiente de força de lift para seção circular)</span>
+          <strong>x_est = F_lift/(mωn²) = 304,6/(180000·(2π·0,85)²) = 304,6/(180000·28,53) = 5,93×10⁻⁵ m</strong>
+          <strong>x_max = x_est/(2ξ) = 5,93e-5/(2·0,015) = 1,98×10⁻³ m = 1,98 mm</strong>
+          <strong>a_max = ωn²·x_max = 28,53·0,00198 = 0,0565 m/s² (conforto OK)</strong>
+          <span class="comment">→ Amplitude pequena mas verificar fatiga → número de ciclos em vida útil</span>
+          <span class="comment">→ Instalar strakes espiralados para eliminar correlação dos vórtices ao longo da altura</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Amortecimento de Rayleigh — Calibração para 2 Modos</h4>
+      <p>Uma estrutura tem ω₁=8,35 rad/s e ω₂=20,74 rad/s (do Exercício 3). Deseja-se amortecimento ξ=0,05 nos modos 1 e 2. <strong>(a)</strong> Calcule os coeficientes α e β de Rayleigh; <strong>(b)</strong> Calcule o amortecimento ξ₃ que resulta no 3° modo (ω₃=35 rad/s — estimado); <strong>(c)</strong> Discuta se o amortecimento de Rayleigh é conservador ou não conservador para modos superiores.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>ξᵢ = α/(2ωᵢ) + β·ωᵢ/2  →  sistema 2 equações:</strong>
+          <strong>0,05 = α/(2·8,35) + β·8,35/2  = α/16,7 + 4,175β</strong>
+          <strong>0,05 = α/(2·20,74) + β·20,74/2 = α/41,48 + 10,37β</strong>
+          <br>
+          <strong>De eq1: α = 16,7·(0,05−4,175β) = 0,835−69,6β</strong>
+          <strong>Subst. em eq2: (0,835−69,6β)/41,48 + 10,37β = 0,05</strong>
+          <strong>0,02013−1,678β+10,37β = 0,05 → 8,692β = 0,02987 → β = 0,003437</strong>
+          <strong>α = 0,835−69,6·0,003437 = 0,835−0,2392 = 0,5958</strong>
+          <br>
+          <span class="comment">(b) Para ω₃=35 rad/s:</span>
+          <strong>ξ₃ = 0,5958/(2·35) + 0,003437·35/2 = 0,00851+0,06015 = 0,0687 = 6,87%</strong>
+          <span class="comment">→ ξ₃ &gt; 5% (mais amortecido que os modos 1 e 2)</span>
+          <br>
+          <span class="comment">(c) CONSERVADORISMO:</span>
+          <strong>Para ω &gt; ω₂: β·ω/2 domina → ξ cresce com ω → modos altos sobre-amortecidos</strong>
+          <span class="comment">→ CONSERVADOR para modos altos (subestima resposta dos modos superiores)</span>
+          <span class="comment">→ Em análises sísmicas: crítico que modos 1-3 tenham ξ correto; superiores → OK</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Análise Modal Espectral — Edifício de 4 Pavimentos</h4>
+      <p>Um edifício de concreto armado de 4 pavimentos (h_pav=3m, m_pav=500 t cada) em São Paulo/SP (Z1, ag=0,025g, Solo C, R=4). O modelo modal fornece (normalizando pelo 1° pavimento): Modo1: {1,0;1,8;2,4;2,9}, T₁=0,8s; Modo2: {1,0;0,7;−0,3;−1,1}, T₂=0,28s. Fatores Γ₁=1,312, Γ₂=0,182. <strong>(a)</strong> Calcule Sa(T₁) e Sa(T₂); <strong>(b)</strong> Calcule as forças modais; <strong>(c)</strong> Combine por SRSS para a força de base.</strong></p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Ca=0,30, Cv=0,54, Ts=0,72s | ag=0,025g=0,2453m/s²</strong>
+          <br>
+          <span class="comment">(a) Espectros:</span>
+          <strong>T₁=0,8s &gt; Ts=0,72s → Sa₁ = 2,5·Ca·ag·(Ts/T₁) = 2,5·0,30·0,2453·(0,72/0,8)</strong>
+          <strong>Sa₁ = 0,1840·0,900 = 0,1656 m/s²</strong>
+          <strong>T₂=0,28s &lt; Ts → planalto: Sa₂ = 2,5·0,30·0,2453 = 0,1840 m/s²</strong>
+          <strong>Sd₁ = Sa₁/R = 0,1656/4 = 0,04140 m/s² | Sd₂ = 0,1840/4 = 0,04600 m/s²</strong>
+          <br>
+          <span class="comment">(b) Forças modais por pavimento (Fₖ = mₖ·φₖᵢ·Γᵢ·Sdᵢ):</span>
+          <span class="comment">Modo 1 (m=500000kg, Γ₁=1,312, Sd₁=0,0414):</span>
+          <strong>F₁₁ = 500000·1,0·1,312·0,0414 = 27.169 N | F₁₄ = 500000·2,9·1,312·0,0414 = 78.790 N</strong>
+          <span class="comment">Modo 2 (Γ₂=0,182, Sd₂=0,0460):</span>
+          <strong>F₂₁ = 500000·1,0·0,182·0,0460 = 4.186 N | F₂₄ = 500000·(−1,1)·0,182·0,0460 = −4.605N</strong>
+          <br>
+          <span class="comment">(c) Forças de base:</span>
+          <strong>V₁ = ΣFᵢ₁ = 500000·1,312·0,0414·(1+1,8+2,4+2,9) = 500000·1,312·0,0414·8,1 = 219.630N</strong>
+          <strong>V₂ = 500000·0,182·0,0460·(1+0,7−0,3−1,1) = 500000·0,182·0,046·0,3 = 1.256 N</strong>
+          <strong>V_SRSS = √(219630²+1256²) = √(4,82×10¹⁰+1,58×10⁶) ≈ 219.634 N ≈ 219,6 kN</strong>
+          <span class="comment">→ Modo 2 praticamente irrelevante para a força de base (participação muito baixa)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Integral de Duhamel — Resposta a Pulso de Impacto</h4>
+      <p>Um sistema 1 GDL (m=2000kg, k=800kN/m, ξ=0) é submetido a uma força de impacto retangular: F=20kN por Δt=0,05s, depois F=0. As condições iniciais são nulas. Usando a integral de Duhamel (ou resposta ao degrau em degrau), determine: <strong>(a)</strong> ωn e a duração do pulso em relação ao período; <strong>(b)</strong> a resposta x(t) durante o pulso; <strong>(c)</strong> a resposta após o pulso; <strong>(d)</strong> a amplitude máxima do deslocamento.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>ωn = √(k/m) = √(800000/2000) = √400 = 20 rad/s | Tn = 2π/20 = 0,314 s</strong>
+          <strong>Duração pulso: Δt/Tn = 0,05/0,314 = 0,159 → pulso curto (&lt; T/2)</strong>
+          <br>
+          <span class="comment">(b) Durante o pulso (0 ≤ t ≤ 0,05s), resposta ao degrau de F=20kN:</span>
+          <strong>x_est = F/k = 20000/800000 = 0,025 m</strong>
+          <strong>x(t) = x_est·(1−cos(ωn·t)) = 0,025·(1−cos(20t))  [m]</strong>
+          <strong>x(0,05) = 0,025·(1−cos(1)) = 0,025·(1−0,5403) = 0,01149 m</strong>
+          <strong>ẋ(0,05) = 0,025·ωn·sin(1) = 0,025·20·0,8415 = 0,4208 m/s</strong>
+          <br>
+          <span class="comment">(c) Após o pulso (t &gt; 0,05s), vibração livre com condições iniciais x₀=0,01149 e ẋ₀=0,4208:</span>
+          <strong>x(t') = x₀·cos(ωn·t') + ẋ₀/ωn·sin(ωn·t')  onde t'=t−0,05</strong>
+          <strong>     = 0,01149·cos(20t') + 0,02104·sin(20t')</strong>
+          <br>
+          <span class="comment">(d) Amplitude máxima pós-pulso:</span>
+          <strong>A = √(x₀²+(ẋ₀/ωn)²) = √(0,01149²+0,02104²) = √(0,000132+0,000443) = √0,000575</strong>
+          <strong>A = 0,02398 m = 23,98 mm</strong>
+          <span class="comment">→ Comparar com resposta estática: 25mm. FAS = 24/25 = 0,96 (fator de amplificação dinâmica)</span>
+          <span class="comment">→ Para pulso curto (Δt/T&lt;0,5): DAF &lt; 1 (resposta dinâmica &lt; estática)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Irregularidade Torsional — Verificação NBR 15421</h4>
+      <p>Um edifício de planta retangular 20×12m tem os seguintes deslocamentos de canto sob força sísmica na direção X (análise de 1° modo): δ₁=25mm (canto NW), δ₂=28mm (canto NE), δ₃=22mm (canto SW), δ₄=19mm (canto SE). <strong>(a)</strong> Calcule o deslocamento médio e o máximo por borda; <strong>(b)</strong> Verifique irregularidade torsional (Δmax/Δmed &gt; 1,2); <strong>(c)</strong> Quais são as implicações para a análise estrutural?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Borda Norte: δ_N_max = max(25,28) = 28mm | δ_N_min = 25mm</span>
+          <span class="comment">Borda Sul:   δ_S_max = max(22,19) = 22mm | δ_S_min = 19mm</span>
+          <br>
+          <span class="comment">(a) Deslocamento médio de cada borda:</span>
+          <strong>δ_N_med = (25+28)/2 = 26,5mm | δ_S_med = (22+19)/2 = 20,5mm</strong>
+          <span class="comment">Verificar irregularidade na borda mais desfavorável (Norte):</span>
+          <strong>Δmax = 28mm | Δmed = 26,5mm → Δmax/Δmed = 28/26,5 = 1,057</strong>
+          <br>
+          <strong>(b) 1,057 &lt; 1,2 → NÃO há irregularidade torsional neste pavimento</strong>
+          <span class="comment">→ Estrutura considerada regular em torção na direção X analisada</span>
+          <br>
+          <span class="comment">(c) SE HOUVESSE irregularidade (Δmax/Δmed &gt; 1,2):</span>
+          <strong>→ Exige análise dinâmica 3D (modo espectral ou tempo-história)</strong>
+          <strong>→ Proibido usar método da força lateral equivalente</strong>
+          <strong>→ Exige consideração de efeitos torsionais acidentais maiores</strong>
+          <span class="comment">→ NBR 15421: irregularidade extrema (Δmax/Δmed &gt; 1,4) → penalidade adicional</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado — Integrador</span></div>
+      <h4>Análise Modal Completa — Edifício de 8 Pavimentos em Zona Sísmica Z2</h4>
+      <p>Realize a análise dinâmica completa de um edifício de 8 pavimentos de concreto armado em Cuiabá/MT (Z2, ag=0,05g, Solo C). Planta 18×24m, pé-direito 3,2m, sistema de pórticos intermediários (R=4, I=1,0). Massa por pavimento: 600 t. Rigidez lateral equivalente: EI_lat=45×10⁶ kN·m².</p>
+      <ul style="color:#8070b0;margin-left:1.4rem;font-size:0.9rem;margin-top:0.5rem;">
+        <li>Calcule T₁ pela fórmula empírica e por Rayleigh (com carga sísmica e deslocamentos estimados)</li>
+        <li>Verifique quantos modos incluir (critério de 90% da massa modal)</li>
+        <li>Calcule V pelo método da força lateral equivalente</li>
+        <li>Distribua a força por pavimento e calcule o momento de tombamento na base</li>
+        <li>Verifique a deriva de piso (estimativa)</li>
+        <li>Compare com a força de vento calculada no Módulo 5 (Exercício 5)</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro Completo</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>H = 8·3,2 = 25,6m | W_total = 8·600·9,81 = 47.088 kN</strong>
+          <br>
+          <span class="comment">T₁ EMPÍRICO (pórtico concreto):</span>
+          <strong>T₁ = 0,073·25,6^0,75 = 0,073·10,53 = 0,769 s</strong>
+          <br>
+          <span class="comment">ESPECTRO (Ts=0,72s, T₁=0,769s &gt; Ts):</span>
+          <strong>Sa = 2,5·0,30·0,05g·(0,72/0,769) = 0,0375g·0,936 = 0,03510g</strong>
+          <strong>Sd = 0,03510g/4 = 0,008775g = 0,0861 m/s²</strong>
+          <strong>Cs = 0,008775</strong>
+          <br>
+          <strong>V = 0,008775·47088 = 413,2 kN</strong>
+          <br>
+          <span class="comment">DISTRIBUIÇÃO POR PAVIMENTO:</span>
+          <strong>Σ(Wₖ·hₖ) = 5886·(3,2+6,4+9,6+12,8+16+19,2+22,4+25,6) = 5886·115,2 = 677.875 kN·m</strong>
+          <strong>Fₖ = 413,2·5886·hₖ/677875  →  F₁=11,4kN; F₈=91,4kN</strong>
+          <strong>M_base = Σ(Fₖ·hₖ) = 413,2·115,2·5886/677875·... ≈ 413,2·(ΣFₖhₖ/V)</strong>
+          <br>
+          <span class="comment">COMPARAÇÃO VENTO vs. SISMO (Cuiabá, V₀=30m/s):</span>
+          <strong>Fw_vento ≈ 300 kN (estimado — Módulo 5) vs. V_sismo = 413 kN</strong>
+          <strong>→ SISMO GOVERNA (38% maior que vento) → dimensionar contraventamento para sismo</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 7</h3>
+    <div class="bib-entry"><strong>CHOPRA, A.K.</strong> — <em>Dynamics of Structures: Theory and Applications to Earthquake Engineering</em>, 5ª ed., Pearson, 2017. [Referência mundial absoluta]</div>
+    <div class="bib-entry"><strong>CLOUGH, R.W.; PENZIEN, J.</strong> — <em>Dynamics of Structures</em>, 3ª ed., Computers & Structures Inc., 2003.</div>
+    <div class="bib-entry"><strong>PAZ, M.; KIM, Y.H.</strong> — <em>Structural Dynamics: Theory and Computation</em>, 6ª ed., Springer, 2019.</div>
+    <div class="bib-entry"><strong>BLESSMANN, J.</strong> — <em>Introdução ao Estudo das Ações Dinâmicas do Vento</em>, UFRGS, 2005.</div>
+    <div class="bib-entry"><strong>ABNT NBR 15421:2006</strong> — <em>Projeto de estruturas resistentes a sismos — Procedimento</em>. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>SÉTRA (2006)</strong> — <em>Passerelles piétonnes: Évaluation du comportement vibratoire sous l'action des piétons</em>. SETRA, France.</div>
+    <div class="bib-entry"><strong>ASCE 7-22</strong> — <em>Minimum Design Loads and Associated Criteria for Buildings</em>. Capítulos 11–23 (Earthquake). ASCE, 2022.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 7 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 8 — Concreto Protendido</p>
+</div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  });
+</script>
+</body>
+</html>

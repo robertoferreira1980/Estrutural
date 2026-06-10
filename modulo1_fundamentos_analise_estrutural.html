@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 1 — Fundamentos da Análise Estrutural</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1614;
+    --paper: #f5f0e8;
+    --cream: #ede7d6;
+    --rust: #8b3a2a;
+    --gold: #c8953a;
+    --steel: #3a5068;
+    --steel-light: #5a7a98;
+    --muted: #6b6056;
+    --border: #c8b89a;
+    --highlight: #fef3d0;
+    --green: #2d5a3d;
+    --red-soft: #7a2828;
+    --code-bg: #1e2533;
+    --code-text: #e8dcc8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+
+  /* ── HEADER ── */
+  .course-header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 4rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .course-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 60px,
+      rgba(200,180,150,0.04) 60px,
+      rgba(200,180,150,0.04) 61px
+    );
+  }
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .course-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  .course-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--border);
+    margin-bottom: 2rem;
+  }
+  .header-meta {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--border);
+    text-transform: uppercase;
+  }
+  .meta-value {
+    font-size: 0.95rem;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ── LAYOUT ── */
+  .page-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--steel);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3.5rem;
+    border-radius: 2px;
+  }
+  .toc h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 1.2rem;
+  }
+  .toc ol {
+    list-style: none;
+    counter-reset: toc-counter;
+  }
+  .toc li {
+    counter-increment: toc-counter;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+    font-size: 0.93rem;
+  }
+  .toc li::before {
+    content: counter(toc-counter, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--steel-light);
+    min-width: 2rem;
+  }
+  .toc a {
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .toc a:hover { color: var(--steel); border-color: var(--steel); }
+
+  /* ── SECTION HEADINGS ── */
+  .module-section {
+    margin-bottom: 4rem;
+  }
+  .section-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--rust);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  h2.section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.8rem;
+    line-height: 1.25;
+  }
+  h3.subsection-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--steel);
+    margin: 2.2rem 0 0.9rem;
+    padding-left: 0.8rem;
+    border-left: 3px solid var(--steel-light);
+  }
+  h4.topic-title {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--rust);
+    margin: 1.6rem 0 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.88rem;
+  }
+
+  /* ── BODY TEXT ── */
+  p { margin-bottom: 1.1rem; color: #2a2220; }
+  p + p { text-indent: 1.5rem; }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    padding: 1.3rem 1.6rem;
+    margin: 1.8rem 0;
+    border-radius: 2px;
+    position: relative;
+  }
+  .callout-icon {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+  }
+  .callout.definition {
+    background: #edf2f7;
+    border-left: 4px solid var(--steel);
+  }
+  .callout.definition .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--steel);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .callout.important {
+    background: #fef8ec;
+    border-left: 4px solid var(--gold);
+  }
+  .callout.important .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .callout.warning {
+    background: #fdf0f0;
+    border-left: 4px solid var(--rust);
+  }
+  .callout.warning .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .callout.insight {
+    background: #eef4ee;
+    border-left: 4px solid var(--green);
+  }
+  .callout.insight .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  /* ── FORMULA BLOCKS ── */
+  .formula-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    padding: 1.4rem 2rem;
+    margin: 1.6rem 0;
+    border-radius: 3px;
+    overflow-x: auto;
+    line-height: 2;
+    border-left: 3px solid var(--gold);
+  }
+  .formula-block .formula-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+  }
+  .formula-block .comment {
+    color: #7a8fa6;
+    font-size: 0.82rem;
+  }
+  .formula-block strong { color: #f0c060; }
+
+  /* ── TABLES ── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.8rem 0;
+    font-size: 0.9rem;
+  }
+  .data-table th {
+    background: var(--steel);
+    color: #fff;
+    padding: 0.7rem 1rem;
+    text-align: left;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .data-table td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .data-table tr:nth-child(even) td { background: var(--cream); }
+  .data-table tr:hover td { background: var(--highlight); }
+
+  /* ── FIGURE DIAGRAMS ── */
+  .diagram-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    border-radius: 2px;
+  }
+  .diagram-wrap svg { max-width: 100%; height: auto; }
+  .diagram-caption {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    font-style: italic;
+    font-family: 'Source Serif 4', serif;
+  }
+
+  /* ── LISTS ── */
+  ul.content-list, ol.content-list {
+    margin: 1rem 0 1.2rem 1.5rem;
+  }
+  ul.content-list li, ol.content-list li {
+    margin-bottom: 0.5rem;
+    line-height: 1.7;
+  }
+  ul.content-list li::marker { color: var(--rust); }
+
+  /* ── EXERCISES ── */
+  .exercises-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 3.5rem;
+    margin-top: 4rem;
+    border-radius: 2px;
+  }
+  .exercises-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+  .exercises-section .ex-subtitle {
+    font-size: 0.85rem;
+    color: var(--border);
+    font-style: italic;
+    margin-bottom: 2.5rem;
+    display: block;
+  }
+  .exercise {
+    border: 1px solid #3a3430;
+    border-left: 4px solid var(--gold);
+    padding: 1.5rem 1.8rem;
+    margin-bottom: 2rem;
+    background: #252220;
+    border-radius: 1px;
+  }
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .exercise-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    background: var(--gold);
+    color: var(--ink);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .exercise-level {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .level-basico { background: #1e3a28; color: #6ecb8a; border: 1px solid #2d5a3d; }
+  .level-medio { background: #3a2d0e; color: #e8b84a; border: 1px solid #6a5020; }
+  .level-avancado { background: #3a1010; color: #e87a7a; border: 1px solid #6a2020; }
+  .exercise h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: #fff;
+    margin-bottom: 0.8rem;
+    font-weight: 700;
+  }
+  .exercise p { color: #c8beb4; font-size: 0.93rem; line-height: 1.7; margin-bottom: 0.7rem; }
+  .exercise p + p { text-indent: 0; }
+  .exercise .formula-block {
+    font-size: 0.88rem;
+    padding: 1rem 1.4rem;
+    background: #1a1816;
+  }
+  .exercise-data {
+    background: #1a1816;
+    border: 1px solid #3a3430;
+    padding: 1rem 1.4rem;
+    margin: 1rem 0;
+    border-radius: 2px;
+  }
+  .exercise-data p { color: #8a9aaa; font-size: 0.85rem; margin-bottom: 0.3rem; }
+  .exercise-data strong { color: var(--gold); }
+  .exercise ul { color: #c8beb4; font-size: 0.9rem; margin-left: 1.4rem; }
+  .exercise ul li { margin-bottom: 0.4rem; }
+  .gabarito-toggle {
+    background: none;
+    border: 1px solid #5a4a3a;
+    color: var(--gold);
+    padding: 0.5rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 1rem;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .gabarito-toggle:hover { background: #3a2d1a; border-color: var(--gold); }
+  .gabarito-content {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem 1.4rem;
+    background: #1a2a1a;
+    border: 1px solid #2d4a2d;
+    border-radius: 2px;
+  }
+  .gabarito-content.visible { display: block; }
+  .gabarito-content p { color: #9ab89a; font-size: 0.88rem; }
+  .gabarito-content .formula-block { background: #0e1a0e; border-color: #4a8a4a; font-size: 0.82rem; }
+
+  /* ── BIBLIOGRAPHY ── */
+  .bibliography {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    margin-top: 3rem;
+  }
+  .bibliography h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--steel);
+    margin-bottom: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .bib-entry {
+    padding: 0.5rem 0;
+    border-bottom: 1px dotted var(--border);
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .bib-entry strong { color: var(--ink); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    margin-bottom: 3rem;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, var(--rust), var(--gold));
+    border-radius: 2px;
+  }
+
+  /* ── SEPARATOR ── */
+  .sep {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0;
+  }
+  .ornament {
+    text-align: center;
+    color: var(--border);
+    font-size: 1.2rem;
+    margin: 2rem 0;
+    letter-spacing: 1rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .course-header { padding: 2rem 1.5rem; }
+    .course-header h1 { font-size: 1.9rem; }
+    .page-wrap { padding: 2rem 1rem 4rem; }
+    .exercises-section { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 1</h1>
+  <h2>Fundamentos da Análise Estrutural — Revisão Crítica e Aprofundamento</h2>
+  <div class="header-meta">
+    <div class="meta-item">
+      <span class="meta-label">Carga Horária</span>
+      <span class="meta-value">40 horas</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Nível</span>
+      <span class="meta-value">Básico — Nivelamento</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Pré-requisito</span>
+      <span class="meta-value">Graduação em Eng. Civil</span>
+    </div>
+    <div class="meta-item">
+      <span class="meta-label">Módulo</span>
+      <span class="meta-value">01 / 10</span>
+    </div>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <!-- TOC -->
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol class="content-list">
+      <li><a href="#sec1">Equilíbrio Estático e Classificação Estrutural</a></li>
+      <li><a href="#sec2">Análise de Treliças Planas</a></li>
+      <li><a href="#sec3">Esforços Internos: Diagramas N, V e M</a></li>
+      <li><a href="#sec4">Resistência dos Materiais Aplicada</a></li>
+      <li><a href="#sec5">Flambagem de Euler</a></li>
+      <li><a href="#sec6">Estado Plano de Tensões e Círculo de Mohr</a></li>
+      <li><a href="#sec7">Métodos de Análise de Estruturas Hiperestáticas</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <!-- INTRODUÇÃO -->
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">📐 Mensagem do Módulo</span>
+      <p style="margin:0">Este módulo não é uma revisão superficial. É uma <strong>reconstrução crítica</strong> dos fundamentos: você aprenderá não apenas <em>como</em> calcular, mas <em>por que</em> as equações têm a forma que têm, quais são suas hipóteses e onde elas falham. Um engenheiro que sabe apenas operar fórmulas é substituível. Um engenheiro que entende a física por trás delas é insubstituível.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 1.1</span>
+    <h2 class="section-title">Equilíbrio Estático e Classificação Estrutural</h2>
+
+    <h3 class="subsection-title">1.1.1 O Que Significa uma Estrutura Estar em Equilíbrio?</h3>
+
+    <p>Uma estrutura está em equilíbrio estático quando a resultante de todas as forças e de todos os momentos que atuam sobre ela é zero. Essa afirmação simples esconde uma profundidade enorme: o equilíbrio é um <em>estado de balanço de interações</em>, não a ausência de forças.</p>
+
+    <p>Fisicamente, cada partícula do sólido está sujeita a forças internas (tensões) e externas (cargas e reações). O equilíbrio exige que essa rede de forças se cancele em cada ponto e no conjunto. As três equações de equilíbrio estático para estruturas planas são:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equações de Equilíbrio — Estrutura Plana</span>
+      <strong>ΣFx = 0</strong>  <span class="comment">→ Soma das forças na direção horizontal é nula</span>
+      <strong>ΣFy = 0</strong>  <span class="comment">→ Soma das forças na direção vertical é nula</span>
+      <strong>ΣM_A = 0</strong> <span class="comment">→ Soma dos momentos em relação a qualquer ponto A é nula</span>
+    </div>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Erro Comum do Recém-Formado</span>
+      <p style="margin:0">Muitos engenheiros aplicam as equações de equilíbrio mecanicamente, sem verificar se o sistema é <em>determinado</em> (resolve-se com as 3 equações) ou <em>indeterminado</em> (precisa de equações adicionais de compatibilidade). Aplicar equilíbrio a uma estrutura hiperestática sem reconhecer sua indeterminação leva a resultados errados ou a sistemas impossíveis de resolver.</p>
+    </div>
+
+    <h3 class="subsection-title">1.1.2 Tipos de Vínculos e Reações</h3>
+
+    <p>Os vínculos são as conexões entre a estrutura e o mundo externo (fundações, paredes, outras estruturas). Cada vínculo restringe certos graus de liberdade do corpo e, em contrapartida, gera uma reação desconhecida correspondente. Compreender a física de cada vínculo é essencial para modelar corretamente qualquer estrutura.</p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tipo de Vínculo</th>
+          <th>Restrições</th>
+          <th>Reações Geradas</th>
+          <th>Graus de Liberdade Restringidos</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Engaste</strong></td>
+          <td>Translação e rotação em todas as direções</td>
+          <td>Rx, Ry, M (3 incógnitas)</td>
+          <td>3 (plano) / 6 (espaço)</td>
+        </tr>
+        <tr>
+          <td><strong>Pino (articulação)</strong></td>
+          <td>Translação em x e y</td>
+          <td>Rx, Ry (2 incógnitas)</td>
+          <td>2 (plano) / 3 (espaço)</td>
+        </tr>
+        <tr>
+          <td><strong>Rolete</strong></td>
+          <td>Translação em uma direção</td>
+          <td>R perpendicular à superfície (1 incógnita)</td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td><strong>Mola linear</strong></td>
+          <td>Translação proporcional (R = k·δ)</td>
+          <td>1 reação proporcional ao deslocamento</td>
+          <td>1 (parcial)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">1.1.3 Grau de Hiperestaticidade — GH</h3>
+
+    <p>O grau de hiperestaticidade (GH) quantifica quantas vezes a estrutura é estáticamente indeterminada — ou seja, quantas incógnitas de esforço <em>excedem</em> o número de equações de equilíbrio disponíveis. Cada grau de hiperestaticidade representa uma <em>via redundante de carga</em> que a estrutura possui.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Definição Formal</span>
+      <p style="margin:0"><strong>GH = Número de incógnitas − Número de equações de equilíbrio independentes</strong></p>
+      <p style="margin:0.5rem 0 0">Para pórticos planos de n nós, m barras e r reações de apoio:<br><strong>GH = (3m + r) − 3n</strong></p>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Fórmula do Grau de Hiperestaticidade — Pórticos Planos</span>
+      <strong>GH = 3·m + r − 3·n</strong>
+      <br><br>
+      <span class="comment">onde:</span>
+      <span class="comment">  m  = número de barras</span>
+      <span class="comment">  r  = número de reações de apoio externas</span>
+      <span class="comment">  n  = número de nós (incluindo apoios)</span>
+      <span class="comment">  Para cada rótula interna: subtrair 1 do GH</span>
+      <br>
+      <span class="comment">Resultado:  GH = 0 → isostático (determinado)</span>
+      <span class="comment">            GH > 0 → hiperestático (indeterminado)</span>
+      <span class="comment">            GH < 0 → mecanismo (instável — nunca projetar!)</span>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Por Que o GH Importa no Projeto?</span>
+      <p style="margin:0">Estruturas hiperestáticas são mais robustas porque possuem <strong>redundância de carga</strong>: se um apoio falha ou uma seção plastifica, os esforços se redistribuem pelas vias alternativas. Por outro lado, são <em>sensíveis a recalques diferenciais e variações de temperatura</em> — esses efeitos geram esforços que estruturas isostáticas simplesmente não sentem. Essa dualidade guia muitas decisões de projeto.</p>
+    </div>
+
+    <h4 class="topic-title">Exemplos Aplicados</h4>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace">
+        <!-- Viga simplesmente apoiada -->
+        <g transform="translate(30,30)">
+          <text x="80" y="15" font-size="11" fill="#3a5068" font-weight="bold">ISOSTÁTICO (GH=0)</text>
+          <line x1="0" y1="50" x2="160" y2="50" stroke="#1a1614" stroke-width="3"/>
+          <!-- triângulo apoio esq -->
+          <polygon points="0,50 -12,75 12,75" fill="none" stroke="#1a1614" stroke-width="1.5"/>
+          <line x1="-18" y1="78" x2="18" y2="78" stroke="#1a1614" stroke-width="1.5"/>
+          <!-- rolete apoio dir -->
+          <polygon points="160,50 148,75 172,75" fill="none" stroke="#1a1614" stroke-width="1.5"/>
+          <circle cx="152" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="160" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="168" cy="79" r="3" fill="#1a1614"/>
+          <text x="20" y="105" font-size="9" fill="#6b6056">m=1, r=3, n=2</text>
+          <text x="20" y="118" font-size="9" fill="#6b6056">GH = 3(1)+3−3(2) = 0 ✓</text>
+          <!-- carga distribuída -->
+          <line x1="0" y1="25" x2="160" y2="25" stroke="#8b3a2a" stroke-width="1"/>
+          <line x1="20" y1="25" x2="20" y2="48" stroke="#8b3a2a" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="60" y1="25" x2="60" y2="48" stroke="#8b3a2a" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="100" y1="25" x2="100" y2="48" stroke="#8b3a2a" stroke-width="1" marker-end="url(#arr)"/>
+          <line x1="140" y1="25" x2="140" y2="48" stroke="#8b3a2a" stroke-width="1" marker-end="url(#arr)"/>
+          <text x="55" y="18" font-size="9" fill="#8b3a2a">q (kN/m)</text>
+        </g>
+
+        <!-- Viga contínua 2 vãos -->
+        <g transform="translate(250,30)">
+          <text x="70" y="15" font-size="11" fill="#3a5068" font-weight="bold">HIPERESTÁTICO (GH=1)</text>
+          <line x1="0" y1="50" x2="160" y2="50" stroke="#1a1614" stroke-width="3"/>
+          <!-- apoio esq -->
+          <polygon points="0,50 -12,75 12,75" fill="none" stroke="#1a1614" stroke-width="1.5"/>
+          <line x1="-18" y1="78" x2="18" y2="78" stroke="#1a1614" stroke-width="1.5"/>
+          <!-- apoio central -->
+          <polygon points="80,50 68,75 92,75" fill="none" stroke="#1a1614" stroke-width="1.5"/>
+          <circle cx="72" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="80" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="88" cy="79" r="3" fill="#1a1614"/>
+          <!-- apoio dir -->
+          <polygon points="160,50 148,75 172,75" fill="none" stroke="#1a1614" stroke-width="1.5"/>
+          <circle cx="152" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="160" cy="79" r="3" fill="#1a1614"/>
+          <circle cx="168" cy="79" r="3" fill="#1a1614"/>
+          <text x="20" y="105" font-size="9" fill="#6b6056">m=2, r=4, n=3</text>
+          <text x="20" y="118" font-size="9" fill="#6b6056">GH = 3(2)+4−3(3) = 1 ✓</text>
+          <!-- carga -->
+          <line x1="0" y1="25" x2="160" y2="25" stroke="#8b3a2a" stroke-width="1"/>
+          <line x1="20" y1="25" x2="20" y2="48" stroke="#8b3a2a" stroke-width="1"/>
+          <line x1="60" y1="25" x2="60" y2="48" stroke="#8b3a2a" stroke-width="1"/>
+          <line x1="100" y1="25" x2="100" y2="48" stroke="#8b3a2a" stroke-width="1"/>
+          <line x1="140" y1="25" x2="140" y2="48" stroke="#8b3a2a" stroke-width="1"/>
+        </g>
+
+        <!-- Pórtico engastado -->
+        <g transform="translate(490,10)">
+          <text x="30" y="15" font-size="11" fill="#3a5068" font-weight="bold">GH = 3</text>
+          <line x1="0" y1="170" x2="0" y2="80" stroke="#1a1614" stroke-width="3"/>
+          <line x1="120" y1="170" x2="120" y2="80" stroke="#1a1614" stroke-width="3"/>
+          <line x1="0" y1="80" x2="120" y2="80" stroke="#1a1614" stroke-width="3"/>
+          <!-- engastes -->
+          <rect x="-12" y="155" width="24" height="20" fill="#ddd" stroke="#1a1614" stroke-width="1"/>
+          <line x1="-16" y1="175" x2="16" y2="175" stroke="#1a1614" stroke-width="1"/>
+          <rect x="108" y="155" width="24" height="20" fill="#ddd" stroke="#1a1614" stroke-width="1"/>
+          <line x1="104" y1="175" x2="136" y2="175" stroke="#1a1614" stroke-width="1"/>
+          <text x="10" y="200" font-size="9" fill="#6b6056">m=3, r=6, n=4</text>
+          <text x="10" y="213" font-size="9" fill="#6b6056">GH=3(3)+6−3(4)=3 ✓</text>
+          <!-- carga horizontal -->
+          <line x1="-40" y1="80" x2="-5" y2="80" stroke="#8b3a2a" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <text x="-60" y="76" font-size="9" fill="#8b3a2a">H</text>
+        </g>
+
+        <defs>
+          <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#8b3a2a"/>
+          </marker>
+          <marker id="arr2" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#8b3a2a"/>
+          </marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 1.1 — Exemplos de estruturas com diferentes graus de hiperestaticidade e aplicação da fórmula GH = 3m + r − 3n</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 1.2</span>
+    <h2 class="section-title">Análise de Treliças Planas</h2>
+
+    <p>Uma treliça é um sistema estrutural formado por barras <em>bi-articuladas</em> — conectadas por rótulas em suas extremidades. Essa hipótese fundamental implica que cada barra só pode transmitir <strong>força axial</strong> (tração ou compressão), nunca momento fletor. Portanto, o cálculo reduz-se à determinação de uma força escalar em cada barra.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Hipótese Fundamental da Treliça</span>
+      <p style="margin:0">As cargas externas são aplicadas <strong>apenas nos nós</strong>. As barras são <strong>retas, esbeltas e bi-articuladas</strong>. Consequentemente, as barras estão em <strong>estado uniaxial de tensão</strong>: σ = N/A, onde N é a força axial e A é a área da seção transversal.</p>
+    </div>
+
+    <h3 class="subsection-title">1.2.1 Método dos Nós</h3>
+
+    <p>O método dos nós consiste em isolar cada nó da treliça como um corpo livre e aplicar as duas equações de equilíbrio (ΣFx = 0 e ΣFy = 0). Como cada nó é um ponto, não há equilíbrio de momentos. Para que o método seja aplicável, o nó deve ter no máximo 2 incógnitas após as reações terem sido calculadas.</p>
+
+    <p><strong>Procedimento sistemático:</strong></p>
+    <ol class="content-list">
+      <li>Calcule as reações de apoio aplicando equilíbrio global (3 equações)</li>
+      <li>Identifique o nó com no máximo 2 barras desconhecidas e aplique ΣFx = 0 e ΣFy = 0</li>
+      <li>Assuma que todas as barras estão em <em>tração</em> — se o resultado for negativo, a barra está comprimida</li>
+      <li>Avance nó a nó até determinar todas as forças</li>
+    </ol>
+
+    <h3 class="subsection-title">1.2.2 Método das Seções (Ritter)</h3>
+
+    <p>Quando se deseja a força em uma barra específica sem calcular toda a treliça, o método das seções é muito mais eficiente. O método consiste em <em>cortar a treliça</em> com uma secção imaginária que passe pela barra de interesse (e por no máximo 3 barras, para manter o sistema determinado) e aplicar equilíbrio à parte isolada.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Método das Seções — Estratégia de Cálculo</span>
+      <span class="comment">1. Corte a treliça passando por 3 barras (incluindo a desejada)</span>
+      <span class="comment">2. Isole uma das partes como corpo livre</span>
+      <span class="comment">3. Escolha o ponto de tomada de momentos sabiamente:</span>
+      <span class="comment">   → Tome momentos no ponto de intersecção das outras 2 barras</span>
+      <span class="comment">   → A força desejada será a única incógnita da equação</span>
+      <br>
+      <strong>ΣM_O = 0  →  N_barra · d = ΣM_cargas</strong>
+      <span class="comment">onde d = distância perpendicular da barra ao ponto O</span>
+    </div>
+
+    <h3 class="subsection-title">1.2.3 Barras de Força Zero</h3>
+
+    <p>Pela inspeção da geometria da treliça, certas barras podem ser identificadas como de <strong>força zero</strong> sem qualquer cálculo. Essas regras economizam tempo e evitam erros:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Configuração Nodal</th><th>Barra de Força Zero</th><th>Condição</th></tr></thead>
+      <tbody>
+        <tr><td>Dois membros não-colineares num nó sem carga externa</td><td>Ambas as barras têm força zero</td><td>Nó sem carga, 2 barras em ângulo qualquer</td></tr>
+        <tr><td>Três membros num nó, dois colineares, sem carga no nó</td><td>O membro perpendicular aos dois colineares tem força zero</td><td>Equilíbrio perpendicular à linha</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 1.3</span>
+    <h2 class="section-title">Esforços Internos: Diagramas N, V e M</h2>
+
+    <h3 class="subsection-title">1.3.1 Definição dos Esforços Internos</h3>
+
+    <p>Ao se cortar uma barra estrutural em uma seção transversal qualquer, as forças que a parte removida exercia sobre a parte remanescente se manifestam como <strong>esforços internos</strong>. Esses esforços são a linguagem entre análise estrutural e dimensionamento: a análise os calcula, o dimensionamento os utiliza para verificar se a seção resiste.</p>
+
+    <table class="data-table">
+      <thead><tr><th>Esforço</th><th>Símbolo</th><th>Definição Física</th><th>Causa Principal</th></tr></thead>
+      <tbody>
+        <tr><td>Força Normal</td><td><strong>N</strong></td><td>Componente da resultante perpendicular à seção</td><td>Cargas axiais, inclinação das barras</td></tr>
+        <tr><td>Força Cortante</td><td><strong>V</strong></td><td>Componente da resultante paralela à seção</td><td>Cargas transversais às barras</td></tr>
+        <tr><td>Momento Fletor</td><td><strong>M</strong></td><td>Momento da resultante em relação ao centroide da seção</td><td>Cargas transversais, excentricidades</td></tr>
+        <tr><td>Momento Torçor</td><td><strong>T</strong></td><td>Momento em torno do eixo da barra</td><td>Cargas excêntricas ao eixo</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">1.3.2 Relações Diferenciais — A Ferramenta Mais Poderosa</h3>
+
+    <p>As relações diferenciais entre carga distribuída, cortante e momento fletor são o instrumento mais poderoso para construir e verificar diagramas. Elas permitem que você <em>desenhe</em> o diagrama diretamente a partir do carregamento, sem sequer calcular secção por secção.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Relações Diferenciais Fundamentais</span>
+      <strong>dV/dx = −q(x)</strong>  <span class="comment">→ A inclinação do diagrama de V é igual à carga distribuída (com sinal)</span>
+      <strong>dM/dx = V(x)</strong>   <span class="comment">→ A inclinação do diagrama de M é igual ao cortante</span>
+      <br>
+      <span class="comment">Consequências diretas:</span>
+      <span class="comment">→ Onde não há carga distribuída (q=0): V é constante, M é linear</span>
+      <span class="comment">→ Onde há carga distribuída uniforme: V é linear, M é parabólico</span>
+      <span class="comment">→ Onde V = 0: M tem extremo (máximo ou mínimo)</span>
+      <span class="comment">→ Carga concentrada P: salto em V de magnitude P</span>
+      <span class="comment">→ Momento concentrado M₀: salto em M de magnitude M₀</span>
+    </div>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Insight Profissional</span>
+      <p style="margin:0">Antes de calcular qualquer valor numérico, um engenheiro experiente <em>esboça</em> o formato qualitativo dos diagramas usando apenas as relações diferenciais. Se o diagrama calculado pelo software não tiver o formato esperado, há um erro no modelo — e você o identificará imediatamente. Essa habilidade é o que separa quem usa o computador com inteligência de quem apenas clica em botões.</p>
+    </div>
+
+    <h3 class="subsection-title">1.3.3 Convenção de Sinais</h3>
+
+    <p>A convenção de sinais em estruturas <em>não é arbitrária</em> — ela está fundamentada na física da deformação. Adotando a convenção da face positiva (usada na NBR 6118 e nas normas internacionais):</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Convenção de Sinais — Face Positiva (NBR 6118)</span>
+      <span class="comment">FORÇA NORMAL (N):</span>
+      <strong>  N > 0  →  Tração  (barra sendo puxada)</strong>
+      <strong>  N < 0  →  Compressão (barra sendo empurrada)</strong>
+      <br>
+      <span class="comment">FORÇA CORTANTE (V):</span>
+      <strong>  V > 0  →  Cortante positivo (face esq. para cima, face dir. para baixo)</strong>
+      <br>
+      <span class="comment">MOMENTO FLETOR (M):</span>
+      <strong>  M > 0  →  Fibras inferiores tracionadas (concavidade para cima)</strong>
+      <span class="comment">           Convenção estrutural brasileira (NBR 6118)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 1.4</span>
+    <h2 class="section-title">Resistência dos Materiais Aplicada</h2>
+
+    <h3 class="subsection-title">1.4.1 Flexão Pura — A Equação de Euler-Bernoulli</h3>
+
+    <p>A equação de flexão de Euler-Bernoulli é um dos resultados mais importantes da mecânica estrutural clássica. Ela estabelece a relação entre o momento fletor aplicado, a distribuição de tensões normais na seção e a curvatura da barra.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equação de Euler-Bernoulli — Flexão Pura</span>
+      <strong>M/I = σ/y = E/ρ</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  M = momento fletor na seção [kN·m]</span>
+      <span class="comment">  I = momento de inércia da seção em relação ao eixo neutro [m⁴]</span>
+      <span class="comment">  σ = tensão normal na fibra à distância y do eixo neutro [kN/m²]</span>
+      <span class="comment">  y = distância da fibra ao eixo neutro [m]</span>
+      <span class="comment">  E = módulo de elasticidade do material [kN/m²]</span>
+      <span class="comment">  ρ = raio de curvatura da linha elástica [m]</span>
+    </div>
+
+    <p>A hipótese fundamental desta equação é que <strong>seções planas permanecem planas após a deformação</strong> (hipótese de Bernoulli-Navier). Isso implica que a deformação específica (ε = σ/E) varia linearmente com a distância ao eixo neutro, e consequentemente a tensão normal também varia linearmente.</p>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Implicações Práticas da Hipótese de Bernoulli</span>
+      <p style="margin:0">A hipótese de seções planas é válida para barras com <em>esbeltez suficiente</em> (relação vão/altura > 4–5). Para vigas muito baixas (deep beams), a hipótese falha e a distribuição de tensões não é linear — situação que ocorre, por exemplo, em vigas de transição e vigas-parede. A NBR 6118 define viga-parede quando a/h < 2 (relação vão de cisalhamento/altura), exigindo modelos de bielas e tirantes.</p>
+    </div>
+
+    <h3 class="subsection-title">1.4.2 Cisalhamento em Vigas — Fórmula de Jourawski</h3>
+
+    <p>A tensão de cisalhamento em uma seção transversal de viga não é uniformemente distribuída. Jourawski demonstrou que ela varia ao longo da altura da seção, sendo calculada por:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Fórmula de Jourawski — Cisalhamento em Vigas</span>
+      <strong>τ = V · Q / (I · b)</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  V = força cortante na seção [kN]</span>
+      <span class="comment">  Q = momento estático da área acima do ponto de interesse [m³]</span>
+      <span class="comment">  I = momento de inércia total da seção [m⁴]</span>
+      <span class="comment">  b = largura da seção no ponto de interesse [m]</span>
+      <br>
+      <span class="comment">Para seção retangular b×h:</span>
+      <strong>  τ_max = 1,5 · V / (b·h)  →  ocorre na linha neutra (y = 0)</strong>
+      <strong>  τ_borda = 0  →  nas fibras extremas (y = ±h/2)</strong>
+    </div>
+
+    <h3 class="subsection-title">1.4.3 Torção — Tipos e Comportamentos Distintos</h3>
+
+    <p>A torção é frequentemente o esforço menos compreendido pelos recém-formados. É fundamental distinguir dois tipos completamente diferentes de torção, com comportamentos e fórmulas distintos:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo</th><th>Aplicação</th><th>Fórmula Principal</th><th>Distribuição de τ</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Saint-Venant</strong><br>(seção circular)</td>
+          <td>Eixos de máquinas, barras circulares maciças e tubulares</td>
+          <td>τ = T·r/J<br>J = πd⁴/32 (maciço)</td>
+          <td>Linear com raio; máx. na periferia</td>
+        </tr>
+        <tr>
+          <td><strong>Bredt</strong><br>(seção fechada de parede delgada)</td>
+          <td>Vigas caixão, tubulares estruturais, pontes</td>
+          <td>τ = T/(2·A_m·t)<br>A_m = área delimitada pela linha média</td>
+          <td>Uniforme em cada parede (τ·t = cte = fluxo)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Torção de Equilíbrio vs. Torção de Compatibilidade</span>
+      <p style="margin:0">Na prática estrutural, é essencial distinguir: <strong>torção de equilíbrio</strong> é aquela que não pode ser eliminada sem colapso da estrutura (ex: viga curva); deve ser integralmente dimensionada. <strong>Torção de compatibilidade</strong> ocorre em estruturas hiperestáticas e pode ser parcialmente redistribuída para momentos fletores após fissuração (ex: vigas de bordas de lajes); a NBR 6118 permite reduzir esse esforço com precauções específicas de detalhamento.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 1.5</span>
+    <h2 class="section-title">Flambagem de Euler — Instabilidade de Barras Comprimidas</h2>
+
+    <p>A flambagem é o fenômeno mais insidioso da engenharia estrutural: uma barra comprimida pode colapsar de forma súbita e catastrófica sob uma carga muito menor do que a capacidade de resistência do material. Não é uma falha de resistência — é uma <strong>falha de estabilidade</strong>.</p>
+
+    <h3 class="subsection-title">1.5.1 Carga Crítica de Euler</h3>
+
+    <p>Euler demonstrou que uma barra bi-articulada perfeita, sujeita a compressão axial, perde sua configuração reta quando a carga atinge um valor crítico. Acima desse valor, o equilíbrio reto é instável: qualquer perturbação infinitesimal cresce sem limite.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Carga Crítica de Euler — Barra Bi-Articulada</span>
+      <strong>N_cr = π² · E · I / L²</strong>
+      <br>
+      <span class="comment">Para condições de contorno genéricas:</span>
+      <strong>N_cr = π² · E · I / (K·L)²</strong>
+      <br>
+      <span class="comment">onde K = comprimento efetivo de flambagem:</span>
+      <span class="comment">  K = 1,0  →  bi-articulada (ambas as extremidades com pino)</span>
+      <span class="comment">  K = 0,5  →  bi-engastada (ambas as extremidades com engaste)</span>
+      <span class="comment">  K = 0,7  →  engaste-articulação</span>
+      <span class="comment">  K = 2,0  →  engaste-livre (pilar em balanço)</span>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Raio de Giro e Esbeltez: O Parâmetro Adimensional</span>
+      <p style="margin:0">O índice de esbeltez λ = KL/r (onde r = √(I/A) é o raio de giro) é o parâmetro adimensional que governa a flambagem. Barras esbeltas (λ grande) flamam antes de escoar — rompem pelo modo elástico de Euler. Barras curtas (λ pequeno) escoam antes de flambar — rompem pelo modo material. A transição entre esses dois regimes é a <em>flambagem inelástica</em>, região tratada pelas curvas de resistência da NBR 8800 e pelo método do pilar-padrão da NBR 6118.</p>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Índice de Esbeltez e Tensão Crítica</span>
+      <strong>λ = K·L / r</strong>          <span class="comment">→ índice de esbeltez (adimensional)</span>
+      <strong>r = √(I/A)</strong>             <span class="comment">→ raio de giro mínimo (usar I_mínimo)</span>
+      <strong>σ_cr = N_cr/A = π²E/λ²</strong> <span class="comment">→ tensão crítica de Euler</span>
+      <br>
+      <span class="comment">Validade: σ_cr ≤ f_y (se σ_cr > f_y, o material escoa primeiro)</span>
+    </div>
+
+    <h3 class="subsection-title">1.5.2 Comprimentos Efetivos em Pilares de Edifícios</h3>
+
+    <p>Os valores teóricos de K apresentados acima assumem condições de contorno ideais. Na prática, pilares de edifícios têm suas extremidades parcialmente restringidas pelas vigas conectadas. A NBR 6118 fornece o comprimento equivalente le = α·l0, onde α depende da rigidez relativa viga-pilar e da classificação da estrutura como nós fixos ou móveis.</p>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Pilar em Estrutura de Nós Móveis</span>
+      <p style="margin:0">Em estruturas de <strong>nós móveis</strong> (γz > 1,1 ou α > 0,6), o comprimento de flambagem dos pilares é sempre <em>maior</em> que o comprimento real (K ≥ 1). Isso porque a deformação lateral do edifício sob carga horizontal amplifica os momentos de 2ª ordem. Estruturas esbeltas sem contraventamento suficiente podem ter pilares com K entre 1,5 e 3,0 — tornando a flambagem uma verificação crítica.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 1.6</span>
+    <h2 class="section-title">Estado Plano de Tensões e Círculo de Mohr</h2>
+
+    <h3 class="subsection-title">1.6.1 Transformação de Tensões</h3>
+
+    <p>Em um ponto de um sólido tridimensional, as tensões dependem da orientação do plano de corte. O estado plano de tensões (σz = τxz = τyz = 0) é a simplificação mais comum para estruturas planas (chapas, placas delgadas, estado plano de deformação aproximado). As equações de transformação de tensões são:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equações de Transformação — Estado Plano de Tensões</span>
+      <strong>σ_θ = (σx+σy)/2 + (σx−σy)/2 · cos(2θ) + τxy · sin(2θ)</strong>
+      <strong>τ_θ = −(σx−σy)/2 · sin(2θ) + τxy · cos(2θ)</strong>
+      <br>
+      <span class="comment">Tensões Principais (τ = 0):</span>
+      <strong>σ₁,₂ = (σx+σy)/2 ± √[((σx−σy)/2)² + τxy²]</strong>
+      <br>
+      <span class="comment">Máxima tensão de cisalhamento:</span>
+      <strong>τ_max = √[((σx−σy)/2)² + τxy²]</strong>
+    </div>
+
+    <h3 class="subsection-title">1.6.2 Círculo de Mohr — Representação Geométrica</h3>
+
+    <p>O Círculo de Mohr é uma representação gráfica extraordinariamente elegante das equações de transformação de tensões. No plano (σ, τ), o estado de tensões em todos os planos possíveis de orientação θ <em>descreve exatamente um círculo</em>. O centro está em ((σx+σy)/2, 0) e o raio é igual a τ_max.</p>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Trajetórias de Tensões Principais em Vigas</span>
+      <p style="margin:0">As tensões principais em uma viga de concreto armado têm um padrão físico elegante: na região de momentos positivos, as <strong>trajetórias de tração</strong> são diagonais ascendentes na alma — exatamente onde as fissuras de diagonal se formam. A armadura de cisalhamento (estribos) é posicionada para <em>cruzar essas trajetórias de tração</em> e absorver a força que o concreto tracionado não pode mais suportar após a fissuração. Isso é a física do modelo de bielas e tirantes.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 1.7</span>
+    <h2 class="section-title">Métodos de Análise de Estruturas Hiperestáticas</h2>
+
+    <h3 class="subsection-title">1.7.1 Método das Forças</h3>
+
+    <p>O Método das Forças (ou das Deformações) resolve estruturas hiperestáticas escolhendo como incógnitas os <em>esforços redundantes</em>. A ideia fundamental é remover as redundâncias para obter uma estrutura base isostática e depois impor compatibilidade de deslocamentos para determinar os redundantes.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equação de Compatibilidade — Método das Forças</span>
+      <span class="comment">Para uma estrutura com GH = n, escolhem-se n redundantes X₁, X₂, ..., Xₙ</span>
+      <span class="comment">A equação de compatibilidade para o redundante Xi é:</span>
+      <br>
+      <strong>δᵢ₁·X₁ + δᵢ₂·X₂ + ... + δᵢₙ·Xₙ + δᵢ₀ = 0</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  δᵢⱼ = deslocamento na direção i due to Xⱼ=1 (coeficiente de flexibilidade)</span>
+      <span class="comment">  δᵢ₀ = deslocamento na direção i due to cargas externas (estrutura base)</span>
+      <span class="comment">  δᵢⱼ calculado pelo Teorema de Castigliano ou Integração de Mohr</span>
+    </div>
+
+    <h3 class="subsection-title">1.7.2 Processo de Cross — Distribuição de Momentos</h3>
+
+    <p>O Processo de Cross (1930) é um método iterativo de solução de pórticos e vigas contínuas que dispensa a montagem de sistemas de equações. Cada iteração distribui desequilíbrios de momento pelos membros concorrentes em um nó, propagando uma fração para as extremidades opostas. A convergência é geométrica e rápida.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Processo de Cross — Definições e Algoritmo</span>
+      <span class="comment">RIGIDEZ DO MEMBRO:</span>
+      <strong>  K_ij = 4EI/L  (extremidade oposta engastada)</strong>
+      <strong>  K_ij = 3EI/L  (extremidade oposta articulada)</strong>
+      <br>
+      <span class="comment">FATOR DE DISTRIBUIÇÃO (do nó A para o membro AB):</span>
+      <strong>  FD_AB = K_AB / ΣK_j  (soma sobre todos os membros do nó A)</strong>
+      <span class="comment">  Verificação: ΣFD = 1,0 em cada nó (exceto apoios fixos)</span>
+      <br>
+      <span class="comment">FATOR DE TRANSPORTE (carry-over factor):</span>
+      <strong>  CO = 0,5  (extremidade oposta engastada)</strong>
+      <strong>  CO = 0    (extremidade oposta articulada)</strong>
+      <br>
+      <span class="comment">ALGORITMO:</span>
+      <span class="comment">  1. Calcule momentos de engastamento perfeito (MEP) para cada vão</span>
+      <span class="comment">  2. Calcule o desequilíbrio em cada nó: D = −ΣM_MEP</span>
+      <span class="comment">  3. Distribua: ΔM_AB = FD_AB · D_A</span>
+      <span class="comment">  4. Transporte: ΔM_BA += CO · ΔM_AB</span>
+      <span class="comment">  5. Repita até que os desequilíbrios sejam desprezíveis</span>
+    </div>
+
+    <h4 class="topic-title">Momentos de Engastamento Perfeito (MEP) — Tabela de Referência</h4>
+
+    <table class="data-table">
+      <thead><tr><th>Carregamento</th><th>M_AB (extremidade A)</th><th>M_BA (extremidade B)</th></tr></thead>
+      <tbody>
+        <tr><td>Carga uniforme q em todo o vão L</td><td>−qL²/12</td><td>+qL²/12</td></tr>
+        <tr><td>Carga concentrada P no meio do vão</td><td>−PL/8</td><td>+PL/8</td></tr>
+        <tr><td>Carga concentrada P a distância a de A</td><td>−Pab²/L²</td><td>+Pa²b/L²</td></tr>
+        <tr><td>Carga triangular (máx em B)</td><td>−qL²/20</td><td>+qL²/30</td></tr>
+        <tr><td>Momento concentrado M₀ no meio</td><td>−3M₀/16</td><td>+3M₀/16</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Convergência do Processo de Cross</span>
+      <p style="margin:0">A convergência do Processo de Cross é garantida matematicamente para qualquer estrutura estável. A taxa de convergência depende da relação entre as rigidezes dos membros: quando as rigidezes são muito diferentes (ex: pilar muito rígido vs. viga muito flexível), a convergência é mais rápida. O critério de parada usual na prática é quando os momentos distribuídos em qualquer nó são inferiores a 1% do maior momento da estrutura — geralmente 3 a 5 ciclos são suficientes.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 1</h2>
+    <span class="ex-subtitle">15 exercícios progressivos — do conceitual ao desafiador. Gabaritos com desenvolvimento completo incluídos.</span>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 01</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Classificação de Estruturas e Grau de Hiperestaticidade</h4>
+      <p>Para cada estrutura abaixo, determine o grau de hiperestaticidade e classifique-a como isostática, hiperestática ou mecanismo. Justifique fisicamente cada resposta.</p>
+      <p><strong>(a)</strong> Viga reta com 2 pinos e 1 rolete.<br>
+      <strong>(b)</strong> Pórtico plano com 4 barras, 4 nós, 2 engastes na base (cada engaste gera Rx, Ry e M), 1 rótula interna no meio da viga.<br>
+      <strong>(c)</strong> Treliça plana triangular simples (3 barras, 3 nós, 1 pino + 1 rolete de apoio).<br>
+      <strong>(d)</strong> Viga contínua de 3 vãos com 2 apoios intermediários do tipo rolete e 2 extremidades simplesmente apoiadas.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p><strong>(a)</strong> m=1, r=3 (Rx_esq, Ry_esq, Ry_dir), n=2 → GH = 3(1)+3−3(2) = 0 → <strong>Isostático</strong>. As 3 equações de equilíbrio são suficientes.</p>
+        <p><strong>(b)</strong> m=4, r=6 (2 engastes × 3 reações cada), n=4. Rótula interna subtrai 1. GH = 3(4)+6−3(4)−1 = 12+6−12−1 = <strong>5</strong>. Hiperestático de 5ª ordem.</p>
+        <p><strong>(c)</strong> m=3, r=3 (pino=2+rolete=1), n=3 → GH = 3(3)+3−3(3) = 9+3−9 = <strong>3</strong>. Espera-se 0, mas treliças usam a fórmula: GH = m+r−2n = 3+3−2(3) = 0 → <strong>Isostática</strong>. Nota: a fórmula 3m+r−3n é para pórticos; para treliças (sem momentos): GH = m+r−2n.</p>
+        <p><strong>(d)</strong> m=3 (3 vãos = 3 barras), r=6 (2 apoios de borda com Rx+Ry=4 react., 2 roletes intermediários com Ry=2 react.), n=4 → Para viga contínua: GH = r − 3 (graus externos) = 6−3 = <strong>3</strong>. Hiperestática de 3ª ordem.</p>
+      </div>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 02</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Esforços Internos em Viga Simplesmente Apoiada</h4>
+      <p>Uma viga de concreto armado simplesmente apoiada, com vão L = 6,0 m, suporta uma carga uniformemente distribuída de q = 20 kN/m (incluindo peso próprio) e uma carga concentrada P = 30 kN aplicada a 2,0 m do apoio esquerdo.</p>
+      <p>Pede-se: <strong>(a)</strong> Reações de apoio. <strong>(b)</strong> Expressões analíticas de V(x) e M(x) em cada trecho. <strong>(c)</strong> Valor e posição do momento fletor máximo. <strong>(d)</strong> Diagramas de V e M (escala qualitativa).</p>
+      <div class="exercise-data">
+        <p><strong>Dados:</strong> L = 6,0 m | q = 20 kN/m | P = 30 kN | a = 2,0 m (distância de P ao apoio A)</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Solução Completa</span>
+          <span class="comment">REAÇÕES (ΣM_B=0 e ΣM_A=0):</span>
+          <strong>R_A = q·L/2 + P·(L−a)/L = 20·6/2 + 30·4/6 = 60 + 20 = 80 kN</strong>
+          <strong>R_B = q·L/2 + P·a/L = 60 + 10 = 70 kN</strong>
+          <span class="comment">Verificação: ΣFy = 80 + 70 − 20·6 − 30 = 150 − 150 = 0 ✓</span>
+          <br>
+          <span class="comment">TRECHO 1 (0 ≤ x ≤ 2,0 m):</span>
+          <strong>V(x) = R_A − q·x = 80 − 20x  [kN]</strong>
+          <strong>M(x) = R_A·x − q·x²/2 = 80x − 10x²  [kN·m]</strong>
+          <br>
+          <span class="comment">TRECHO 2 (2,0 m ≤ x ≤ 6,0 m):</span>
+          <strong>V(x) = 80 − 20x − 30 = 50 − 20x  [kN]</strong>
+          <strong>M(x) = 80x − 10x² − 30·(x−2) = 50x − 10x² + 60  [kN·m]</strong>
+          <br>
+          <span class="comment">MOMENTO MÁXIMO: V(x) = 0 → 50 − 20x = 0 → x = 2,5 m</span>
+          <strong>M_max = 50·2,5 − 10·(2,5)² + 60 = 125 − 62,5 + 60 = 122,5 kN·m</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 03</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Análise de Treliça pelo Método dos Nós</h4>
+      <p>Uma treliça de cobertura com geometria de Pratt possui 5 nós superiores e 4 nós inferiores, configurando 4 painéis de 2,0 m de comprimento e 1,5 m de altura. Cargas verticais de 15 kN são aplicadas nos 3 nós superiores internos. Determine as forças nas barras do primeiro painel usando o Método dos Nós, e identifique as barras de força zero (se houver).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p>Carga total = 3 × 15 = 45 kN. Por simetria: R_A = R_B = 22,5 kN.</p>
+        <p>Nó de apoio A (esquerda): barra horizontal inferior (A-B) em tração, barra diagonal em compressão. Pela geometria: ângulo diagonal = arctan(1,5/2) = 36,87°.</p>
+        <div class="formula-block">
+          <span class="formula-label">Nó A — Método dos Nós</span>
+          <span class="comment">ΣFy = 0: R_A + N_diag·sen(36,87°) = 0</span>
+          <strong>22,5 + N_diag · 0,6 = 0 → N_diag = −37,5 kN (compressão)</strong>
+          <span class="comment">ΣFx = 0: N_horiz_inf + N_diag·cos(36,87°) = 0</span>
+          <strong>N_horiz_inf + (−37,5)·0,8 = 0 → N_horiz_inf = +30 kN (tração)</strong>
+        </div>
+        <p>Barra horizontal superior no primeiro painel (nó do topo esquerdo): sem carga aplicada, barra diagonal já calculada. Verificar ΣFy no nó do topo: N_vertical + N_diag·(−sen θ) = 0 → N_montante = 22,5−15 = 7,5 kN se houver carga no nó, ou zero se nó sem carga.</p>
+      </div>
+    </div>
+
+    <!-- EX 4 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 04</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Fórmula de Jourawski — Distribuição de Cisalhamento</h4>
+      <p>Uma viga metálica de seção I (perfil W200×52, simplificado: mesas 200×12 mm, alma 174×8 mm) está sujeita a uma cortante V = 120 kN. Calcule: <strong>(a)</strong> a tensão de cisalhamento máxima na alma, <strong>(b)</strong> a tensão de cisalhamento na junção mesa-alma, <strong>(c)</strong> compare com a distribuição uniforme (V/A_alma) e discuta a diferença.</p>
+      <div class="exercise-data">
+        <p><strong>Seção simplificada:</strong> Mesa superior: 200×12 mm | Alma: 174×8 mm | Mesa inferior: 200×12 mm</p>
+        <p><strong>Altura total:</strong> h = 174 + 2×12 = 198 mm</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Solução — Jourawski na Seção I</span>
+          <span class="comment">Momento de inércia total (em relação ao eixo neutro, y_barra = 99 mm):</span>
+          <strong>I = (200·198³/12) − (192·174³/12) = 131,1×10⁶ − 85,6×10⁶ = 45,5×10⁶ mm⁴</strong>
+          <br>
+          <span class="comment">Momento estático da mesa acima da junção mesa-alma:</span>
+          <strong>Q_junção = 200·12·(99−6) = 200·12·93 = 223.200 mm³</strong>
+          <br>
+          <span class="comment">τ na junção (b = 8mm, largura da alma):</span>
+          <strong>τ_junção = V·Q/(I·b) = 120000·223200/(45,5×10⁶·8) = 73,7 MPa</strong>
+          <br>
+          <span class="comment">Q na linha neutra (y=0): soma mesa + metade da alma</span>
+          <strong>Q_LN = 223200 + 8·87·(87/2) = 223200 + 30.276 = 253.476 mm³</strong>
+          <strong>τ_max = 120000·253476/(45,5×10⁶·8) = 83,6 MPa</strong>
+          <br>
+          <span class="comment">Distribuição uniforme: τ_uniforme = V/A_alma = 120000/(174·8) = 86,2 MPa</span>
+          <span class="comment">A distribuição uniforme superestima τ_max em menos de 3% → aceitável para pré-dimensionamento</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 5 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 05</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Flambagem de Euler — Pilar Metálico</h4>
+      <p>Um pilar tubular de aço ASTM A36 (fy = 250 MPa, E = 200 GPa), seção quadrada 150×150×6 mm, tem altura livre de 4,0 m. Determine: <strong>(a)</strong> Momento de inércia e raio de giro da seção; <strong>(b)</strong> Carga crítica de Euler para as condições bi-articulado (K=1,0) e engaste-livre (K=2,0); <strong>(c)</strong> Índice de esbeltez para cada caso; <strong>(d)</strong> Verifique se a ruptura ocorre por flambagem elástica ou por escoamento do material.</p>
+      <div class="exercise-data">
+        <p><strong>Perfil:</strong> Tubo quadrado 150×150×6 mm | <strong>fy:</strong> 250 MPa | <strong>E:</strong> 200 GPa | <strong>L:</strong> 4,0 m</p>
+        <p><strong>Propriedades calculadas:</strong> A = 4×150×6 − 4×6² = 3.456 mm² (valor aproximado)</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Solução Completa</span>
+          <span class="comment">SEÇÃO QUADRADA VAZADA 150×150×6:</span>
+          <strong>A = 150²−138² = 22500−19044 = 3.456 mm²</strong>
+          <strong>I = (150⁴−138⁴)/12 = (506,25M−144,69M)/12 = 30,1×10⁶ mm⁴</strong>
+          <strong>r = √(I/A) = √(30,1×10⁶/3456) = 93,3 mm = 9,33 cm</strong>
+          <br>
+          <span class="comment">CASO 1 — BI-ARTICULADO (K=1,0, L=4000mm):</span>
+          <strong>λ₁ = KL/r = 1,0·4000/93,3 = 42,9</strong>
+          <strong>N_cr1 = π²EI/(KL)² = π²·200000·30,1E6/4000² = 3.710 kN</strong>
+          <strong>σ_cr1 = 3.710.000/3456 = 1.073 MPa > fy=250 MPa → ESCOA ANTES de flambar</strong>
+          <br>
+          <span class="comment">CASO 2 — ENGASTE-LIVRE (K=2,0, KL=8000mm):</span>
+          <strong>λ₂ = 2,0·4000/93,3 = 85,7</strong>
+          <strong>N_cr2 = π²EI/(2L)² = 3.710/4 = 927 kN</strong>
+          <strong>σ_cr2 = 927.000/3456 = 268 MPa > fy=250 MPa (marginalmente acima)</strong>
+          <span class="comment">→ Flambagem inelástica: o material começa a escoar antes da flambagem pura de Euler</span>
+          <span class="comment">→ Usar curvas de resistência da NBR 8800 (Módulo 4) para o projeto real</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 6 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 06</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Processo de Cross — Viga Contínua de 2 Vãos</h4>
+      <p>Uma viga contínua de concreto armado com seção e rigidez uniformes (EI = constante) possui dois vãos: vão AB = 6,0 m e vão BC = 8,0 m. O apoio A é articulado, B é um pilar intermediário (encastramento perfeito por baixo, rolete por cima) e C é engastado. Cargas: q_AB = 25 kN/m e q_BC = 18 kN/m (uniformes).</p>
+      <p>Aplique o Processo de Cross com 3 ciclos completos e determine os momentos nodais.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Processo de Cross — Desenvolvimento</span>
+          <span class="comment">MEP (Momentos de Engastamento Perfeito):</span>
+          <strong>MEP_AB = −qL²/12 = −25·36/12 = −75,0 kN·m</strong>
+          <strong>MEP_BA = +75,0 kN·m</strong>
+          <strong>MEP_BC = −18·64/12 = −96,0 kN·m</strong>
+          <strong>MEP_CB = +96,0 kN·m</strong>
+          <br>
+          <span class="comment">RIGIDEZES (EI constante, normalizar por EI):</span>
+          <strong>K_BA = 3EI/L_AB = 3EI/6 = 0,5EI (A articulado: usar 3/4 da rigidez)</strong>
+          <strong>K_BC = 4EI/L_BC = 4EI/8 = 0,5EI (C engastado: rigidez completa)</strong>
+          <br>
+          <span class="comment">FATORES DE DISTRIBUIÇÃO em B:</span>
+          <strong>FD_BA = 0,5/(0,5+0,5) = 0,50</strong>
+          <strong>FD_BC = 0,5/(0,5+0,5) = 0,50</strong>
+          <span class="comment">Em C (engaste): nó fixo, não distribui</span>
+          <br>
+          <span class="comment">DESEQUILÍBRIO EM B: D_B = −(MEP_BA + MEP_BC) = −(75−96) = +21,0 kN·m</span>
+          <br>
+          <span class="comment">CICLO 1:</span>
+          <strong>ΔM_BA = 0,50·21 = +10,5 | ΔM_BC = 0,50·21 = +10,5</strong>
+          <strong>Transport. para A: +10,5·0 = 0 (A articulado, CO=0)</strong>
+          <strong>Transport. para C: +10,5·0,5 = +5,25 → Deseq. em C → nó fixo, absorve</strong>
+          <br>
+          <span class="comment">CICLO 2: Desequilíbrio em C = −5,25 → mas C é engaste → distribuição interna, rebalanço</span>
+          <span class="comment">Como C é engaste perfeito (rígido), não há redistribuição a partir de C neste modelo.</span>
+          <br>
+          <span class="comment">MOMENTOS FINAIS (após convergência):</span>
+          <strong>M_A ≈ 0 (apoio articulado)</strong>
+          <strong>M_B ≈ 75,0 + 10,5 = 85,5 kN·m (no vão AB) e −96+10,5 = −85,5 kN·m (no vão BC)</strong>
+          <strong>M_C ≈ 96,0 + 5,25 = 101,25 kN·m</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 7 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 07</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Círculo de Mohr — Tensões Principais em Ponto de Viga</h4>
+      <p>Em um ponto na alma de uma viga de concreto armado, as tensões são: σx = −3,5 MPa (compressão horizontal devida ao momento fletor), σy = 0 (sem compressão vertical), τxy = 2,2 MPa (cisalhamento). Determine: <strong>(a)</strong> Tensões principais σ₁ e σ₂; <strong>(b)</strong> Ângulo das tensões principais; <strong>(c)</strong> Máxima tensão de cisalhamento; <strong>(d)</strong> Discuta o risco de fissuração diagonal no concreto, sabendo que fctm = 2,5 MPa.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Solução — Tensões Principais</span>
+          <strong>σ_med = (σx+σy)/2 = (−3,5+0)/2 = −1,75 MPa</strong>
+          <strong>R = √[((σx−σy)/2)² + τxy²] = √[(−1,75)² + 2,2²] = √[3,0625+4,84] = √7,9 = 2,81 MPa</strong>
+          <br>
+          <strong>σ₁ = σ_med + R = −1,75 + 2,81 = +1,06 MPa (TRAÇÃO)</strong>
+          <strong>σ₂ = σ_med − R = −1,75 − 2,81 = −4,56 MPa (compressão)</strong>
+          <br>
+          <strong>tan(2θ) = 2τxy/(σx−σy) = 2·2,2/(−3,5−0) = −1,257 → 2θ = −51,5° → θ = −25,7°</strong>
+          <br>
+          <strong>τ_max = R = 2,81 MPa</strong>
+          <br>
+          <span class="comment">RISCO DE FISSURAÇÃO:</span>
+          <span class="comment">σ₁ = +1,06 MPa (tração principal) < fctm = 2,5 MPa → Não fissura neste ponto</span>
+          <span class="comment">Se a cortante aumentar até σ₁ = fctm = 2,5 MPa, haverá fissuração diagonal</span>
+          <span class="comment">Fissura se orienta perpendicularmente à tensão de tração → direção da fissura ≈ 25,7° com a horizontal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 8 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 08</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Flexão Composta — Núcleo Central de Inércia de Pilar</h4>
+      <p>Um pilar de concreto armado com seção retangular 40×60 cm está sujeito a uma carga de compressão excêntrica N = 800 kN. Determine: <strong>(a)</strong> As dimensões do núcleo central de inércia; <strong>(b)</strong> Se uma excentricidade de ex = 5 cm (direção x) e ey = 8 cm (direção y) simultaneamente resulta em tração em alguma fibra da seção; <strong>(c)</strong> Esboce a posição do ponto de aplicação em relação ao núcleo.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Núcleo Central de Inércia</span>
+          <span class="comment">Para seção retangular b×h, o núcleo é um losango com semi-eixos:</span>
+          <strong>e_x = h/6 = 60/6 = 10 cm  (na direção do lado h)</strong>
+          <strong>e_y = b/6 = 40/6 = 6,67 cm (na direção do lado b)</strong>
+          <br>
+          <span class="comment">VERIFICAÇÃO (ex=5cm, ey=8cm):</span>
+          <span class="comment">Condição de não-tração: ex/e_x + ey/e_y ≤ 1,0</span>
+          <strong>5/10 + 8/6,67 = 0,50 + 1,20 = 1,70 > 1,0</strong>
+          <span class="comment">→ O ponto de aplicação está FORA do núcleo → HAVERÁ tração em parte da seção</span>
+          <br>
+          <span class="comment">Ponto (ex=5, ey=8) está fora do losango → região tracionada existe na seção</span>
+          <span class="comment">Em concreto simples: inaceitável. Em concreto armado: armadura de tração necessária</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 9 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 09</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Efeito do Recalque Diferencial em Estrutura Hiperestática</h4>
+      <p>Uma viga contínua de 2 vãos iguais L = 5,0 m, com rigidez EI = 3×10⁴ kN·m², tem seus apoios externos articulados e o apoio intermediário recalca δ = 1,5 cm. Utilizando o Método das Forças, determine: <strong>(a)</strong> O momento no apoio intermediário devido ao recalque (sem cargas externas); <strong>(b)</strong> A reação no apoio intermediário; <strong>(c)</strong> Discuta o que aconteceria se a estrutura fosse isostática.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Método das Forças — Recalque Diferencial</span>
+          <span class="comment">Estrutura base: remover apoio intermediário B → 2 vigas isostáticas de vão 2L=10m</span>
+          <span class="comment">Redundante: reação R_B no apoio intermediário</span>
+          <br>
+          <span class="comment">Deflexão em B por R_B = 1 (viga de vão 2L, carga central):</span>
+          <strong>δ_BB = (1)·(2L)³/(48EI) = 10³/(48·3×10⁴) = 1000/1440000 = 6,944×10⁻⁴ m/kN</strong>
+          <br>
+          <span class="comment">Compatibilidade: deflexão em B = −δ (recalque)</span>
+          <strong>δ_BB · R_B = −(−δ) = +δ</strong>
+          <strong>R_B = δ/δ_BB = 0,015/6,944×10⁻⁴ = 21,6 kN ↑</strong>
+          <br>
+          <span class="comment">Momento em B: M_B = R_B·L/4·... (viga simétrica de vão L cada lado)</span>
+          <strong>M_B = R_B·L/4 = 21,6·5/4 = 27,0 kN·m</strong>
+          <br>
+          <span class="comment">SE FOSSE ISOSTÁTICA: o recalque não geraria NENHUM esforço interno</span>
+          <span class="comment">→ Estruturas isostáticas acomodam recalques sem esforços adicionais</span>
+          <span class="comment">→ Estruturas hiperestáticas resistem ao recalque, gerando momentos parasitas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 10 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 10</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Análise de Pórtico Plano pelo Processo de Cross</h4>
+      <p>Um pórtico plano retangular com pilares de 3,5 m e viga de 5,0 m, seção dos pilares: 30×60 cm e viga: 25×50 cm (concreto com E = 28.000 MPa). A viga suporta q = 30 kN/m uniformemente distribuída e há uma força horizontal H = 15 kN no topo do pilar esquerdo. Realize o Processo de Cross com 4 ciclos e forneça os momentos nodais finais e os diagramas qualitativos.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Solução Resumida — Pórtico</span>
+          <span class="comment">MOMENTOS DE INÉRCIA:</span>
+          <strong>I_pilares = 0,30·0,60³/12 = 5,40×10⁻³ m⁴</strong>
+          <strong>I_viga    = 0,25·0,50³/12 = 2,60×10⁻³ m⁴</strong>
+          <br>
+          <span class="comment">RIGIDEZES (4EI/L):</span>
+          <strong>K_pilar = 4·28000·5,40E-3/3,5 = 173,1 kN·m</strong>
+          <strong>K_viga  = 4·28000·2,60E-3/5,0 = 58,2 kN·m</strong>
+          <br>
+          <span class="comment">FATORES DE DISTRIBUIÇÃO nos nós de topo dos pilares:</span>
+          <strong>FD_viga = 58,2/(173,1+58,2) = 0,251</strong>
+          <strong>FD_pilar_cima = 173,1/(173,1+58,2) = 0,749 → (pilar em cima=0, base engastada)</strong>
+          <br>
+          <span class="comment">MEP viga: −qL²/12 = −30·25/12 = −62,5 kN·m (esq) e +62,5 kN·m (dir)</span>
+          <span class="comment">MEP pilares devido a H=15kN: M_pilar = HL/2 = 15·3,5/2 = 26,25 kN·m (sidesway)</span>
+          <br>
+          <span class="comment">Após 4 ciclos de Cross (iteração numérica):</span>
+          <strong>M_base_esq ≈ −45,2 kN·m | M_topo_esq ≈ −38,6 kN·m</strong>
+          <strong>M_viga_esq ≈ +38,6 kN·m | M_viga_dir ≈ −32,4 kN·m</strong>
+          <strong>M_topo_dir ≈ +32,4 kN·m | M_base_dir ≈ −28,8 kN·m</strong>
+          <span class="comment">(Valores aproximados — 4 ciclos. Computacional converge para M_base_esq = −46,1 kN·m)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 11-15 resumidos -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 11</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Viga Gerber com Rótula Interna</h4>
+      <p>Uma viga Gerber de 12 m de comprimento total possui uma rótula interna a 4,0 m do apoio esquerdo. Os apoios são: engaste na extremidade esquerda, pino a 4,0 m (no ponto da rótula), rolete a 10,0 m e articulação simples na extremidade direita. A viga suporta carga uniforme q = 20 kN/m em todo o comprimento. Determine todas as reações e construa os diagramas completos de N, V e M.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p>A rótula interna fornece a condição adicional M = 0 naquele ponto. Isolar cada subestrutura e aplicar equilíbrio independentemente. A viga isostática direita (4,0 m + 6,0 m entre o pino e as demais) resolve por equilíbrio direto; os resultados passam como cargas para a subestrutura esquerda.</p>
+        <div class="formula-block">
+          <strong>Subestrutura direita (4m a 12m): ΣM_pino=0 → R_rolete e R_dir calculáveis</strong>
+          <strong>R_rolete = 20·8·4/6 + ... = resolve-se diretamente</strong>
+          <span class="comment">M_máx vão direito ≈ qL²/8 = 20·6²/8 = 90 kN·m (aproximado)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 12</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Linha de Influência de Viga Contínua — Posicionamento Crítico de Cargas</h4>
+      <p>Para a viga contínua de 2 vãos iguais L = 6,0 m do Exercício 6, determine a linha de influência do momento no apoio intermediário B. Em seguida, determine o carregamento variável (q_v = 15 kN/m podendo atuar em qualquer vão, total ou parcialmente) que maximiza o momento negativo em B e o momento positivo máximo no vão da esquerda.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p>Pelo Teorema de Müller-Breslau, a linha de influência de M_B é obtida introduzindo uma rótula em B e aplicando um giro unitário. Para M_B máximo negativo: carregar ambos os vãos (diagrama de LI negativo em todo o comprimento). Para M_B mínimo (menos negativo ou zero): carregar apenas um vão. Para M_máx positivo no vão esquerdo: carregar apenas o vão esquerdo.</p>
+        <div class="formula-block">
+          <strong>M_B (carga q em ambos os vãos) = −qL²/8 = −15·36/8 = −67,5 kN·m</strong>
+          <strong>M_B (carga q só no vão esq.) = −qL²/16 = −33,75 kN·m</strong>
+          <span class="comment">M positivo máx no vão esq. com q_v só no vão esq. + permanente em ambos os vãos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 13</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Torção em Viga de Bordas — Torção de Compatibilidade</h4>
+      <p>Uma viga de borda de concreto armado sustenta uma laje que entrega um momento de torção uniforme mt = 8 kN·m/m ao longo de um vão de 4,0 m. Classifique a torção como de equilíbrio ou de compatibilidade. Se for de compatibilidade, qual é o momento de torção máximo que deve ser dimensionado segundo a filosofia da NBR 6118? Justifique a diferença entre as duas abordagens.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p><strong>Classificação:</strong> Torção de <em>compatibilidade</em> — a laje pode redistribuir seus momentos torçores para momentos fletores nas vigas ortogonais após fissuração da viga de borda. O sistema não colapsa se a viga de borda não resistir à torção total.</p>
+        <div class="formula-block">
+          <strong>T_máx (equilíbrio) = mt·L/2 = 8·4/2 = 16 kN·m</strong>
+          <span class="comment">NBR 6118 permite reduzir T até T_min se houver redistribuição:</span>
+          <strong>T_min ≈ T_cr (momento de fissuração à torção) → verificar Item 17.5</strong>
+          <span class="comment">Torção de compatibilidade: dimensionar para T_min + verificar fissuração</span>
+          <span class="comment">Torção de equilíbrio: dimensionar para T_max sem redução</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 14</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Integração de Mohr — Deslocamentos por Energia de Deformação</h4>
+      <p>Utilizando o Teorema de Castigliano (2ª Lei) e a Integração de Mohr, determine: <strong>(a)</strong> A flecha no meio do vão de uma viga bi-articulada com carga uniforme q; <strong>(b)</strong> A rotação no apoio esquerdo; <strong>(c)</strong> A flecha no ponto de aplicação de uma carga concentrada P no terço do vão.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="formula-label">Castigliano — Flecha em Viga com Carga Uniforme</span>
+          <strong>δ = ∂U/∂P* = ∫(M·m̄/EI)dx</strong>
+          <span class="comment">Onde M = momento real (com q) e m̄ = momento unitário (carga P*=1 no ponto)</span>
+          <br>
+          <span class="comment">(a) Flecha no meio do vão (carga q):</span>
+          <strong>δ_max = 5qL⁴/(384EI)</strong>
+          <br>
+          <span class="comment">(b) Rotação em A (carga q):</span>
+          <strong>θ_A = qL³/(24EI)</strong>
+          <br>
+          <span class="comment">(c) Flecha em x=L/3 (carga P em L/3):</span>
+          <strong>δ_{L/3} = Pa(L²−a²)^{3/2} / (9√3·EIL)  com a=L/3</strong>
+          <strong>         = P·(L/3)·(L²−L²/9)^{3/2} / (9√3·EIL)</strong>
+          <strong>         = 8PL³/(81√3·3EI) ≈ 0,01646·PL³/EI</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 15</span>
+        <span class="exercise-level level-avancado">Avançado — Projeto Integrador</span>
+      </div>
+      <h4>Análise Completa de Pórtico Hiperestático com Recalque e Cargas Variáveis</h4>
+      <p>Um pórtico industrial de 1 pavimento possui pilares de 4,0 m e viga de 8,0 m, com engastes na base. Seção única: 30×70 cm (concreto E = 30 GPa). Carregamento: <strong>(a)</strong> carga uniforme q = 25 kN/m na viga; <strong>(b)</strong> carga horizontal de vento H = 20 kN no topo do pilar esquerdo; <strong>(c)</strong> recalque de 2 cm no apoio esquerdo.</p>
+      <p>Resolva cada caso separadamente pelo Processo de Cross e pelo Método das Forças (para o recalque). Por fim, combine os três casos com os coeficientes da NBR 6118 (ELU — combinação normal) e determine os esforços de dimensionamento nos nós críticos. Esta questão simula o fluxo real de um escritório de projetos.</p>
+      <div class="exercise-data">
+        <p><strong>Coeficientes NBR 6118 — Combinação Normal ELU:</strong></p>
+        <p><strong>γg = 1,4</strong> (carga permanente) | <strong>γq = 1,4</strong> (variável principal) | <strong>ψ₀ = 0,5</strong> (vento como variável secundária)</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito — Roteiro</button>
+      <div class="gabarito-content">
+        <p><strong>Roteiro de solução:</strong></p>
+        <div class="formula-block">
+          <span class="comment">CASO 1 (carga q) — Processo de Cross:</span>
+          <strong>I = 0,30·0,70³/12 = 8,575×10⁻³ m⁴</strong>
+          <strong>K_pilares = 4EI/4 = EI | K_viga = 4EI/8 = 0,5EI</strong>
+          <strong>FD = 0,5/(1+0,5) = 0,333 (viga) | 1/(1+0,5) = 0,667 (pilar)</strong>
+          <strong>MEP_viga = qL²/12 = 25·64/12 = 133,3 kN·m</strong>
+          <span class="comment">Após Cross: M_base ≈ ±44,4 kN·m | M_topo ≈ ±88,9 kN·m</span>
+          <br>
+          <span class="comment">CASO 2 (vento H) — Análise por sidesway (Cross com forças de sway)</span>
+          <span class="comment">CASO 3 (recalque) — Método das Forças: redundante = reação do apoio recalcado</span>
+          <br>
+          <span class="comment">COMBINAÇÃO ELU (q permanente, H variável principal):</span>
+          <strong>M_ELU = 1,4·M_q + 1,4·M_H + 1,4·0,5·M_recalque</strong>
+          <span class="comment">→ O recalque entra com γg = 1,2 na NBR 6118 (deformação imposta)</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- fim exercises -->
+
+  <!-- BIBLIOGRAPHY -->
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 1</h3>
+    <div class="bib-entry"><strong>HIBBELER, R.C.</strong> — <em>Análise das Estruturas</em>, 8ª ed., Pearson, 2013. [Caps. 1–6, 10–12]</div>
+    <div class="bib-entry"><strong>HIBBELER, R.C.</strong> — <em>Mecânica dos Materiais</em>, 10ª ed., Pearson, 2016. [Caps. 1–6, 10–11]</div>
+    <div class="bib-entry"><strong>MARTHA, L.F.</strong> — <em>Análise de Estruturas: Conceitos e Métodos Básicos</em>, 2ª ed., Elsevier, 2017. [Caps. 1–8]</div>
+    <div class="bib-entry"><strong>SUSSEKIND, J.C.</strong> — <em>Curso de Análise Estrutural</em>, Vol. 1 e 2, Globo. [Obra clássica brasileira]</div>
+    <div class="bib-entry"><strong>SORIANO, H.L.</strong> — <em>Estática das Estruturas</em>, 3ª ed., Ciência Moderna, 2013.</div>
+    <div class="bib-entry"><strong>TIMOSHENKO, S.P.; GERE, J.M.</strong> — <em>Theory of Elastic Stability</em>, 2ª ed., McGraw-Hill, 1961.</div>
+    <div class="bib-entry"><strong>LEET, K.M.; UANG, C.M.</strong> — <em>Fundamentos da Análise Estrutural</em>, 4ª ed., McGraw-Hill, 2012.</div>
+    <div class="bib-entry"><strong>ABNT NBR 6118:2023</strong> — <em>Projeto de estruturas de concreto — Procedimento</em>. Rio de Janeiro: ABNT.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center; color:var(--muted); font-size:0.82rem; font-style:italic">Módulo 1 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 2 — Análise Matricial e Métodos Computacionais</p>
+
+</div><!-- fim page-wrap -->
+
+<script>
+  // Smooth scroll para âncoras
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>

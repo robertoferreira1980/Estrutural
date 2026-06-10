@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 5 — Ações nas Estruturas e Combinações</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#161c24;--paper:#f4f7f2;--cream:#e6ede0;--accent:#2d5a1e;--accent2:#4a8a30;
+    --gold:#c8953a;--rust:#8b3a2a;--muted:#546050;--border:#a8c090;--highlight:#e8f5e0;
+    --blue:#2a4a7a;--code-bg:#0a1206;--code-text:#c8e8b0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+
+  .course-header{background:linear-gradient(150deg,#1a3010 0%,#2d5a1e 55%,#1a2c10 100%);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+    background:repeating-linear-gradient(-45deg,transparent,transparent 25px,rgba(200,240,160,0.03) 25px,rgba(200,240,160,0.03) 26px);}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#90c878;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#60883a;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+
+  p{margin-bottom:1.1rem;color:#1e2a18;}
+  p+p{text-indent:1.5rem;}
+
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#eaf2e4;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0e8;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#eaf4f8;border-left:4px solid var(--blue);}
+  .callout.insight .callout-label{color:var(--blue);}
+  .callout.norma{background:#f0f8e8;border-left:4px solid var(--accent2);}
+  .callout.norma .callout-label{color:var(--accent);}
+
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.92rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#4a6a38;font-size:0.82rem;}
+  .formula-block strong{color:#a0e070;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+
+  /* COMBINATION VISUAL */
+  .comb-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;}
+  .comb-card{background:var(--cream);border:1px solid var(--border);border-top:4px solid;padding:1.2rem 1.4rem;border-radius:2px;}
+  .comb-card.elu{border-top-color:var(--rust);}
+  .comb-card.els{border-top-color:var(--blue);}
+  .comb-title{font-family:'JetBrains Mono',monospace;font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.8rem;}
+  .comb-card.elu .comb-title{color:var(--rust);}
+  .comb-card.els .comb-title{color:var(--blue);}
+  .comb-eq{font-family:'JetBrains Mono',monospace;font-size:0.78rem;background:var(--code-bg);color:var(--code-text);padding:0.8rem 1rem;border-radius:2px;line-height:1.9;}
+
+  /* PSI TABLE */
+  .psi-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:0.85rem;}
+  .psi-table th{background:var(--blue);color:#fff;padding:0.6rem 0.8rem;font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.08em;text-transform:uppercase;text-align:center;}
+  .psi-table td{padding:0.5rem 0.8rem;border-bottom:1px solid var(--border);text-align:center;}
+  .psi-table tr:nth-child(even) td{background:var(--cream);}
+  .psi-table td:first-child{text-align:left;}
+
+  /* WIND DIAGRAM */
+  .wind-visual{background:var(--cream);border:1px solid var(--border);padding:1.5rem;margin:1.5rem 0;border-radius:2px;}
+  .wind-title{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;}
+
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#4a6a38;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #1a2a14;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#060e04;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#0a1e08;color:#5ad060;border:1px solid #1a3a18;}
+  .level-medio{background:#1e1a08;color:#e0a840;border:1px solid#3a3010;}
+  .level-avancado{background:#1e0808;color:#e07070;border:1px solid #3a1818;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#c8e8a8;margin-bottom:0.8rem;}
+  .exercise p{color:#7a9a68;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#040802;border-color:var(--accent);}
+  .exercise-data{background:#040802;border:1px solid #1a2a14;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#4a6a38;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #2a4a20;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#0a1808;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#030601;border:1px solid #1a3a10;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#6a8a58;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#020400;border-color:#1a5a10;font-size:0.80rem;}
+
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}.course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}.exercises-section{padding:2rem 1.5rem;}
+    .comb-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 5</h1>
+  <h2>Ações nas Estruturas e Combinações — NBR 6120 · NBR 6123 · NBR 6118</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">20 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Intermediário</span></div>
+    <div class="meta-item"><span class="meta-label">Posição</span><span class="meta-value">Módulo Transversal</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">05 / 10</span></div>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Classificação das Ações e Base Probabilística</a></li>
+      <li><a href="#sec2">Ações Permanentes — NBR 6120:2019</a></li>
+      <li><a href="#sec3">Ações Variáveis — NBR 6120:2019</a></li>
+      <li><a href="#sec4">Ação do Vento — NBR 6123:1988</a></li>
+      <li><a href="#sec5">Ações Térmicas e Deformações Impostas</a></li>
+      <li><a href="#sec6">Combinações de Ações — NBR 6118 e NBR 8800</a></li>
+      <li><a href="#sec7">Envoltória de Esforços e Posicionamento Crítico</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">🌬️ Mensagem do Módulo</span>
+      <p style="margin:0">Este módulo responde à pergunta que todo engenheiro deve saber responder: <em>de onde vêm os números que entram no modelo estrutural?</em> As cargas não são dados inventados — são estimativas probabilísticas fundamentadas em medições, estatísticas de uso e eventos climáticos históricos. Compreender a origem desses valores é o que permite ao engenheiro questionar, adaptar e justificar as cargas adotadas em cada projeto específico.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 5.1</span>
+    <h2 class="section-title">Classificação das Ações e Base Probabilística</h2>
+
+    <h3 class="subsection-title">5.1.1 O Que é uma Ação Estrutural?</h3>
+
+    <p>Uma ação estrutural é qualquer causa que provoca esforços internos, deslocamentos ou deformações em uma estrutura. Ações incluem forças físicas (cargas gravitacionais, vento, sismo), mas também efeitos não mecânicos como variação de temperatura, retração do concreto e recalques de fundação — todos capazes de gerar tensões significativas em estruturas hiperestáticas.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Classificação Fundamental das Ações — NBR 8681:2003 e NBR 6118:2023</span>
+      <p style="margin:0"><strong>Ações Permanentes (G):</strong> atuam durante toda a vida útil com intensidade praticamente constante. Ex.: peso próprio, empuxo de terra, protensão.<br>
+      <strong>Ações Variáveis (Q):</strong> variam em magnitude, posição ou direção durante a vida útil. Ex.: sobrecargas de uso, vento, temperatura, neve.<br>
+      <strong>Ações Excepcionais (F):</strong> ocorrência rara, curta duração e grande magnitude. Ex.: explosão, choque de veículo, sismo em zonas de alta sismicidade.</p>
+    </div>
+
+    <h3 class="subsection-title">5.1.2 Valores Característicos e de Cálculo</h3>
+
+    <p>A transição do valor característico (baseado em estatística) para o valor de cálculo (usado nas verificações) é feita pelos <strong>coeficientes de ponderação γ</strong>. Esses coeficientes incorporam as incertezas na estimativa das ações, nas propriedades dos materiais e nos modelos estruturais.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Valores Característicos e de Cálculo — NBR 6118:2023 Cap. 11</span>
+      <span class="comment">VALOR CARACTERÍSTICO:</span>
+      <strong>Gk = valor com 95% de probabilidade de não ser superado (permanente)</strong>
+      <strong>Qk = valor com período de retorno de 50 anos (variável — vento, neve)</strong>
+      <span class="comment">     = valor de uso habitual para sobrecargas de ocupação</span>
+      <br>
+      <span class="comment">VALOR DE CÁLCULO:</span>
+      <strong>Fd = γf · Fk = γf1 · γf3 · Fk</strong>
+      <span class="comment">  γf1 = coeficiente de variabilidade da ação (incerteza estatística)</span>
+      <span class="comment">  γf3 = coeficiente de combinação e de modelo (incerteza do modelo)</span>
+      <br>
+      <span class="comment">COEFICIENTES γf (NBR 6118 Tabela 11.2 — Combinação Normal ELU):</span>
+      <strong>γg = 1,4  (ações permanentes de grande variabilidade)</strong>
+      <strong>γg = 1,2  (ações permanentes de pequena variabilidade — peso próprio concreto)</strong>
+      <strong>γq = 1,4  (ações variáveis em geral)</strong>
+      <strong>γq = 1,4  (vento)</strong>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Por Que γg = 1,2 e não 1,4 para o Peso Próprio?</span>
+      <p style="margin:0">O peso próprio do concreto armado tem variabilidade muito pequena: o peso específico é bem conhecido (24–25 kN/m³) e as dimensões são controladas pelo projeto. Por isso, a incerteza estatística é menor e γg = 1,2 é suficiente. Em contraste, cargas de uso (sobrecargas) têm variabilidade muito maior — o que as pessoas fazem dentro de um edifício é imprevisível — justificando γq = 1,4. Esta distinção é frequentemente ignorada por engenheiros menos atentos, gerando projetos ligeiramente inseguros (quando usam 1,2 para variáveis) ou antieconômicos (quando usam 1,4 para peso próprio).</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 5.2</span>
+    <h2 class="section-title">Ações Permanentes — NBR 6120:2019</h2>
+
+    <h3 class="subsection-title">5.2.1 Pesos Específicos dos Materiais</h3>
+
+    <p>A NBR 6120:2019 fornece os pesos específicos a serem adotados no cálculo do peso próprio de elementos estruturais e não-estruturais. Esses valores são fundamentais e devem ser memorizados pelo engenheiro estrutural:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Material</th><th>γ (kN/m³)</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td>Concreto armado</td><td><strong>25,0</strong></td><td>Valor padrão NBR 6120</td></tr>
+        <tr><td>Concreto simples</td><td>23,0–24,0</td><td>Sem armadura</td></tr>
+        <tr><td>Concreto protendido</td><td>25,0</td><td>Mesma densidade que o CA</td></tr>
+        <tr><td>Aço estrutural</td><td><strong>78,5</strong></td><td>Todos os aços estruturais</td></tr>
+        <tr><td>Madeira (pinus)</td><td>5,0–6,0</td><td>Varia com umidade e espécie</td></tr>
+        <tr><td>Alvenaria de tijolo maciço</td><td>18,0–19,0</td><td>Com argamassa</td></tr>
+        <tr><td>Alvenaria de bloco cerâmico</td><td>12,0–13,0</td><td>Furos verticais</td></tr>
+        <tr><td>Argamassa de assentamento</td><td>21,0</td><td>Cimento-areia</td></tr>
+        <tr><td>Revestimento cerâmico</td><td>20,0–22,0</td><td>Com argamassa colante</td></tr>
+        <tr><td>Contrapiso (argamassa)</td><td>21,0</td><td>Por cm de espessura: 0,21 kN/m²/cm</td></tr>
+        <tr><td>Terra úmida</td><td>18,0–20,0</td><td>Para cálculo de empuxo</td></tr>
+        <tr><td>Água</td><td>10,0</td><td>Reservatórios, piscinas</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">5.2.2 Cálculo do Peso Próprio Estrutural</h3>
+
+    <p>O peso próprio de lajes, vigas e pilares deve ser calculado com base nas dimensões do projeto. Em lajes nervuradas e outros elementos especiais, o peso próprio é frequentemente obtido de tabelas do fabricante ou calculado por faixas homogeneizadas.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Peso Próprio de Elementos Estruturais — Exemplos de Cálculo</span>
+      <span class="comment">LAJE MACIÇA (h = espessura em m):</span>
+      <strong>PP_laje = γ_concreto · h = 25 · h  [kN/m²]</strong>
+      <span class="comment">Ex: h=15cm → PP=25·0,15=3,75 kN/m²</span>
+      <br>
+      <span class="comment">VIGA RETANGULAR (bw × h, em m):</span>
+      <strong>PP_viga = γ · bw · (h − h_laje)  [kN/m]  (desconta espessura da laje)</strong>
+      <span class="comment">Ex: viga 25×60cm, laje 15cm → PP=25·0,25·0,45=2,81 kN/m</span>
+      <br>
+      <span class="comment">ALVENARIA SOBRE VIGA (altura h_alv, espessura e_alv):</span>
+      <strong>PP_alv = γ_alv · h_alv · e_alv  [kN/m]</strong>
+      <span class="comment">Ex: alvenaria 2,6m × 14cm → PP=13·2,6·0,14=4,73 kN/m</span>
+      <br>
+      <span class="comment">REVESTIMENTOS E PISOS (valores típicos por m² de laje):</span>
+      <strong>Piso cerâmico (10mm) + argamassa (25mm): ≈ 0,80–1,0 kN/m²</strong>
+      <strong>Contrapiso (40mm): 21·0,04 = 0,84 kN/m²</strong>
+      <strong>Forro de gesso (15mm): ≈ 0,30 kN/m²</strong>
+      <strong>Impermeabilização: ≈ 0,10–0,20 kN/m²</strong>
+      <strong>Instalações (estimativa geral): ≈ 0,20 kN/m²</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 5.3</span>
+    <h2 class="section-title">Ações Variáveis de Uso — NBR 6120:2019</h2>
+
+    <h3 class="subsection-title">5.3.1 Sobrecargas de Utilização — Tabela Normativa</h3>
+
+    <p>As sobrecargas de utilização representam o peso das pessoas, móveis, equipamentos e materiais armazenados. A NBR 6120:2019 tabelou valores mínimos obrigatórios que o engenheiro deve adotar salvo indicação mais restritiva do projeto arquitetônico:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Uso</th><th>Sobrecarga (kN/m²)</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td>Residencial (quartos, salas, cozinhas)</td><td><strong>1,5</strong></td><td>Mínimo NBR 6120 — mais usado</td></tr>
+        <tr><td>Residencial (banheiros)</td><td>1,5</td><td>Mesmo valor</td></tr>
+        <tr><td>Escritórios (uso geral)</td><td><strong>2,0</strong></td><td>Sem concentração de arquivos</td></tr>
+        <tr><td>Escritórios (arquivos e bibliotecas)</td><td>4,0–6,0</td><td>Verificar com o arquiteto</td></tr>
+        <tr><td>Salas de reunião e auditórios</td><td>3,0</td><td>Com assentos fixos</td></tr>
+        <tr><td>Hotéis (quartos)</td><td>2,0</td><td>Corredores: 3,0 kN/m²</td></tr>
+        <tr><td>Escolas (salas de aula)</td><td>2,0</td><td>Corredores e escadas: 3,0</td></tr>
+        <tr><td>Hospitais (quartos)</td><td>2,0</td><td>Salas cirúrgicas: 3,0–5,0</td></tr>
+        <tr><td>Garagem de veículos leves</td><td><strong>3,0</strong></td><td>Veículo ≤ 25 kN (2,5 tf)</td></tr>
+        <tr><td>Garagem de veículos pesados</td><td>5,0–15,0</td><td>Depende da carga por eixo</td></tr>
+        <tr><td>Cobertura acessível</td><td>2,0</td><td>Com acesso de pessoas</td></tr>
+        <tr><td>Cobertura não acessível</td><td>0,5</td><td>Apenas manutenção</td></tr>
+        <tr><td>Escadas residenciais</td><td>3,0</td><td>Patamares: 3,0 kN/m²</td></tr>
+        <tr><td>Escadas de uso coletivo intenso</td><td>5,0</td><td>Locais de grande movimento</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Cuidados na Aplicação das Sobrecargas</span>
+      <p style="margin:0"><strong>Posicionamento crítico:</strong> Sobrecargas variáveis devem ser posicionadas para maximizar o esforço de interesse. Para vigas contínuas, carregar vãos alternados maximiza momentos positivos; carregar vãos adjacentes maximiza momentos negativos nos apoios.<br>
+      <strong>Redução para grandes áreas:</strong> A NBR 6120 permite reduzir sobrecargas em elementos que recebem carga de grandes áreas (pilares principais, fundações), pois a probabilidade de toda a área estar simultaneamente sobrecarregada ao máximo é baixa.<br>
+      <strong>Equipamentos especiais:</strong> Nunca usar valores tabelados para equipamentos industriais, servidores de TI, piscinas ou qualquer carga especifica que o cliente tenha definido.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 5.4</span>
+    <h2 class="section-title">Ação do Vento — NBR 6123:1988</h2>
+
+    <h3 class="subsection-title">5.4.1 A Física do Vento em Estruturas</h3>
+
+    <p>O vento é um fenômeno dinâmico — suas características variam no tempo e no espaço. Para a grande maioria das estruturas, a NBR 6123 simplifica o efeito dinâmico do vento em uma <em>pressão estática equivalente</em>, calculada a partir da velocidade básica do vento e de fatores que corrigem para as características topográficas, de rugosidade do terreno e de dimensões da estrutura.</p>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+        <!-- Mapa simplificado do Brasil com isopletas -->
+        <rect x="20" y="20" width="280" height="200" rx="4" fill="#f0f8e8" stroke="#a8c090" stroke-width="1"/>
+        <text x="30" y="40" font-family="JetBrains Mono" font-size="9" fill="#2d5a1e" font-weight="bold">ISOPLETAS V₀ (m/s)</text>
+        <!-- Regiões simplificadas -->
+        <ellipse cx="120" cy="120" rx="80" ry="60" fill="#ff8080" opacity="0.3"/>
+        <text x="90" y="115" font-family="JetBrains Mono" font-size="10" fill="#8b0000" font-weight="bold">45 m/s</text>
+        <text x="82" y="130" font-family="JetBrains Mono" font-size="8" fill="#8b0000">Nordeste</text>
+        <ellipse cx="200" cy="155" rx="55" ry="35" fill="#ffa040" opacity="0.3"/>
+        <text x="172" y="155" font-family="JetBrains Mono" font-size="10" fill="#a05000" font-weight="bold">40 m/s</text>
+        <text x="168" y="168" font-family="JetBrains Mono" font-size="8" fill="#a05000">Sul/SE</text>
+        <ellipse cx="130" cy="165" rx="35" ry="20" fill="#80c080" opacity="0.3"/>
+        <text x="110" y="168" font-family="JetBrains Mono" font-size="9" fill="#2d5a1e">35 m/s</text>
+        <!-- Legenda -->
+        <rect x="22" y="185" width="12" height="8" fill="#ff8080" opacity="0.5"/>
+        <text x="38" y="193" font-family="JetBrains Mono" font-size="7.5" fill="#444">45: Costa Nordeste, certas regiões do Sul</text>
+        <rect x="22" y="197" width="12" height="8" fill="#ffa040" opacity="0.5"/>
+        <text x="38" y="205" font-family="JetBrains Mono" font-size="7.5" fill="#444">40–42: SP, RJ, RS, PR, MG litoral</text>
+        <rect x="22" y="209" width="12" height="8" fill="#80c080" opacity="0.5"/>
+        <text x="38" y="217" font-family="JetBrains Mono" font-size="7.5" fill="#444">30–35: Interior CO, MG, interior SP</text>
+
+        <!-- Fluxo de cálculo -->
+        <g transform="translate(330,20)">
+          <text x="0" y="15" font-family="JetBrains Mono" font-size="9" fill="#2d5a1e" font-weight="bold">FLUXO DE CÁLCULO — NBR 6123</text>
+          <!-- Boxes -->
+          <rect x="0" y="25" width="280" height="28" rx="2" fill="#e6ede0" stroke="#a8c090" stroke-width="1"/>
+          <text x="10" y="43" font-family="JetBrains Mono" font-size="9" fill="#2d5a1e">V₀ = Velocidade básica (mapa isopletas)</text>
+          <line x1="140" y1="53" x2="140" y2="63" stroke="#4a8a30" stroke-width="1.5" marker-end="url(#arrd)"/>
+          <rect x="0" y="63" width="280" height="28" rx="2" fill="#e6ede0" stroke="#a8c090" stroke-width="1"/>
+          <text x="10" y="78" font-family="JetBrains Mono" font-size="8.5" fill="#2d5a1e">Vk = V₀ · S₁ · S₂ · S₃  (velocidade de projeto)</text>
+          <line x1="140" y1="91" x2="140" y2="101" stroke="#4a8a30" stroke-width="1.5" marker-end="url(#arrd)"/>
+          <rect x="0" y="101" width="280" height="28" rx="2" fill="#e6ede0" stroke="#a8c090" stroke-width="1"/>
+          <text x="10" y="116" font-family="JetBrains Mono" font-size="8.5" fill="#2d5a1e">q = 0,613 · Vk²  [Pa] (pressão dinâmica)</text>
+          <line x1="140" y1="129" x2="140" y2="139" stroke="#4a8a30" stroke-width="1.5" marker-end="url(#arrd)"/>
+          <rect x="0" y="139" width="280" height="28" rx="2" fill="#e6ede0" stroke="#a8c090" stroke-width="1"/>
+          <text x="10" y="154" font-family="JetBrains Mono" font-size="8.5" fill="#2d5a1e">p_ext = Ce · q · A  (pressão externa)</text>
+          <line x1="140" y1="167" x2="140" y2="177" stroke="#4a8a30" stroke-width="1.5" marker-end="url(#arrd)"/>
+          <rect x="0" y="177" width="280" height="28" rx="2" fill="#c8e0a8" stroke="#4a8a30" stroke-width="1.5"/>
+          <text x="10" y="192" font-family="JetBrains Mono" font-size="8.5" fill="#1a3010">Fw = (Ce ± Ci) · q · A  (força resultante)</text>
+        </g>
+        <defs>
+          <marker id="arrd" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto">
+            <path d="M0,0 L3,6 L6,0 Z" fill="#4a8a30"/>
+          </marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 5.1 — Mapa esquemático de isopletas de V₀ no Brasil e fluxo de cálculo da NBR 6123:1988</p>
+    </div>
+
+    <h3 class="subsection-title">5.4.2 Os Três Fatores S — Significado Físico</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Fatores S₁, S₂ e S₃ — Física e Valores</span>
+      <span class="comment">FATOR S₁ — Topografia:</span>
+      <strong>S₁ = 1,0   (terreno plano ou com ondulações suaves)</strong>
+      <strong>S₁ = 1,1   (topo de colina ou escarpa: aceleração do vento)</strong>
+      <strong>S₁ = 0,9   (vale protegido)</strong>
+      <span class="comment">→ Terrenos acidentados concentram o escoamento de ar — vento mais forte no topo</span>
+      <br>
+      <span class="comment">FATOR S₂ — Rugosidade e dimensões da edificação (tabela NBR 6123):</span>
+      <span class="comment">  Categoria I (mar aberto, sem obstáculos): S₂ maior (vento mais intenso)</span>
+      <span class="comment">  Categoria II (campos abertos, poucos obstáculos)</span>
+      <span class="comment">  Categoria III (terreno coberto por obstáculos, subúrbios): mais comum em cidades</span>
+      <span class="comment">  Categoria IV (centros urbanos com edifícios altos e densos)</span>
+      <span class="comment">  Categoria V (interior de florestas, cidades com ed. de +25 pavimentos)</span>
+      <strong>Ex (Cat.III, classe B, h=20m): S₂ = b·Fr·(h/10)^p = 0,98·1,0·(20/10)^0,125 = 0,98·1,09 = 1,069</strong>
+      <br>
+      <span class="comment">FATOR S₃ — Estatístico (período de retorno e tipo de ocupação):</span>
+      <strong>S₃ = 0,83  (estruturas de baixo risco — garagens, depósitos): T_r = 5 anos</strong>
+      <strong>S₃ = 1,00  (edificações em geral — residencial, comercial): T_r = 50 anos</strong>
+      <strong>S₃ = 1,10  (hospitais, instalações essenciais): T_r = 200 anos</strong>
+      <strong>S₃ = 1,15  (infraestrutura crítica — barragens de grande porte): T_r = 500 anos</strong>
+    </div>
+
+    <h3 class="subsection-title">5.4.3 Coeficientes Aerodinâmicos — Ce e Ci</h3>
+
+    <p>Os coeficientes de pressão externa Ce e interna Ci transformam a pressão dinâmica q em pressão efetiva sobre cada superfície da edificação. A força resultante do vento em uma superfície é a diferença entre pressão externa e interna:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Coeficientes Aerodinâmicos — NBR 6123 Capítulos 5 e 6</span>
+      <span class="comment">PRESSÃO EXTERNA (Ce) — edifícios paralelepipédicos:</span>
+      <strong>Parede barlavento (perpendicular ao vento): Ce = +0,8  (pressão)</strong>
+      <strong>Parede sotavento:                          Ce = −0,5  (sucção)</strong>
+      <strong>Paredes laterais (paralelas ao vento):     Ce = −0,7  (sucção)</strong>
+      <span class="comment">→ Sinal positivo (+): pressão na superfície (vento empurrando para dentro)</span>
+      <span class="comment">→ Sinal negativo (−): sucção (vento puxando para fora)</span>
+      <br>
+      <span class="comment">PRESSÃO INTERNA (Ci) — depende da porosidade das paredes:</span>
+      <strong>Edificação dominantemente permeável no barlavento: Ci = +0,3</strong>
+      <strong>Edificação dominantemente permeável no sotavento: Ci = −0,3</strong>
+      <strong>Edificação com aberturas uniformes (residencial fechado): Ci = 0</strong>
+      <br>
+      <span class="comment">FORÇA RESULTANTE NA PAREDE:</span>
+      <strong>p = (Ce − Ci) · q  [Pa ou kN/m²]</strong>
+      <span class="comment">Parede barlavento (Ce=+0,8, Ci=0): p = 0,8·q  (empurra para dentro)</span>
+      <span class="comment">Parede sotavento (Ce=−0,5, Ci=0): p = −0,5·q (puxa para fora)</span>
+      <span class="comment">Força de arrasto global: Fw = (0,8+0,5)·q·A_bv = 1,3·q·A_bv</span>
+    </div>
+
+    <h3 class="subsection-title">5.4.4 Distribuição Vertical da Força de Vento em Edifícios</h3>
+
+    <p>Em edifícios de múltiplos pavimentos, a pressão de vento varia com a altura (S₂ aumenta com h). Na prática, a distribuição é aproximada por forças horizontais concentradas nos nós de cada pavimento, calculadas pela área tributária de cada andar multiplicada pela pressão correspondente à altura do painel:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Forças Horizontais de Vento por Pavimento</span>
+      <strong>Fw,k = p(hk) · b_edif · h_pav</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  p(hk) = pressão de vento na altura hk do pavimento k [kN/m²]</span>
+      <span class="comment">  b_edif = largura da edificação na direção do vento [m]</span>
+      <span class="comment">  h_pav  = altura do pavimento [m] (área tributária vertical)</span>
+      <br>
+      <span class="comment">Simplificação habitual em projeto: usar altura do meio do painel</span>
+      <span class="comment">A força total de base é: Fw_base = ΣFw,k (soma de todos os pavimentos)</span>
+      <span class="comment">O momento de tombamento: M_tomb = ΣFw,k · hk (em relação à base)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 5.5</span>
+    <h2 class="section-title">Ações Térmicas e Deformações Impostas</h2>
+
+    <h3 class="subsection-title">5.5.1 Variação de Temperatura</h3>
+
+    <p>Estruturas expostas ao sol e ao ambiente sofrem variações de temperatura que geram dilatações e contrações. Em estruturas isostáticas, esses movimentos ocorrem livremente sem gerar esforços internos. Em estruturas hiperestáticas, qualquer variação de temperatura impedida gera forças e momentos internos que podem ser significativos.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Ações Térmicas — Fundamentos e Cálculo</span>
+      <span class="comment">VARIAÇÃO UNIFORME DE TEMPERATURA:</span>
+      <strong>ΔT = diferença entre a temperatura média de projeto e a temperatura de referência</strong>
+      <span class="comment">  α_t = 10×10⁻⁶ /°C  (concreto e aço — mesmo valor!)</span>
+      <span class="comment">  Deformação livre: ε_t = α_t · ΔT</span>
+      <strong>  Força de confinamento (barra engastada-engastada): N_t = E · A · α_t · ΔT</strong>
+      <br>
+      <span class="comment">GRADIENTE TÉRMICO (temperatura diferente nas fibras superior e inferior):</span>
+      <strong>κ_t = α_t · ΔT_grad / h   (curvatura térmica)</strong>
+      <span class="comment">  Momento de confinamento (seção engastada): M_t = E · I · κ_t = E · I · α_t · ΔT_grad / h</span>
+      <br>
+      <span class="comment">JUNTAS DE DILATAÇÃO — comprimento crítico (sem juntas):</span>
+      <strong>δ_max = α_t · ΔT · L  ≤  capacidade das juntas de selagem ou da estrutura</strong>
+      <span class="comment">  Estruturas de concreto: juntas a cada ~30m em climas temperados</span>
+      <span class="comment">  Em zonas muito quentes ou frias: a cada 15–20m</span>
+    </div>
+
+    <h3 class="subsection-title">5.5.2 Retração e Fluência do Concreto</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Retração e Fluência — Deformações Impostas no Concreto</span>
+      <span class="comment">RETRAÇÃO (encurtamento ao secar — sem carga):</span>
+      <strong>ε_cs = ε_cs0 · β_ds(t,ts)  (NBR 6118 Anexo A)</strong>
+      <span class="comment">  ε_cs0 = retração básica nominal (função de fck e umidade relativa)</span>
+      <span class="comment">  Valores típicos: ε_cs∞ = 0,2‰ a 0,5‰ (dependendo de umidade e cimento)</span>
+      <span class="comment">  Em pilar: N_ret = E · A · ε_cs  (se impedida pela armadura)</span>
+      <br>
+      <span class="comment">FLUÊNCIA (deformação adicional por carga sustentada):</span>
+      <strong>ε_fluência = φ_∞ · σ / Eci</strong>
+      <span class="comment">  φ_∞ = coeficiente de fluência final (Tabela A.1 da NBR 6118)</span>
+      <span class="comment">  Valores típicos: φ_∞ = 1,5 (fck≥40, peça espessa, umidade alta)</span>
+      <span class="comment">                  φ_∞ = 3,5 (fck≤20, peça delgada, umidade baixa)</span>
+      <span class="comment">  Flecha diferida (Módulo 3): δ_dif = δ_imed · φ_∞ · ξ</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 5.6</span>
+    <h2 class="section-title">Combinações de Ações — NBR 6118 e NBR 8800</h2>
+
+    <h3 class="subsection-title">5.6.1 A Lógica das Combinações</h3>
+
+    <p>Combinar ações significa definir quais ações ocorrem simultaneamente e com que intensidade. A filosofia das normas é: nem todas as ações variáveis atingem seu valor máximo ao mesmo tempo. Por isso, na combinação, apenas uma ação variável aparece com seu valor total (a <em>ação variável principal</em>) — as demais são reduzidas pelos coeficientes ψ₀ (combinação), ψ₁ (valor frequente) ou ψ₂ (valor quase permanente).</p>
+
+    <h3 class="subsection-title">5.6.2 Coeficientes de Redução ψ — Tabela Completa</h3>
+
+    <table class="psi-table">
+      <thead>
+        <tr>
+          <th style="text-align:left">Ação Variável</th>
+          <th>ψ₀ (combinação)</th>
+          <th>ψ₁ (frequente)</th>
+          <th>ψ₂ (quase perm.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Sobrecarga residencial (≤ 3 kN/m²)</td><td>0,4</td><td>0,3</td><td>0,2</td></tr>
+        <tr><td>Sobrecarga comercial (≤ 5 kN/m²)</td><td>0,6</td><td>0,4</td><td>0,3</td></tr>
+        <tr><td>Sobrecarga garagem veículos leves</td><td>0,7</td><td>0,6</td><td>0,4</td></tr>
+        <tr><td>Vento (cidades brasileiras, V₀≤30m/s)</td><td>0,5</td><td>0,3</td><td>0,0</td></tr>
+        <tr><td>Vento (regiões com V₀&gt;30m/s)</td><td>0,6</td><td>0,4</td><td>0,0</td></tr>
+        <tr><td>Temperatura (variação uniforme)</td><td>0,6</td><td>0,5</td><td>0,3</td></tr>
+        <tr><td>Pressão de água em reservatório</td><td>1,0</td><td>1,0</td><td>1,0</td></tr>
+        <tr><td>Carga de construção (temporária)</td><td>1,0</td><td>1,0</td><td>0,0</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Significado Físico dos Coeficientes ψ</span>
+      <p style="margin:0"><strong>ψ₀ (combinação):</strong> valor reduzido para ações que não são a ação variável principal da combinação — a probabilidade de todas as variáveis atingirem o máximo simultaneamente é muito baixa.<br>
+      <strong>ψ₁ (frequente):</strong> valor que é superado apenas 1% do tempo de vida útil — usado no ELS para verificações que limitam o desconforto do usuário.<br>
+      <strong>ψ₂ (quase permanente):</strong> valor médio a longo prazo — usado no ELS para verificações que dependem de efeitos acumulados (fluência, fissuração progressiva).</p>
+    </div>
+
+    <h3 class="subsection-title">5.6.3 Combinações para ELU — Formulação Completa</h3>
+
+    <div class="comb-grid">
+      <div class="comb-card elu">
+        <div class="comb-title">ELU — COMBINAÇÃO NORMAL</div>
+        <div class="comb-eq">
+Fd = γg·ΣFGi,k
+   + γq·[FQ1,k + Σψ0j·FQj,k]
+
+γg = 1,4 (grande variab.)
+γg = 1,2 (pequena variab.)
+γq = 1,4
+FQ1 = ação variável principal
+FQj = ações variáveis secundárias
+        </div>
+      </div>
+      <div class="comb-card elu">
+        <div class="comb-title">ELU — COMBINAÇÃO ESPECIAL</div>
+        <div class="comb-eq">
+Fd = γg·ΣFGi,k
+   + γq·[ψ1·FQ1,k + Σψ0j·FQj,k]
+
+Usada quando a ação variável
+principal é de natureza especial
+(ponte rolante, sismo, etc.)
+γg e γq como na normal
+        </div>
+      </div>
+      <div class="comb-card els">
+        <div class="comb-title">ELS — COMBINAÇÃO RARA</div>
+        <div class="comb-eq">
+Fd,ser = ΣFGi,k
+       + FQ1,k + Σψ0j·FQj,k
+
+γf = 1,0 (sem majoração)
+Usada para: aberturas de fissuras
+e verificações de resistência
+em ELS.
+        </div>
+      </div>
+      <div class="comb-card els">
+        <div class="comb-title">ELS — QUASE PERMANENTE</div>
+        <div class="comb-eq">
+Fd,ser = ΣFGi,k
+       + Σψ2j·FQj,k
+
+Todas variáveis reduzidas
+por ψ₂ (valor médio LP)
+Usada para: flechas de longa
+duração, fissuração por fluência
+        </div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">5.6.4 Combinações para ELU — Exemplos Numéricos</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Exemplo Completo — Pilar de Edifício Residencial com Vento</span>
+      <span class="comment">AÇÕES CARACTERÍSTICAS:</span>
+      <strong>Carga permanente (PP + revestimentos): Gk = 800 kN</strong>
+      <strong>Sobrecarga residencial (Qk1): Qk1 = 120 kN  (ação variável 1)</strong>
+      <strong>Vento (Qk2): Qk2 = 80 kN  (ação variável 2)</strong>
+      <br>
+      <span class="comment">COMBINAÇÃO NORMAL ELU — CASO A (sobrecarga principal, vento secundário):</span>
+      <strong>Fd_A = 1,4·800 + 1,4·[120 + 0,5·80] = 1120 + 1,4·160 = 1120+224 = 1344 kN</strong>
+      <br>
+      <span class="comment">COMBINAÇÃO NORMAL ELU — CASO B (vento principal, sobrecarga secundária):</span>
+      <strong>Fd_B = 1,4·800 + 1,4·[80 + 0,4·120] = 1120 + 1,4·128 = 1120+179 = 1299 kN</strong>
+      <br>
+      <strong>Combinação governante: CASO A (Fd = 1344 kN) — sobrecarga como ação principal</strong>
+      <br>
+      <span class="comment">COMBINAÇÃO ELS QUASE PERMANENTE (para flecha):</span>
+      <strong>Fd,ser = 800 + 0,2·120 + 0·80 = 800+24 = 824 kN</strong>
+      <span class="comment">→ Vento ψ₂=0: vento não contribui para deformação de longa duração</span>
+      <span class="comment">→ Sobrecarga residencial ψ₂=0,2: apenas 20% é considerado de longa duração</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 5.7</span>
+    <h2 class="section-title">Envoltória de Esforços e Posicionamento Crítico de Cargas</h2>
+
+    <h3 class="subsection-title">5.7.1 O Conceito de Envoltória</h3>
+
+    <p>A envoltória de esforços é o diagrama que representa, para cada seção de uma estrutura, o <em>valor máximo e mínimo</em> dos esforços internos considerando todos os casos de carregamento e suas combinações. O dimensionamento deve ser realizado para os valores da envoltória — não para um único caso de carga.</p>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Por Que a Envoltória é Essencial?</span>
+      <p style="margin:0">Uma viga contínua pode ter momento negativo no apoio quando os vãos adjacentes estão carregados, e momento positivo no apoio quando apenas um lado está carregado. O dimensionamento com apenas um caso de carga geraria uma viga com seção insuficiente para os outros casos. A envoltória garante que a armadura seja suficiente para <em>qualquer</em> combinação de cargas que possa ocorrer durante a vida útil da estrutura.</p>
+    </div>
+
+    <h3 class="subsection-title">5.7.2 Posicionamento Crítico de Cargas Variáveis</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Critérios de Posicionamento para Máximo Efeito</span>
+      <span class="comment">MOMENTO NEGATIVO MÁXIMO EM APOIO INTERMEDIÁRIO (viga contínua):</span>
+      <strong>→ Carregar os vãos ADJACENTES ao apoio (vãos de cada lado)</strong>
+      <span class="comment">   Os vãos alternados (1 vão sim, 1 não) maximizam momentos positivos no vão carregado</span>
+      <br>
+      <span class="comment">MOMENTO POSITIVO MÁXIMO NO VÃO CENTRAL:</span>
+      <strong>→ Carregar APENAS o vão de interesse + vãos alternados (1 sim, 1 não)</strong>
+      <br>
+      <span class="comment">REAÇÃO MÁXIMA EM APOIO INTERMEDIÁRIO:</span>
+      <strong>→ Carregar TODOS os vãos simultaneamente</strong>
+      <br>
+      <span class="comment">VERIFICAÇÃO DO LEVANTAMENTO DE APOIOS (reação vertical negativa — levantamento):</span>
+      <strong>→ Minimizar Gk (sem majorar) e maximizar Qk (com majoração γq)</strong>
+      <span class="comment">   Combinação de levantamento: 0,9·Gk − 1,4·Qk ≤ 0 (NBR 6118)</span>
+      <br>
+      <span class="comment">FORÇA CORTANTE MÁXIMA:</span>
+      <strong>→ Carregar o vão adjacente ao apoio + todos os demais vãos</strong>
+      <span class="comment">   A carga no próprio vão contribui menos para o cortante que a carga nos vãos vizinhos</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 5</h2>
+    <span class="ex-subtitle">12 exercícios progressivos — do levantamento de cargas ao memorial completo de combinações.</span>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Levantamento de Cargas — Laje de Pavimento Residencial</h4>
+      <p>Uma laje maciça de pavimento tipo residencial tem as seguintes características: espessura h = 15 cm, revestimento cerâmico de 10 mm sobre argamassa de 25 mm, contrapiso de 40 mm, instalações hidrossanitárias embutidas, forro de gesso de 15 mm. Calcule o carregamento característico total (permanente + variável) em kN/m².</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">PESO PRÓPRIO DA LAJE:</span>
+          <strong>PP_estrutural = 25 · 0,15 = 3,75 kN/m²</strong>
+          <br>
+          <span class="comment">REVESTIMENTOS (cargas permanentes):</span>
+          <strong>Cerâmica (10mm) + argamassa colante (5mm) ≈ 22·0,015 = 0,33 kN/m²</strong>
+          <strong>Contrapiso argamassa (40mm) = 21·0,040 = 0,84 kN/m²</strong>
+          <strong>Forro de gesso (15mm) ≈ 0,25 kN/m² (pendurado na laje)</strong>
+          <strong>Instalações (estimativa) = 0,20 kN/m²</strong>
+          <br>
+          <strong>Σ Gk = 3,75 + 0,33 + 0,84 + 0,25 + 0,20 = 5,37 kN/m²</strong>
+          <br>
+          <span class="comment">SOBRECARGA RESIDENCIAL (variável — NBR 6120):</span>
+          <strong>Qk = 1,5 kN/m²</strong>
+          <br>
+          <strong>CARGA TOTAL CARACTERÍSTICA: Fk = 5,37 + 1,5 = 6,87 kN/m²</strong>
+          <strong>CARGA TOTAL ELU: Fd = 1,4·5,37 + 1,4·1,5 = 7,52 + 2,10 = 9,62 kN/m²</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Carga de Vento — Edifício Residencial em Fortaleza/CE</h4>
+      <p>Um edifício residencial de 12 pavimentos (H_tot = 36 m, b = 18 m perpendicular ao vento) está em Fortaleza/CE (V₀ = 45 m/s), terreno de categoria III, classe B (S₂ médio). Calcule: <strong>(a)</strong> Vk a 36 m de altura; <strong>(b)</strong> pressão dinâmica q; <strong>(c)</strong> força resultante de arrasto no edifício (Ce_bv=0,8, Ce_sv=0,5, Ci=0); <strong>(d)</strong> força por pavimento (distribuição uniforme simplificada).</p>
+      <div class="exercise-data">
+        <p><strong>S₁</strong> = 1,0 | <strong>S₂</strong> (cat.III, cl.B, h=36m) = 0,98·1,0·(36/10)^0,125 = 1,09 | <strong>S₃</strong> = 1,0</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Vk = V₀·S₁·S₂·S₃ = 45·1,0·1,09·1,0 = 49,05 m/s</strong>
+          <strong>q = 0,613·Vk² = 0,613·49,05² = 0,613·2406 = 1475 Pa = 1,475 kN/m²</strong>
+          <br>
+          <span class="comment">Pressão na parede barlavento:</span>
+          <strong>p_bv = Ce·q = 0,8·1,475 = 1,18 kN/m²  (pressão)</strong>
+          <strong>p_sv = Ce·q = 0,5·1,475 = 0,738 kN/m²  (sucção)</strong>
+          <strong>p_total = 1,18 + 0,738 = 1,918 kN/m²  (arrasto total)</strong>
+          <br>
+          <span class="comment">Área de fachada barlavento: A = 18·36 = 648 m²</span>
+          <strong>Fw_total = p_total · A = 1,918 · 648 = 1.242 kN</strong>
+          <br>
+          <span class="comment">Por pavimento (h_pav = 3m, distribuição uniforme):</span>
+          <strong>Fw,pav = 1.242 / 12 = 103,5 kN/pav</strong>
+          <span class="comment">Nota: Rigorosamente, S₂ varia com h → forças maiores nos andares superiores</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Coeficientes ψ — Identificação e Aplicação</h4>
+      <p>Para cada situação, identifique o coeficiente ψ correto a ser aplicado à sobrecarga de 2,0 kN/m² (escritórios) em uma combinação ELU onde o vento é a ação variável principal: <strong>(a)</strong> ψ para uso na combinação normal ELU; <strong>(b)</strong> ψ para combinação ELS frequente; <strong>(c)</strong> ψ para combinação ELS quase permanente (cálculo de flecha). Explique fisicamente o que cada valor representa.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Ação variável: sobrecarga de escritório (≤5 kN/m²)</span>
+          <strong>(a) ELU — combinação normal — Qk_escritório é ação secundária:</strong>
+          <strong>    ψ₀ = 0,6  →  Valor reduzido de combinação</strong>
+          <span class="comment">    Fd += γq·ψ₀·Qk = 1,4·0,6·2,0 = 1,68 kN/m²</span>
+          <span class="comment">    Físico: improvável que o máximo do escritório coincida com o máximo do vento</span>
+          <br>
+          <strong>(b) ELS frequente:</strong>
+          <strong>    ψ₁ = 0,4  →  Valor superado apenas 1% do tempo</strong>
+          <span class="comment">    Fd_ser += ψ₁·Qk = 0,4·2,0 = 0,8 kN/m²</span>
+          <span class="comment">    Físico: na maioria das horas, o escritório tem ≤40% da sobrecarga nominal</span>
+          <br>
+          <strong>(c) ELS quase permanente (flecha):</strong>
+          <strong>    ψ₂ = 0,3  →  Valor médio de longa duração</strong>
+          <span class="comment">    Fd_ser += ψ₂·Qk = 0,3·2,0 = 0,6 kN/m²</span>
+          <span class="comment">    Físico: média temporal de 30% da sobrecarga contribui para fluência/flecha</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 4 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Combinação ELU — Qual Ação é Principal?</h4>
+      <p>Um edifício comercial tem as seguintes ações características num pilar: Gk = 1.200 kN (permanente), Qk1 = 350 kN (sobrecarga comercial 3kN/m²), Qk2 = 180 kN (vento). Monte as 2 combinações normais ELU possíveis e determine qual governa o dimensionamento. Use NBR 6118.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">COMBINAÇÃO A — Sobrecarga é ação variável principal:</span>
+          <strong>Fd_A = 1,4·1200 + 1,4·[350 + ψ₀_vento·180]</strong>
+          <strong>     = 1680 + 1,4·[350 + 0,5·180] = 1680 + 1,4·440 = 1680+616 = 2296 kN</strong>
+          <br>
+          <span class="comment">COMBINAÇÃO B — Vento é ação variável principal:</span>
+          <strong>Fd_B = 1,4·1200 + 1,4·[180 + ψ₀_SC·350]</strong>
+          <strong>     = 1680 + 1,4·[180 + 0,6·350] = 1680 + 1,4·390 = 1680+546 = 2226 kN</strong>
+          <br>
+          <strong>GOVERNA: Combinação A — Fd = 2296 kN (sobrecarga principal)</strong>
+          <span class="comment">→ Sobrecarga principal (350 kN) > Vento (180 kN) → A sempre será maior quando Qk1 >> Qk2</span>
+          <span class="comment">→ Quando Qk_vento ≈ Qk_sobrecarga, ambas devem ser verificadas cuidadosamente</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 5 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Carga de Vento — Distribuição por Pavimento (Variação com Altura)</h4>
+      <p>Um edifício de escritórios de 8 pavimentos (h_pav = 3,5 m, H = 28 m, b = 20 m) está em Campinas/SP (V₀ = 40 m/s), Cat. III, Classe B. Calcule S₂ para cada pavimento (use a fórmula S₂ = 0,98·(h/10)^0,125 para h ≥ 10m e S₂ = 0,98 para h ≤ 10m) e determine a força de vento por pavimento. Monte a tabela completa e calcule o momento de tombamento na base.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>V₀=40, S₁=1,0, S₃=1,0 | p_total = (Ce_bv+Ce_sv)·q = 1,3·0,613·Vk²</strong>
+          <br>
+          <span class="comment">Tabela por pavimento (h = altura do meio do painel):</span>
+          <strong>Pav.  h(m)  S₂    Vk(m/s)  q(Pa)   Fw(kN)</strong>
+          <strong>1     1,75  0,865  34,6    733    0,733·20·3,5·1,3= 66,9</strong>
+          <strong>2     5,25  0,865  34,6    733    66,9</strong>
+          <strong>3     8,75  0,960  38,4    901    82,2</strong>
+          <strong>4     12,25 1,006  40,2    990    90,3</strong>
+          <strong>5     15,75 1,040  41,6    1061   96,8</strong>
+          <strong>6     19,25 1,069  42,8    1122   102,4</strong>
+          <strong>7     22,75 1,092  43,7    1170   106,8</strong>
+          <strong>8     26,25 1,116  44,6    1220   111,3</strong>
+          <br>
+          <strong>Fw_total = Σ = 66,9·2+82,2+90,3+96,8+102,4+106,8+111,3 = 723,6 kN</strong>
+          <strong>M_tomb = Σ(Fw,k · hk_centro) = calcular com hk = 1,75; 5,25; ... 26,25</strong>
+          <strong>M_tomb ≈ 723,6 · 14,1 (altura média ponderada) ≈ 10.200 kN·m</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 6 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Envoltória de Momentos — Viga Contínua com Carga Variável</h4>
+      <p>Uma viga contínua de 3 vãos iguais (L=5m) tem carga permanente característica g=15 kN/m e sobrecarga variável q=10 kN/m. Monte os casos de carregamento críticos e determine: <strong>(a)</strong> momento máximo positivo no vão central; <strong>(b)</strong> momento máximo negativo no apoio central; <strong>(c)</strong> envoltória combinando ELU com γg=1,4 e γq=1,4.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">CASO 1 — carga total em todos os vãos (máx. reação central):</span>
+          <strong>qd = 1,4·(15+10) = 35 kN/m em todos os 3 vãos</strong>
+          <span class="comment">Momento negativo nos apoios internos (viga 3 vãos iguais):</span>
+          <strong>M_neg = qd·L²/10 = 35·25/10 = 87,5 kN·m</strong>
+          <br>
+          <span class="comment">CASO 2 — permanente em todos + variável só no vão central:</span>
+          <strong>qd_central = 1,4·15 + 1,4·10 = 35 kN/m (vão 2)</strong>
+          <strong>qd_lateral  = 1,4·15 = 21 kN/m (vãos 1 e 3)</strong>
+          <span class="comment">Momento positivo máximo no vão central ≈ maior que com carga uniforme</span>
+          <strong>M_pos_vão2 ≈ (usando coeficientes de viga cont.) ≈ 35·25/16 + correção ≈ 55 kN·m</strong>
+          <br>
+          <span class="comment">CASO 3 — permanente em todos + variável nos vãos 1 e 3 (sem no 2):</span>
+          <strong>→ Maximiza momento negativo no apoio central (vãos adjacentes carregados)</strong>
+          <strong>M_neg_máx ≈ 1,4·15·25/10 + 1,4·10·25/8 = 52,5 + 43,75 = 96,25 kN·m</strong>
+          <br>
+          <strong>ENVOLTÓRIA: M_neg_design = 96,25 kN·m | M_pos_design ≈ 55 kN·m</strong>
+          <span class="comment">→ Armadura superior no apoio central: dimensionar para 96,25 kN·m</span>
+          <span class="comment">→ Armadura inferior no vão central: dimensionar para 55 kN·m</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 7 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Ação Térmica — Viga de Concreto com Gradiente</h4>
+      <p>Uma viga de concreto armado bi-engastada, L=8m, seção 30×60cm, EI=200.000 kN·m², está sujeita a um gradiente térmico de ΔT=25°C entre a face superior (mais quente, exposta ao sol) e a face inferior. α_t=10⁻⁵ /°C. <strong>(a)</strong> Calcule a curvatura térmica; <strong>(b)</strong> O momento de confinamento nos engastes; <strong>(c)</strong> Se a estrutura fosse isostática, que esforços surgiriam?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>κ_t = α_t·ΔT/h = 10⁻⁵·25/0,60 = 4,167×10⁻⁴ /m</strong>
+          <br>
+          <span class="comment">Estrutura hiperestática (bi-engastada, GH=2): a curvatura é totalmente impedida</span>
+          <strong>M_engaste = EI·κ_t = 200000·4,167×10⁻⁴ = 83,3 kN·m</strong>
+          <span class="comment">Ambos os engastes recebem M=83,3 kN·m (simétrico — curvatura uniforme)</span>
+          <span class="comment">Sentido: a face superior dilata → a viga tende a curvar para cima (côncava)</span>
+          <span class="comment">→ Engastes geram momentos para resistir → momento negativo nos engastes</span>
+          <br>
+          <strong>SE ISOSTÁTICA: κ_t ocorre livremente → NENHUM esforço interno é gerado!</strong>
+          <span class="comment">→ A viga simplesmente curva Δ_max = κ_t·L²/8 = 4,167e-4·64/8 = 3,33mm</span>
+          <span class="comment">→ Esse é mais um exemplo da penalidade das estruturas hiperestáticas por ações impostas</span>
+          <span class="comment">→ Crítico em pontes (grandes variações T), coberturas expostas e reservatórios</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 8 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Levantamento de Apoio — Combinação Crítica</h4>
+      <p>Uma viga contínua de 2 vãos (L=6m cada) tem: carga permanente gk=8 kN/m e sobrecarga qk=12 kN/m. Verifique se o apoio externo esquerdo pode sofrer levantamento (reação vertical negativa) quando a sobrecarga atua apenas no vão direito. Use a combinação de levantamento da NBR 6118: Rd = 0,9·Gk − 1,4·Qk.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Viga contínua de 2 vãos — sobrecarga só no vão direito:</span>
+          <span class="comment">Reação no apoio A (esquerda) — parte da carga do vão direito vai para A com sinal negativo</span>
+          <br>
+          <span class="comment">Análise (Processo de Cross ou coeficientes tabelados):</span>
+          <span class="comment">Para viga contínua 2 vãos iguais com Q no vão 2:</span>
+          <strong>R_A = −Q·L/16 × L = −qk·L²/16 (negativa → levantamento!)</strong>
+          <strong>R_A = −12·6/16 = −4,5 kN  (somente da sobrecarga)</strong>
+          <strong>R_A_perm = gk·L/4 = 8·6/4 = 12 kN  (permanente nos 2 vãos)</strong>
+          <br>
+          <span class="comment">COMBINAÇÃO DE LEVANTAMENTO:</span>
+          <strong>Rd = 0,9·R_A_perm − 1,4·|R_A_variável|</strong>
+          <strong>Rd = 0,9·12 − 1,4·4,5 = 10,8 − 6,3 = +4,5 kN  (&gt;0 → SEM levantamento)</strong>
+          <br>
+          <span class="comment">Se qk fosse maior: ex. qk=20 kN/m → R_A_var = −20·6/16 = −7,5 kN</span>
+          <strong>Rd = 0,9·12 − 1,4·7,5 = 10,8−10,5 = +0,3 kN → marginalmente OK</strong>
+          <span class="comment">Com qk=22: Rd = 10,8−11,55 = −0,75 kN → LEVANTAMENTO → necessário chumbador!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 9 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Pressão do Vento em Cobertura — Sucção na Telha</h4>
+      <p>Um galpão industrial tem cobertura de duas águas com inclinação α=15°. V₀=40 m/s, S₁=1,0, S₂=0,85 (Cat.II, h=6m), S₃=1,0. Para barlavento, a NBR 6123 fornece Ce_cob=−0,7 (sucção) e para sotavento Ce_cob=−0,5. Pressão interna Ci=+0,2 (aberturas dominantes a barlavento). Calcule: <strong>(a)</strong> Vk e q; <strong>(b)</strong> pressão resultante na telha barlavento e sotavento; <strong>(c)</strong> determine se a telha é pressionada para cima ou para baixo e qual o fixador mínimo por m².</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Vk = 40·1,0·0,85·1,0 = 34 m/s</strong>
+          <strong>q = 0,613·34² = 0,613·1156 = 708,7 Pa = 0,709 kN/m²</strong>
+          <br>
+          <span class="comment">COBERTURA BARLAVENTO (Ce=−0,7 sucção externa, Ci=+0,2 pressão interna):</span>
+          <strong>p_bv = (Ce−Ci)·q = (−0,7−0,2)·0,709 = −0,9·0,709 = −0,638 kN/m²</strong>
+          <span class="comment">→ SUCÇÃO de 0,638 kN/m² → telha é puxada PARA FORA (para cima)</span>
+          <br>
+          <span class="comment">COBERTURA SOTAVENTO (Ce=−0,5, Ci=+0,2):</span>
+          <strong>p_sv = (−0,5−0,2)·0,709 = −0,7·0,709 = −0,496 kN/m²</strong>
+          <span class="comment">→ Também sucção → telha puxada para cima nos dois lados</span>
+          <br>
+          <span class="comment">FIXADORES: telha a 1m² = sucção máx = 0,638 kN/m²</span>
+          <span class="comment">Com parafusos auto-atarraxantes (Ft,Rd ≈ 1,5 kN/parafuso):</span>
+          <strong>n = 0,638·A_tributária / (φ·Ft,Rd) = 0,638·1,0/(0,75·1,5) = 0,57 → 1 parafuso/m² mínimo</strong>
+          <span class="comment">→ Na prática: 2 parafusos/m² por segurança e variações de distribuição</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 10 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Memorial Completo de Combinações — Pilar de Edifício Comercial</h4>
+      <p>Um pilar central de um edifício comercial de 10 pavimentos recebe as seguintes ações características acumuladas: Gk1 = 3.500 kN (PP estrutural), Gk2 = 800 kN (revestimentos e alvenarias — alta variabilidade), Qk1 = 1.200 kN (sobrecarga comercial 3 kN/m²), Qk2 = 180 kN (vento — direção X), Qk3 = 120 kN (vento — direção Y). Monte TODAS as combinações ELU pertinentes e determine os valores de dimensionamento Nd e Mx,d, My,d.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">γg1=1,2 (PP estrutural — pequena variab.) | γg2=1,4 (revestimentos — grande variab.)</span>
+          <span class="comment">γq=1,4 | ψ₀_SC=0,6 | ψ₀_vento=0,5</span>
+          <br>
+          <span class="comment">COMB 1 — SC principal, vento X secundário, vento Y secundário:</span>
+          <strong>Nd = 1,2·3500+1,4·800+1,4·[1200+0,5·180+0,5·120]</strong>
+          <strong>   = 4200+1120+1,4·[1200+90+60] = 5320+1,4·1350 = 5320+1890 = 7210 kN</strong>
+          <br>
+          <span class="comment">COMB 2 — Vento X principal, SC secundário:</span>
+          <strong>Nd = 4200+1120+1,4·[180+0,6·1200+0,5·120]</strong>
+          <strong>   = 5320+1,4·[180+720+60] = 5320+1,4·960 = 5320+1344 = 6664 kN</strong>
+          <strong>Mx,d = 1,4·Mx_vento_X  (momento de 1ª ordem por vento X)</strong>
+          <br>
+          <span class="comment">COMB 3 — Vento Y principal:</span>
+          <strong>Nd = 5320+1,4·[120+0,6·1200+0,5·180] = 5320+1404 = 6724 kN</strong>
+          <strong>My,d = 1,4·My_vento_Y</strong>
+          <br>
+          <span class="comment">RESUMO DE DIMENSIONAMENTO:</span>
+          <strong>Combinação 1: governa Nd (sem momento — pilar central)</strong>
+          <strong>Comb 2+3: governam quando há momento biaxial significativo</strong>
+          <span class="comment">→ Dimensionar para CADA combinação e usar a mais desfavorável por seção</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 11 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Ação Sísmica — Verificação NBR 15421:2006</h4>
+      <p>Um edifício de concreto armado de 5 pavimentos está em Cuiabá/MT (zona sísmica Z2, ag=0,025g, solo tipo C). Peso sísmico por pavimento W_k=2.800 kN. <strong>(a)</strong> Determine o espectro de projeto Ca e Cv; <strong>(b)</strong> Calcule o coeficiente sísmico Cs; <strong>(c)</strong> Calcule a força de base V; <strong>(d)</strong> Distribua a força pelos pavimentos e compare com a força de vento típica.</p>
+      <div class="exercise-data">
+        <p><strong>NBR 15421 Z2:</strong> ag=0,025g | Solo C: Ca=0,30 | Cv=0,50 | T_s=Cv/(2,5·Ca)=0,667s</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Peso total: W = 5·2800 = 14.000 kN</strong>
+          <br>
+          <span class="comment">Coeficiente sísmico (período estimado T=0,3s < Ts=0,667s → planalto):</span>
+          <strong>Cs = (2,5·Ca·ag) / (R·I) = (2,5·0,30·0,025·9,81) / (4·1,0)</strong>
+          <span class="comment">R=4 (sistema de pórticos resistentes a momento) | I=1,0 (edifício convencional)</span>
+          <strong>Cs = (2,5·0,30·0,2453) / 4 = 0,1840 / 4 = 0,0460</strong>
+          <br>
+          <strong>FORÇA SÍSMICA DE BASE: V = Cs·W = 0,046·14000 = 644 kN</strong>
+          <br>
+          <span class="comment">Distribuição por pavimento (NBR 15421 — proporcional a Wk·hk):</span>
+          <strong>Fk = V·(Wk·hk) / Σ(Wi·hi)</strong>
+          <span class="comment">hk = 3; 6; 9; 12; 15m | Wk=2800 cada</span>
+          <strong>Σ(Wi·hi) = 2800·(3+6+9+12+15) = 2800·45 = 126.000 kN·m</strong>
+          <strong>F1 = 644·(2800·3)/126000 = 644·0,0667 = 42,9 kN</strong>
+          <strong>F5 = 644·(2800·15)/126000 = 644·0,333 = 214,5 kN  (maior no topo)</strong>
+          <br>
+          <span class="comment">Comparação com vento (Cuiabá V₀≈30m/s): Fw_base ≈ 200–300 kN</span>
+          <strong>→ Neste caso, SISMO (644 kN) &gt;&gt; VENTO (300 kN) — governa o contraventamento!</strong>
+          <span class="comment">→ Para cidades nordestinas (V₀=45m/s) em zonas Z0-Z1: vento geralmente governa</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 12 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado — Integrador</span></div>
+      <h4>Memorial Completo de Ações — Edifício Residencial de 12 Pavimentos</h4>
+      <p>Elabore o memorial completo de ações para o pavimento tipo de um edifício residencial de 12 pavimentos em Recife/PE (V₀=45 m/s, Cat. III, Solo B), CAA II, planta 18×24 m. Laje h=14cm, pé-direito 2,8m, paredes de bloco cerâmico 14cm. O memorial deve incluir:</p>
+      <ul style="color:#7a9a68;margin-left:1.4rem;font-size:0.9rem;margin-top:0.5rem;">
+        <li>Levantamento detalhado de todas as cargas permanentes por m² de laje</li>
+        <li>Sobrecargas de utilização (NBR 6120) com justificativa</li>
+        <li>Cálculo completo da força de vento por pavimento (direção crítica)</li>
+        <li>Montagem de todas as combinações ELU e ELS relevantes</li>
+        <li>Tabela-resumo com os valores de dimensionamento para: laje, viga principal e pilar central</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro Completo</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">CARGAS PERMANENTES POR M² (pavimento tipo residencial):</span>
+          <strong>PP laje 14cm:              25·0,14 = 3,50 kN/m²</strong>
+          <strong>Contrapiso 40mm:           21·0,04 = 0,84 kN/m²</strong>
+          <strong>Cerâmica+argamassa:                = 0,45 kN/m²</strong>
+          <strong>Forro+instalações:                 = 0,50 kN/m²</strong>
+          <strong>Paredes (altura 2,4m, e=14cm): 13·2,4·0,14·A_parede/A_laje ≈ 1,20 kN/m²</strong>
+          <strong>ΣGk = 6,49 kN/m²</strong>
+          <br>
+          <span class="comment">SOBRECARGA:</span>
+          <strong>Qk = 1,5 kN/m²  (residencial — NBR 6120 Tabela 1)</strong>
+          <br>
+          <span class="comment">VENTO (Recife, h=36m do 12° pav.):</span>
+          <strong>S₂ = 0,98·(36/10)^0,125 = 1,09 | Vk = 45·1,0·1,09·1,0 = 49,1 m/s</strong>
+          <strong>q = 0,613·49,1² = 1477 Pa | Fw_tot ≈ 1,3·1,477·24·36 = 1662 kN (dir. menor b=24m)</strong>
+          <strong>Fw/pav = 1662/12 = 138,5 kN/pav (simplificado)</strong>
+          <br>
+          <span class="comment">COMBINAÇÃO ELU — LAJE (sem vento):</span>
+          <strong>fd = 1,4·6,49 + 1,4·1,5 = 9,09 + 2,10 = 11,19 kN/m²</strong>
+          <br>
+          <span class="comment">COMBINAÇÃO ELU — PILAR CENTRAL (SC principal):</span>
+          <strong>Nd = 1,2·PP_estr + 1,4·PP_revestim + 1,4·[Qk1 + 0,5·Qk_vento]·A_trib·n_pav</strong>
+          <span class="comment">→ Montar numericamente com dados completos do projeto</span>
+          <br>
+          <span class="comment">COMBINAÇÃO ELS (flecha da laje):</span>
+          <strong>fd,ser = 6,49 + 0,2·1,5 = 6,49 + 0,30 = 6,79 kN/m² (quase permanente)</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 5</h3>
+    <div class="bib-entry"><strong>ABNT NBR 6120:2019</strong> — <em>Ações para o cálculo de estruturas de edificações</em>. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 6123:1988</strong> — <em>Forças devidas ao vento em edificações</em>. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 8681:2003</strong> — <em>Ações e segurança nas estruturas — Procedimento</em>. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 6118:2023</strong> — <em>Projeto de estruturas de concreto</em>. Cap. 11: Ações e segurança. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 15421:2006</strong> — <em>Projeto de estruturas resistentes a sismos — Procedimento</em>. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>BLESSMANN, J.</strong> — <em>O Vento na Engenharia Estrutural</em>, 2ª ed., UFRGS, 2011.</div>
+    <div class="bib-entry"><strong>BLESSMANN, J.</strong> — <em>Introdução ao Estudo das Ações Dinâmicas do Vento</em>, UFRGS, 2005.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 5 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 6 — Método dos Elementos Finitos Aplicado à Engenharia Estrutural</p>
+
+</div>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const t=document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 4 — Dimensionamento em Estruturas de Aço</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e141a;
+    --paper: #f2f6fa;
+    --cream: #e4ecf4;
+    --accent: #1a3a5c;
+    --accent2: #2e6a9a;
+    --silver: #7a8a9a;
+    --gold: #c8953a;
+    --rust: #8b3a2a;
+    --muted: #4a5a6a;
+    --border: #a0b8d0;
+    --highlight: #e0f0ff;
+    --green: #1a4a2a;
+    --code-bg: #080e14;
+    --code-text: #c0d8f0;
+    --steel-grad: linear-gradient(135deg,#0e1e2e 0%,#1a3a5c 50%,#0a2030 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+
+  .course-header{background:var(--steel-grad);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;
+    background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(160,200,255,0.03) 20px,rgba(160,200,255,0.03) 21px);}
+  .course-header::after{content:'STEEL';position:absolute;right:-20px;top:50%;transform:translateY(-50%) rotate(90deg);
+    font-family:'Playfair Display',serif;font-size:8rem;font-weight:900;color:rgba(255,255,255,0.03);letter-spacing:0.1em;}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#8ab8e0;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#5a7a9a;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:40%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+
+  p{margin-bottom:1.1rem;color:#1a2430;}
+  p+p{text-indent:1.5rem;}
+
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#e8f0f8;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0e8;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#e8f4ea;border-left:4px solid var(--green);}
+  .callout.insight .callout-label{color:var(--green);}
+  .callout.norma{background:#e8f0f8;border-left:4px solid var(--accent2);}
+  .callout.norma .callout-label{color:var(--accent2);}
+
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.92rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#4a6a8a;font-size:0.82rem;}
+  .formula-block strong{color:#80c8f8;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+
+  /* CURVA DE FLAMBAGEM VISUAL */
+  .buckling-zones{display:flex;gap:0;margin:1.5rem 0;border:1px solid var(--border);border-radius:2px;overflow:hidden;}
+  .bz{flex:1;padding:1rem;text-align:center;font-size:0.82rem;}
+  .bz-label{font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;margin-bottom:0.4rem;}
+  .bz-desc{color:var(--muted);font-size:0.75rem;line-height:1.4;}
+  .bz1{background:#e8f4e8;border-right:1px solid var(--border);}
+  .bz1 .bz-label{color:var(--green);}
+  .bz2{background:#fef8ec;border-right:1px solid var(--border);}
+  .bz2 .bz-label{color:#8a6010;}
+  .bz3{background:#fdf0e8;}
+  .bz3 .bz-label{color:var(--rust);}
+
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#4a6a8a;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #1a2a3a;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#060e16;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#0a1e10;color:#5ad070;border:1px solid #1a3a20;}
+  .level-medio{background:#1e1a08;color:#e0a840;border:1px solid#3a3010;}
+  .level-avancado{background:#1e0808;color:#e07070;border:1px solid #3a1818;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#c0d8f0;margin-bottom:0.8rem;}
+  .exercise p{color:#7a9ab8;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#040810;border-color:var(--accent);}
+  .exercise-data{background:#040810;border:1px solid #1a2a3a;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#4a6a8a;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #2a4a6a;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#0a1a2a;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#030810;border:1px solid #1a3a5a;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#6a9ab8;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#020608;border-color:#1a5a8a;font-size:0.80rem;}
+
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}
+    .course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}
+    .exercises-section{padding:2rem 1.5rem;}
+    .buckling-zones{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 4</h1>
+  <h2>Dimensionamento em Estruturas de Aço — NBR 8800:2008</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">40 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Intermediário</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulos 1 e 2</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">04 / 10</span></div>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Materiais e Filosofia LRFD</a></li>
+      <li><a href="#sec2">Classificação de Seções e Perfis</a></li>
+      <li><a href="#sec3">Elementos Tracionados</a></li>
+      <li><a href="#sec4">Elementos Comprimidos — Flambagem Global</a></li>
+      <li><a href="#sec5">Elementos Fletidos — Flambagem Lateral com Torção</a></li>
+      <li><a href="#sec6">Flexo-Compressão — Equações de Interação</a></li>
+      <li><a href="#sec7">Ligações Parafusadas</a></li>
+      <li><a href="#sec8">Ligações Soldadas</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">⚙️ Mensagem do Módulo</span>
+      <p style="margin:0">O aço é o único material estrutural para o qual o engenheiro pode confiar plenamente nas propriedades especificadas: homogeneidade, isotropia e comportamento elastoplástico bem definido. Em contrapartida, o aço é vulnerável a modos de instabilidade que o concreto armado raramente enfrenta: <em>flambagem lateral com torção</em>, <em>flambagem local de elementos</em> e <em>fadiga</em>. Dominar a NBR 8800 é aprender a projetar contra esses modos de falha de forma sistemática e econômica.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 4.1</span>
+    <h2 class="section-title">Materiais, Perfis e Filosofia LRFD</h2>
+
+    <h3 class="subsection-title">4.1.1 Aços Estruturais — Propriedades e Classes</h3>
+
+    <p>O aço estrutural é caracterizado por seu diagrama tensão-deformação bilinear idealizado: uma fase elástica linear até o escoamento (fy), um patamar de escoamento plástico e uma fase de encruamento até a ruptura (fu). Essa ductilidade excepcional é o que torna o aço um material estrutural confiável e seguro.</p>
+
+    <table class="data-table">
+      <thead><tr><th>Norma</th><th>Denominação</th><th>fy (MPa)</th><th>fu (MPa)</th><th>E (GPa)</th><th>Aplicação Principal</th></tr></thead>
+      <tbody>
+        <tr><td>ASTM A36</td><td>MR-250</td><td>250</td><td>400</td><td>200</td><td>Estruturas gerais, chapas</td></tr>
+        <tr><td>ASTM A572 Gr.50</td><td>AR-345</td><td>345</td><td>450</td><td>200</td><td>Estruturas de edifícios</td></tr>
+        <tr><td>ASTM A992</td><td>AR-345W</td><td>345</td><td>450</td><td>200</td><td>Perfis W laminados — edifícios</td></tr>
+        <tr><td>NBR 7007 AR-350</td><td>AR-350</td><td>350</td><td>470</td><td>200</td><td>Estruturas brasileiras</td></tr>
+        <tr><td>NBR 7007 AR-415</td><td>AR-415</td><td>415</td><td>550</td><td>200</td><td>Alta resistência</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout important">
+      <span class="callout-label">💡 A Relação fy/fu e a Reserva de Resistência Pós-Escoamento</span>
+      <p style="margin:0">A relação fy/fu (razão de escoamento) indica quanto o aço pode redistribuir forças após o escoamento local. A ASTM A992 exige fy/fu ≤ 0,85, garantindo reserva plástica mínima. Perfis com fy/fu alto (próximo de 1,0) são <em>frágeis em termos de plasticidade</em> — o escoamento local quase coincide com a ruptura, sem redistribuição. Isso é crítico para o dimensionamento plástico de estruturas.</p>
+    </div>
+
+    <h3 class="subsection-title">4.1.2 Perfis Estruturais — Catálogos e Leitura das Propriedades</h3>
+
+    <p>Os perfis laminados brasileiros são importados ou produzidos de acordo com catálogos das usinas (Gerdau, ArcelorMittal). A leitura correta do catálogo é habilidade fundamental — cada propriedade geométrica tem implicação direta em um modo de falha específico:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Propriedade</th><th>Símbolo</th><th>Definição</th><th>Uso no Dimensionamento</th></tr></thead>
+      <tbody>
+        <tr><td>Área</td><td>A</td><td>Área bruta da seção transversal</td><td>Tração (escoamento) e compressão</td></tr>
+        <tr><td>Momento de inércia</td><td>Ix, Iy</td><td>Resistência à flexão em cada eixo</td><td>Flambagem e FLT</td></tr>
+        <tr><td>Módulo elástico</td><td>Sx, Sy</td><td>I/c — resistência elástica à flexão</td><td>Momento no limite elástico My</td></tr>
+        <tr><td>Módulo plástico</td><td>Zx, Zy</td><td>∫y·dA — resistência plástica</td><td>Momento plástico Mp = Z·fy</td></tr>
+        <tr><td>Raio de giro</td><td>rx, ry</td><td>√(I/A) — distribuição de inércia</td><td>Índice de esbeltez λ = KL/r</td></tr>
+        <tr><td>Constante de torção</td><td>J</td><td>Rigidez à torção de Saint-Venant</td><td>Flambagem lateral com torção (FLT)</td></tr>
+        <tr><td>Constante de empenamento</td><td>Cw</td><td>Rigidez ao empenamento (warping)</td><td>FLT em perfis de parede delgada</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">4.1.3 Método LRFD — Load and Resistance Factor Design</h3>
+
+    <p>A NBR 8800:2008 adota o método LRFD, que exige que a resistência de cálculo da estrutura seja maior ou igual à solicitação de cálculo para todos os modos de falha relevantes:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Condição de Projeto — Método LRFD (NBR 8800:2008)</span>
+      <strong>φ · Rn  ≥  ΣγᵢSᵢ</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  Rn  = resistência nominal (calculada sem coeficientes)</span>
+      <span class="comment">  φ   = fator de resistência (depende do modo de falha):</span>
+      <strong>    φ = 0,90  → flexão, cisalhamento (escoamento)</strong>
+      <strong>    φ = 0,85  → compressão (flambagem)</strong>
+      <strong>    φ = 0,75  → tração (fratura da seção líquida)</strong>
+      <strong>    φ = 0,75  → parafusos e soldas</strong>
+      <span class="comment">  γᵢ = coeficientes de ponderação das ações (NBR 8681/NBR 6120)</span>
+      <span class="comment">  Sᵢ = ações características (cargas)</span>
+      <br>
+      <span class="comment">Por que φ varia? Quanto mais frágil o modo de falha (menor aviso), menor φ.</span>
+      <span class="comment">Fratura (φ=0,75) tem menos ductilidade que escoamento (φ=0,90) → mais conservador.</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 4.2</span>
+    <h2 class="section-title">Classificação de Seções Transversais</h2>
+
+    <h3 class="subsection-title">4.2.1 Compacidade — O Conceito que Governa a Resistência</h3>
+
+    <p>A capacidade resistente de um perfil de aço não depende apenas do material — depende criticamente da geometria dos seus elementos constituintes (mesa e alma). Seções com elementos muito esbeltos (relação b/t alta) podem flambar localmente antes de atingir a resistência do material. A <strong>classificação de seções</strong> define até qual ponto a flambagem local ocorre:</p>
+
+    <div class="buckling-zones">
+      <div class="bz bz1">
+        <div class="bz-label">COMPACTA</div>
+        <div class="bz-desc">λ ≤ λp<br>Atinge Mp = Z·fy sem flambagem local. Máxima resistência plástica. Permite redistribuição.</div>
+      </div>
+      <div class="bz bz2">
+        <div class="bz-label">SEMICOMPACTA</div>
+        <div class="bz-desc">λp &lt; λ ≤ λr<br>Atinge My = S·fy mas não Mp. Resistência entre My e Mp. Flambagem local inelástica.</div>
+      </div>
+      <div class="bz bz3">
+        <div class="bz-label">ESBELTA</div>
+        <div class="bz-desc">λ &gt; λr<br>Flambagem local elástica antes de atingir My. Resistência reduzida pelo fator Q.</div>
+      </div>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Limites de Compacidade — NBR 8800:2008 Tabela F.1</span>
+      <span class="comment">MESA DE PERFIL W (elemento uniformemente comprimido, engastado em uma borda):</span>
+      <strong>λ  = bf/(2tf)   (relação largura-espessura da mesa)</strong>
+      <strong>λp = 0,38·√(E/fy) = 0,38·√(200000/345) = 9,15   (compacto)</strong>
+      <strong>λr = 1,0·√(E/fy)  = 1,0·√(200000/345)  = 24,08  (início do esbelto)</strong>
+      <br>
+      <span class="comment">ALMA DE PERFIL W (elemento uniformemente comprimido):</span>
+      <strong>λ  = h/tw   (relação altura-espessura da alma)</strong>
+      <strong>λp = 3,76·√(E/fy) = 3,76·√(200000/345) = 90,5</strong>
+      <strong>λr = 5,70·√(E/fy) = 5,70·√(200000/345) = 137,3</strong>
+      <br>
+      <span class="comment">A maioria dos perfis W laminados comerciais é compacta para fy ≤ 345 MPa</span>
+      <span class="comment">Verificar sempre no catálogo da usina — a tabela já traz λ para cada perfil</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 4.3</span>
+    <h2 class="section-title">Elementos Tracionados</h2>
+
+    <h3 class="subsection-title">4.3.1 Dois Modos de Falha, Duas Verificações</h3>
+
+    <p>Um elemento tracionado pode falhar de duas formas completamente diferentes: pelo <strong>escoamento da seção bruta</strong> (falha dúctil, com grande deformação) ou pela <strong>fratura da seção líquida</strong> (falha mais frágil, na região dos furos). A resistência de cálculo é a menor das duas:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência de Elementos Tracionados — NBR 8800:2008 Seção 5</span>
+      <span class="comment">MODO 1 — Escoamento da seção bruta (φt1 = 0,90):</span>
+      <strong>Nt,Rd1 = φt1 · Ag · fy = 0,90 · Ag · fy</strong>
+      <span class="comment">  → Governa quando a seção tem poucos furos ou furos pequenos</span>
+      <span class="comment">  → Deformação excessiva antes da fratura — modo dúctil</span>
+      <br>
+      <span class="comment">MODO 2 — Fratura da seção líquida (φt2 = 0,75):</span>
+      <strong>Nt,Rd2 = φt2 · Ae · fu = 0,75 · Ae · fu</strong>
+      <span class="comment">  → Governa quando há muitos furos ou furos grandes (ligações com muitos parafusos)</span>
+      <span class="comment">  → Fratura abrupta na região dos furos — modo menos dúctil</span>
+      <br>
+      <span class="comment">RESISTÊNCIA FINAL:</span>
+      <strong>Nt,Rd = min{Nt,Rd1 ; Nt,Rd2}</strong>
+      <br>
+      <span class="comment">MODO 3 — Ruptura do bloco de cisalhamento (NBR 8800 Item 5.4):</span>
+      <strong>Nt,Rd3 = φt · (0,6·fu·Anv + fu·Ant)   ou   φt · (0,6·fy·Agv + fu·Ant)</strong>
+      <span class="comment">  → Verificar sempre em cantoneiras e chapas com parafusos em uma aba</span>
+    </div>
+
+    <h3 class="subsection-title">4.3.2 Área Líquida e Área Líquida Efetiva</h3>
+
+    <p>A área líquida An é a área bruta descontados os furos dos parafusos. A área efetiva Ae é adicionalamente reduzida pelo fator de redução U, que penaliza ligações onde nem toda a seção é conectada (efeito de shear lag — a tensão não se distribui uniformemente quando apenas parte da seção é soldada ou parafusada).</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Área Líquida e Área Efetiva</span>
+      <span class="comment">ÁREA LÍQUIDA (furos em linha reta):</span>
+      <strong>An = Ag − n · (d_furo + 1,6mm) · t</strong>
+      <span class="comment">  d_furo = diâmetro nominal do parafuso + 1,6mm (folga)</span>
+      <br>
+      <span class="comment">ÁREA LÍQUIDA (furos em zigue-zague — fórmula de Cochrane):</span>
+      <strong>An = Ag − Σ(d_furo·t) + Σ(s²·t / 4g)</strong>
+      <span class="comment">  s = espaçamento longitudinal entre furos da linha alternada</span>
+      <span class="comment">  g = espaçamento transversal (gauge) entre linhas de furos</span>
+      <br>
+      <span class="comment">FATOR DE REDUÇÃO U (shear lag) — NBR 8800 Tabela 5:</span>
+      <strong>U = 1 − (ē/L)  ≤ 1,0</strong>
+      <span class="comment">  ē = distância do centroide ao plano de conexão</span>
+      <span class="comment">  L = comprimento da ligação (entre parafusos extremos)</span>
+      <strong>Ae = An · U</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 4.4</span>
+    <h2 class="section-title">Elementos Comprimidos — Flambagem Global e Local</h2>
+
+    <h3 class="subsection-title">4.4.1 Curvas de Resistência de Colunas</h3>
+
+    <p>A resistência de uma coluna de aço não é simplesmente fy (escoamento) nem N_cr de Euler (flambagem elástica) — é uma curva que transita entre esses dois extremos dependendo da esbeltez. Colunas reais apresentam imperfeições geométricas iniciais e tensões residuais de laminação ou soldagem que reduzem a resistência na faixa de esbeltez intermediária.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência à Compressão — NBR 8800:2008 Anexo E (AISC 360)</span>
+      <span class="comment">PARÂMETRO DE ESBELTEZ REDUZIDO:</span>
+      <strong>λo = (KL/rπ) · √(Q·fy/E)</strong>
+      <span class="comment">  KL = comprimento efetivo de flambagem (K da tabela ou nomograma)</span>
+      <span class="comment">  r  = raio de giro mínimo (rmin = ry para perfis W)</span>
+      <span class="comment">  Q  = fator de redução por flambagem local (Q=1,0 para seções compactas)</span>
+      <br>
+      <span class="comment">FATOR DE REDUÇÃO χ (curva de resistência):</span>
+      <strong>λo ≤ 1,5:  χ = 0,658^(λo²)           ← inelástico (colunas intermediárias)</strong>
+      <strong>λo &gt; 1,5:  χ = 0,877 / λo²           ← elástico (Euler — colunas esbeltas)</strong>
+      <br>
+      <span class="comment">RESISTÊNCIA DE CÁLCULO À COMPRESSÃO:</span>
+      <strong>Nc,Rd = φc · χ · Q · Ag · fy</strong>
+      <strong>φc = 0,85</strong>
+      <br>
+      <span class="comment">COMPARAÇÃO com Euler: λo = √(Q·fy/σcr_Euler)</span>
+      <span class="comment">λo = 1,0 → σcr_Euler = Q·fy → colunas médias (mais afetadas por imperfeições)</span>
+      <span class="comment">λo → ∞ → χ → 0,877/λo² ≈ σcr_Euler/fy × 0,877 → Euler com 12% de redução</span>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 580 260" xmlns="http://www.w3.org/2000/svg">
+        <!-- Eixos -->
+        <line x1="60" y1="20" x2="60" y2="220" stroke="#1a3a5c" stroke-width="1.5"/>
+        <line x1="60" y1="220" x2="540" y2="220" stroke="#1a3a5c" stroke-width="1.5"/>
+        <!-- Labels eixos -->
+        <text x="10" y="130" font-family="JetBrains Mono" font-size="9" fill="#4a6a8a" transform="rotate(-90,22,130)">χ = Nc,Rd / (φc·Q·Ag·fy)</text>
+        <text x="280" y="245" font-family="JetBrains Mono" font-size="9" fill="#4a6a8a">λo (esbeltez reduzida)</text>
+        <!-- Linha fy (horizontal) -->
+        <line x1="60" y1="30" x2="540" y2="30" stroke="#4a6a8a" stroke-width="0.8" stroke-dasharray="5,4"/>
+        <text x="545" y="34" font-family="JetBrains Mono" font-size="8" fill="#4a6a8a">fy</text>
+        <!-- Curva de Euler -->
+        <path d="M60,30 Q180,30 240,80 Q340,140 440,190 Q480,205 540,215" stroke="#c8953a" stroke-width="1.5" fill="none" stroke-dasharray="6,3"/>
+        <text x="400" y="175" font-family="JetBrains Mono" font-size="8" fill="#c8953a">Euler (elástico)</text>
+        <!-- Curva NBR 8800 -->
+        <path d="M60,30 Q140,32 200,55 Q280,100 340,150 Q400,185 460,205 Q500,213 540,217" stroke="#2e6a9a" stroke-width="2.5" fill="none"/>
+        <text x="200" y="95" font-family="JetBrains Mono" font-size="9" fill="#2e6a9a" font-weight="bold">NBR 8800</text>
+        <!-- Região inelástica -->
+        <rect x="60" y="20" width="200" height="200" fill="#2e6a9a" opacity="0.05"/>
+        <text x="90" y="215" font-family="JetBrains Mono" font-size="8" fill="#2e6a9a">Inelástica</text>
+        <!-- Região elástica -->
+        <rect x="260" y="20" width="280" height="200" fill="#c8953a" opacity="0.05"/>
+        <text x="360" y="215" font-family="JetBrains Mono" font-size="8" fill="#c8953a">Elástica (Euler)</text>
+        <!-- λo = 1.5 -->
+        <line x1="260" y1="20" x2="260" y2="220" stroke="#6a8aaa" stroke-width="0.8" stroke-dasharray="3,3"/>
+        <text x="255" y="18" font-family="JetBrains Mono" font-size="8" fill="#6a8aaa">λo=1,5</text>
+        <!-- Eixo markers -->
+        <text x="57" y="224" font-family="JetBrains Mono" font-size="8" fill="#4a6a8a">0</text>
+        <text x="55" y="34" font-family="JetBrains Mono" font-size="8" fill="#4a6a8a">1,0</text>
+      </svg>
+      <p class="diagram-caption">Figura 4.1 — Curva de resistência de colunas NBR 8800: transição entre escoamento (λo pequeno) e flambagem elástica de Euler (λo grande)</p>
+    </div>
+
+    <h3 class="subsection-title">4.4.2 Comprimento Efetivo de Flambagem — Nomograma de Galambos</h3>
+
+    <p>O comprimento efetivo KL depende das condições de vinculação das extremidades da coluna. Para pórticos, o coeficiente K não é tabelado diretamente — é determinado pelo <strong>nomograma de Galambos</strong> (ou Jackson-Moorland), que considera a rigidez relativa entre vigas e pilares nos nós de topo e base.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Parâmetros para o Nomograma de Galambos</span>
+      <span class="comment">FATOR DE DISTRIBUIÇÃO (rigidez relativa nos nós):</span>
+      <strong>G_A = ΣK_coluna / ΣK_viga  (no nó superior)</strong>
+      <strong>G_B = ΣK_coluna / ΣK_viga  (no nó inferior)</strong>
+      <span class="comment">  K_coluna = EI_c/L_c  (rigidez de cada coluna concorrente ao nó)</span>
+      <span class="comment">  K_viga   = EI_v/L_v  (rigidez de cada viga, modificada pelas c.c. na outra extremidade)</span>
+      <br>
+      <span class="comment">CASOS ESPECIAIS (sem necessidade do nomograma):</span>
+      <strong>G = ∞ → nó articulado (pilar bi-articulado): K = 1,0 (sem restrição)</strong>
+      <strong>G = 0  → nó engastado rigidamente: K → 0,5 (bi-engastado)</strong>
+      <br>
+      <span class="comment">Para estrutura de nós fixos (contraventada): usar nomograma de nós fixos</span>
+      <span class="comment">Para estrutura de nós móveis: usar nomograma de nós móveis (K ≥ 1,0)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 4.5</span>
+    <h2 class="section-title">Elementos Fletidos — Flambagem Lateral com Torção (FLT)</h2>
+
+    <h3 class="subsection-title">4.5.1 A Física da Flambagem Lateral com Torção</h3>
+
+    <p>A flambagem lateral com torção é o modo de instabilidade mais importante no dimensionamento de vigas de aço. Quando uma viga esbelta é carregada no plano vertical, a mesa comprimida pode flambar lateralmente (saindo do plano de carga), arrastando a seção inteira numa combinação de deslocamento lateral e rotação. O resultado é uma redução drástica da resistência à flexão.</p>
+
+    <div class="callout important">
+      <span class="callout-label">💡 O Que Impede a FLT?</span>
+      <p style="margin:0">A FLT é impedida por <strong>travamentos laterais</strong> — elementos que restringem o deslocamento lateral da mesa comprimida. Em edifícios, as lajes de concreto são travamentos eficientes da mesa superior. Em coberturas, as terças e contraventamentos de telhado travam as terças e vigas principais. O comprimento de travamento Lb é a distância entre pontos de travamento consecutivos — quanto menor Lb, maior a resistência à FLT.</p>
+    </div>
+
+    <h3 class="subsection-title">4.5.2 Curva de Resistência à Flexão — Três Regiões</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência à Flexão — NBR 8800:2008 Anexo F (Perfis I com dois eixos de simetria)</span>
+      <span class="comment">Comprimentos de travamento críticos (seção compacta):</span>
+      <strong>Lp = 1,76·ry·√(E/fy)              ← abaixo: plastificação completa (Mp)</strong>
+      <strong>Lr = 1,95·rts·(E/0,7fy)·√(J/(Sx·h0) + √((J/(Sx·h0))² + 6,76·(0,7fy/E)²))</strong>
+      <span class="comment">  rts² = √(Iy·Cw) / Sx   (raio de giro efetivo para FLT)</span>
+      <span class="comment">  h0 = distância entre centroide das mesas</span>
+      <br>
+      <span class="comment">REGIÃO 1 — Lb ≤ Lp  (plastificação total — seção compacta):</span>
+      <strong>Mn = Mp = Zx · fy</strong>
+      <br>
+      <span class="comment">REGIÃO 2 — Lp &lt; Lb ≤ Lr  (FLT inelástica — interpolação linear):</span>
+      <strong>Mn = Cb · [Mp − (Mp − 0,7·fy·Sx)·(Lb−Lp)/(Lr−Lp)]  ≤  Mp</strong>
+      <br>
+      <span class="comment">REGIÃO 3 — Lb &gt; Lr  (FLT elástica — Euler lateral):</span>
+      <strong>Mn = Fcr · Sx   ≤  Mp</strong>
+      <strong>Fcr = Cb·π²E/(Lb/rts)² · √(1 + 0,078·J·Sx·h0/(Ix·Sx·(Lb/rts)²))</strong>
+      <br>
+      <span class="comment">RESISTÊNCIA DE CÁLCULO À FLEXÃO:</span>
+      <strong>Mb,Rd = φb · Mn    (φb = 0,90)</strong>
+    </div>
+
+    <h3 class="subsection-title">4.5.3 Fator Cb — Gradiente de Momento Fletor</h3>
+
+    <p>O fator Cb considera que a FLT é mais severa quando o momento fletor é uniforme (mesma compressão em toda a extensão da mesa) e menos severa para gradientes de momento (a mesa só está totalmente comprimida em parte do comprimento). O Cb pode aumentar significativamente a resistência à flexão de vigas não-travadas:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Fator Cb — Modificador de Gradiente de Momento</span>
+      <strong>Cb = 12,5·Mmax / (2,5·Mmax + 3·MA + 4·MB + 3·MC)</strong>
+      <span class="comment">onde (no comprimento não-travado Lb):</span>
+      <span class="comment">  Mmax = momento máximo absoluto</span>
+      <span class="comment">  MA   = momento absoluto no 1/4 do comprimento</span>
+      <span class="comment">  MB   = momento absoluto no meio do comprimento</span>
+      <span class="comment">  MC   = momento absoluto no 3/4 do comprimento</span>
+      <br>
+      <span class="comment">Valores típicos de Cb:</span>
+      <strong>Cb = 1,00 → momento uniforme (mais desfavorável — mínimo)</strong>
+      <strong>Cb = 1,14 → carga uniforme (w) em vão simplesmente apoiado</strong>
+      <strong>Cb = 1,32 → carga central concentrada em vão simpl. apoiado</strong>
+      <strong>Cb = 1,67 → momento triangular (zero a M_max — cantilever)</strong>
+      <strong>Cb ≤ 3,0  (limite superior)</strong>
+    </div>
+
+    <h3 class="subsection-title">4.5.4 Cisalhamento em Vigas de Aço</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência ao Cisalhamento — NBR 8800:2008 Anexo G</span>
+      <strong>Vn = 0,6·fy·Aw·Cv</strong>
+      <span class="comment">onde Aw = tw·d (área da alma) e Cv = fator de redução:</span>
+      <strong>h/tw ≤ 2,24·√(E/fy): Cv = 1,0  →  φv = 1,0  (maioria dos perfis W comerciais)</strong>
+      <strong>h/tw &gt; 2,24·√(E/fy): usar Cv &lt; 1,0 com φv = 0,90</strong>
+      <span class="comment">Para h/tw ≤ 1,10·√(kv·E/fy): Cv = 1,0 (sem flambagem da alma)</span>
+      <strong>Vv,Rd = φv · Vn</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 4.6</span>
+    <h2 class="section-title">Flexo-Compressão — Equações de Interação</h2>
+
+    <h3 class="subsection-title">4.6.1 Membros com Força Normal e Momento Fletor</h3>
+
+    <p>Colunas de pórticos geralmente estão submetidas simultaneamente à compressão axial e a momentos fletores (em uma ou duas direções). A capacidade resistente é verificada por <strong>equações de interação</strong> que combinam as demandas de compressão e flexão em relação às resistências individuais de cada modo.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Equações de Interação — NBR 8800:2008 Seção 6.3 (AISC H1)</span>
+      <span class="comment">CASO 1 — Compressão dominante (Pu/φcPn ≥ 0,2):</span>
+      <strong>(Pu / φcPn) + (8/9)·(Mux/φbMnx + Muy/φbMny)  ≤  1,0</strong>
+      <br>
+      <span class="comment">CASO 2 — Flexão dominante (Pu/φcPn &lt; 0,2):</span>
+      <strong>(Pu / 2φcPn) + (Mux/φbMnx + Muy/φbMny)  ≤  1,0</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  Pu      = força normal de cálculo</span>
+      <span class="comment">  φcPn    = resistência de cálculo à compressão (incluindo flambagem)</span>
+      <span class="comment">  Mux,Muy = momentos fletores de cálculo (amplificados por B1 e B2)</span>
+      <span class="comment">  φbMnx,y = resistência de cálculo à flexão (incluindo FLT)</span>
+      <br>
+      <span class="comment">AMPLIFICAÇÃO DE MOMENTOS DE 2ª ORDEM:</span>
+      <strong>Mu = B1·Mnt + B2·Mlt</strong>
+      <span class="comment">  Mnt = momento sem translação lateral (curvatura dupla ou simples)</span>
+      <span class="comment">  Mlt = momento por translação lateral (vento, desaprumo)</span>
+      <strong>B1 = Cm / (1 − αPu/Pe1)  ≥ 1,0</strong>
+      <span class="comment">  Pe1 = π²EI/(KL)² (carga crítica local — flambagem sem translação)</span>
+      <span class="comment">  Cm  = 0,6−0,4·(M1/M2) para membros sem cargas transversais (curvatura dupla)</span>
+    </div>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Interpretação Geométrica das Equações de Interação</span>
+      <p style="margin:0">As equações de interação definem uma <em>superfície de interação</em> no espaço (N, Mx, My). O ponto de projeto (Pu, Mux, Muy) deve estar dentro dessa superfície. A equação do Caso 1 é uma superfície plana (linear) no espaço normalizado — geometricamente, é um octaedro truncado. O Caso 2 (flexão dominante) usa um denominador de 2φcPn, tornando a verificação menos severa quando a compressão é pequena.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 4.7</span>
+    <h2 class="section-title">Ligações Parafusadas</h2>
+
+    <h3 class="subsection-title">4.7.1 Tipos de Parafusos e Modos de Falha</h3>
+
+    <p>Os parafusos estruturais transferem forças por dois mecanismos fundamentalmente diferentes: <strong>por contato</strong> (bearing-type) — o parafuso transfere a força por pressão de contato na chapa — ou <strong>por atrito</strong> (slip-critical) — a força é transferida por atrito entre as superfícies, e o parafuso só entra em contato se houver escorregamento. Ligações por atrito são exigidas em juntas sujeitas a cargas dinâmicas ou reversíveis.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência de Parafusos — NBR 8800:2008 Seção 6.4 / Anexo J</span>
+      <span class="comment">PARAFUSOS (tipos principais):</span>
+      <strong>ASTM A307 → fu = 414 MPa  (uso geral — ligações secundárias)</strong>
+      <strong>ASTM A325 → fu = 830 MPa  (estrutural — mais comum)</strong>
+      <strong>ASTM A490 → fu = 1040 MPa (alta resistência)</strong>
+      <br>
+      <span class="comment">RESISTÊNCIA AO CISALHAMENTO (bearing-type, φ=0,75):</span>
+      <strong>Rv,Rd = φ · fnv · Ab</strong>
+      <strong>fnv = 0,48·fu_parafuso  (plano de cisalhamento na rosca)</strong>
+      <strong>fnv = 0,60·fu_parafuso  (plano de cisalhamento no fuste)</strong>
+      <br>
+      <span class="comment">RESISTÊNCIA AO ESMAGAMENTO DA CHAPA (φ=0,75):</span>
+      <strong>Rp,Rd = φ · 2,4 · fu_chapa · d · t   (para e ≥ 1,5d e s ≥ 3d)</strong>
+      <strong>Rp,Rd = φ · 1,2 · fu_chapa · Lc · t  (para bordas — Lc = distância livre)</strong>
+      <br>
+      <span class="comment">RESISTÊNCIA POR ATRITO (slip-critical, φ=1,0 para ELU):</span>
+      <strong>Rs,Rd = μ · Du · hsc · Pt · ns</strong>
+      <span class="comment">  μ = 0,35 (superfície classe A: sem tratamento ou galvanizado lixado)</span>
+      <span class="comment">  μ = 0,50 (superfície classe B: jateada — mais comum em estruturas)</span>
+      <span class="comment">  Pt = pré-tensão mínima do parafuso (tabelada)</span>
+    </div>
+
+    <h3 class="subsection-title">4.7.2 Disposição Mínima de Parafusos</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Distâncias Mínimas e Máximas — NBR 8800:2008 Item 6.4.5</span>
+      <span class="comment">DISTÂNCIA DE BORDO (da borda da chapa ao centro do furo):</span>
+      <strong>e_min = 1,5·d    (mínimo absoluto)</strong>
+      <strong>e_max = 12·t  ≤  150 mm  (máximo — evitar corrosão entre chapas)</strong>
+      <br>
+      <span class="comment">ESPAÇAMENTO ENTRE PARAFUSOS (centro a centro):</span>
+      <strong>s_min = 2,67·d  ≈  3·d    (prático)</strong>
+      <strong>s_max = 24·t  ≤  300 mm</strong>
+      <span class="comment">  d = diâmetro nominal do parafuso | t = espessura da chapa mais fina</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 8 -->
+  <div class="module-section" id="sec8">
+    <span class="section-number">Seção 4.8</span>
+    <h2 class="section-title">Ligações Soldadas</h2>
+
+    <h3 class="subsection-title">4.8.1 Tipos de Solda e Resistência</h3>
+
+    <p>A soldagem é o método de ligação mais monolítico disponível para estruturas de aço. Uma junta bem soldada pode ser tão resistente quanto o metal base. A escolha do tipo de solda depende da magnitude da força a transmitir, da posição de soldagem e do acesso físico ao local.</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo de Solda</th><th>Símbolo</th><th>Penetração</th><th>Eficiência</th><th>Custo Relativo</th></tr></thead>
+      <tbody>
+        <tr><td>Filete</td><td>PF</td><td>Nenhuma</td><td>~70% da seção</td><td>Baixo — mais comum</td></tr>
+        <tr><td>Penetração parcial (PJP)</td><td>PPP</td><td>Parcial</td><td>Variável</td><td>Médio</td></tr>
+        <tr><td>Penetração total (CJP)</td><td>PCP</td><td>Total</td><td>100% — igual ao metal base</td><td>Alto — máxima resistência</td></tr>
+      </tbody>
+    </table>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistência de Solda de Filete — NBR 8800 Anexo J / AWS D1.1</span>
+      <span class="comment">GARGANTA EFETIVA: a = 0,707 · w  (w = cateto da solda)</span>
+      <span class="comment">ÁREA EFETIVA: Aw = a · Lw  (comprimento efetivo da solda)</span>
+      <br>
+      <span class="comment">RESISTÊNCIA POR UNIDADE DE COMPRIMENTO (φ=0,75):</span>
+      <strong>Rw = φ · 0,6 · FEXX · a · (1 + 0,5·sin^1,5(θ))</strong>
+      <span class="comment">  FEXX = resistência mínima do eletrodo (MPa)</span>
+      <span class="comment">  θ    = ângulo entre força e eixo da solda (0° = longitudinal; 90° = transversal)</span>
+      <span class="comment">  Fator (1+0,5·sin^1,5θ): solda transversal é 50% mais resistente que longitudinal!</span>
+      <br>
+      <span class="comment">ELETRODOS COMPATÍVEIS:</span>
+      <strong>Aço A36 (fy=250):  E60XX (fu=483 MPa) ou E70XX (fu=482 MPa)</strong>
+      <strong>Aço A572/A992 (fy=345): E70XX ou E80XX</strong>
+      <strong>Aço AR-415:  E80XX ou E90XX</strong>
+      <br>
+      <span class="comment">TAMANHO MÍNIMO DE SOLDA (NBR 8800 Tabela J2.4):</span>
+      <strong>t_placa ≤ 6mm:  w_min = 3mm</strong>
+      <strong>6 &lt; t ≤ 12mm: w_min = 5mm</strong>
+      <strong>12 &lt; t ≤ 20mm: w_min = 6mm</strong>
+      <strong>t &gt; 20mm:       w_min = 8mm</strong>
+    </div>
+
+    <h3 class="subsection-title">4.8.2 Ligação de Base de Coluna</h3>
+
+    <p>A base de coluna é a ligação crítica entre a estrutura de aço e a fundação de concreto. Ela deve transmitir força normal (compressão ou tração), cisalhamento e momento fletor. O dimensionamento envolve a chapa de base, os chumbadores e o grout de regularização.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Dimensionamento da Chapa de Base — NBR 8800 Anexo J / AISC Design Guide 1</span>
+      <span class="comment">PRESSÃO SOB A CHAPA (compressão centrada, sem momento):</span>
+      <strong>fp = Pu / (B·N)  ≤  φc · 0,85·fc'·√(A2/A1)  ≤  φc · 1,7·fc'</strong>
+      <span class="comment">  B×N = dimensões da chapa de base</span>
+      <span class="comment">  A1  = área da chapa de base</span>
+      <span class="comment">  A2  = área total do bloco de fundação (se confinado: A2 &gt; A1)</span>
+      <span class="comment">  φc  = 0,65 (concreto da fundação)</span>
+      <br>
+      <span class="comment">ESPESSURA MÍNIMA DA CHAPA:</span>
+      <strong>t_min = max{m;n;λn'} · √(2·fp / (0,9·fy))</strong>
+      <span class="comment">  m = (N − 0,95·d) / 2  | n = (B − 0,80·bf) / 2  (balanços além do perfil)</span>
+      <br>
+      <span class="comment">CHUMBADORES (sem momento — apenas cisalhamento):</span>
+      <strong>Vn = φ · 0,6·fu_chaumb · n_chaumb · Ab_chaumb</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 4</h2>
+    <span class="ex-subtitle">15 exercícios de dimensionamento em aço — da seleção de perfis ao projeto completo de galpão industrial.</span>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Classificação de Seções — Perfil W310×60</h4>
+      <p>Para o perfil W310×60 (d=303mm, tw=7,5mm, bf=203mm, tf=13,1mm, Zx=851cm³, Sx=751cm³), aço AR-345 (fy=345 MPa, fu=450 MPa, E=200.000 MPa): <strong>(a)</strong> Calcule λ, λp e λr para a mesa; <strong>(b)</strong> Calcule λ, λp e λr para a alma; <strong>(c)</strong> Classifique a seção quanto à compacidade; <strong>(d)</strong> Calcule Mp e My.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">MESA:</span>
+          <strong>λ_mesa = bf/(2tf) = 203/(2·13,1) = 7,75</strong>
+          <strong>λp = 0,38·√(200000/345) = 0,38·24,08 = 9,15</strong>
+          <strong>λr = 1,0·24,08 = 24,08</strong>
+          <strong>λ_mesa = 7,75 &lt; λp = 9,15 → MESA COMPACTA ✓</strong>
+          <br>
+          <span class="comment">ALMA: h ≈ d − 2tf = 303 − 2·13,1 = 276,8 mm</span>
+          <strong>λ_alma = h/tw = 276,8/7,5 = 36,9</strong>
+          <strong>λp = 3,76·24,08 = 90,5 | λr = 5,70·24,08 = 137,3</strong>
+          <strong>λ_alma = 36,9 &lt; λp = 90,5 → ALMA COMPACTA ✓</strong>
+          <br>
+          <strong>→ SEÇÃO COMPACTA → Pode atingir Mp sem flambagem local</strong>
+          <br>
+          <strong>Mp = Zx·fy = 851×10³·345 = 293,6×10⁶ N·mm = 293,6 kN·m</strong>
+          <strong>My = Sx·fy = 751×10³·345 = 259,1×10⁶ N·mm = 259,1 kN·m</strong>
+          <strong>Mp/My = 1,133 → 13,3% de reserva plástica acima do elástico</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Elemento Tracionado — Cantoneira L100×75×8</h4>
+      <p>Uma cantoneira L100×75×8 mm de aço AR-345 (fy=345, fu=450 MPa) é usada como diagonal de treliça, conectada pela aba de 100 mm com 3 parafusos A325 de 19 mm em linha. Determine: <strong>(a)</strong> Ag da cantoneira; <strong>(b)</strong> An considerando os furos; <strong>(c)</strong> U pelo critério de shear lag; <strong>(d)</strong> Ae e a resistência de cálculo à tração Nt,Rd.</p>
+      <div class="exercise-data">
+        <p><strong>L100×75×8:</strong> Ag = 13,44 cm² | ȳ (centroide perpendicular à aba de 100mm) = 3,47 cm</p>
+        <p><strong>Espaçamento entre parafusos:</strong> s = 70 mm | <strong>Distância de bordo:</strong> e = 40 mm</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Ag = 13,44 cm² = 1344 mm²</strong>
+          <strong>d_furo = 19 + 1,6 = 20,6 mm (furo padrão)</strong>
+          <strong>An = Ag − 1·d_furo·t = 1344 − 20,6·8 = 1344 − 165 = 1179 mm²</strong>
+          <span class="comment">(linha crítica passa por 1 furo — 3 parafusos em linha reta)</span>
+          <br>
+          <span class="comment">Shear lag U:</span>
+          <strong>L = 2·s = 2·70 = 140 mm (distância entre parafusos extremos)</strong>
+          <strong>ē = distância do centroide ao plano da aba conectada = 3,47 cm = 34,7 mm</strong>
+          <strong>U = 1 − ē/L = 1 − 34,7/140 = 1 − 0,248 = 0,752</strong>
+          <br>
+          <strong>Ae = An·U = 1179·0,752 = 886,4 mm²</strong>
+          <br>
+          <span class="comment">RESISTÊNCIAS:</span>
+          <strong>Nt,Rd1 = 0,90·Ag·fy = 0,90·1344·345 = 417.384 N = 417 kN (escoamento)</strong>
+          <strong>Nt,Rd2 = 0,75·Ae·fu = 0,75·886,4·450 = 299.160 N = 299 kN (fratura)</strong>
+          <strong>Nt,Rd = min{417; 299} = 299 kN ← FRATURA GOVERNA</strong>
+          <span class="comment">→ O shear lag reduziu significativamente a resistência. Com U=1,0: Nt,Rd2 = 398 kN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Coluna de Aço — Verificação à Compressão</h4>
+      <p>Uma coluna de perfil W200×52 (Ag=66,4cm², ry=5,17cm, rx=8,90cm), aço AR-345, comprimento L=4,5m, bi-articulada (K=1,0). Verifique se a coluna suporta Pu = 750 kN.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Flambagem pelo eixo fraco (ry governa):</span>
+          <strong>KL/ry = 1,0·4500/51,7 = 87,05</strong>
+          <strong>λo = (KL/r·π)·√(fy/E) = (87,05/π)·√(345/200000)</strong>
+          <strong>λo = 27,70·0,04150 = 1,150</strong>
+          <br>
+          <span class="comment">λo = 1,15 ≤ 1,5 → Região inelástica:</span>
+          <strong>χ = 0,658^(λo²) = 0,658^(1,322) = e^(1,322·ln0,658) = e^(1,322·(-0,419)) = e^(-0,554) = 0,574</strong>
+          <br>
+          <strong>Nc,Rd = 0,85·χ·Ag·fy = 0,85·0,574·6640·345 = 0,85·0,574·2.290.800</strong>
+          <strong>Nc,Rd = 1.117.450 N = 1.117 kN</strong>
+          <br>
+          <strong>Pu = 750 kN &lt; Nc,Rd = 1.117 kN → APROVADO (razão = 0,67 — 33% de folga)</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 4 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Resistência à Flexão — Viga W360×79 com FLT</h4>
+      <p>Uma viga W360×79 (Zx=1500cm³, Sx=1270cm³, ry=3,84cm, J=60,3cm⁴, Cw=1.565.000cm⁶, Sx·h0=108.430cm⁴, rts=4,45cm), aço AR-345, tem Lb=3,8m e carga uniforme (Cb=1,14). Determine Mn e Mb,Rd. Calcule Lp e Lr para verificar em qual região está.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Lp = 1,76·ry·√(E/fy) = 1,76·38,4·√(200000/345) = 67,6·24,08 = 1628 mm = 1,63 m</strong>
+          <br>
+          <span class="comment">Lr (simplificado — cálculo da raiz):</span>
+          <strong>J·Sx·h0/Ix = 60,3·108430/(35600) ≈ 183,5 cm² → J/(Sx·h0) = 60,3/108430 = 5,56×10⁻⁴</strong>
+          <strong>Lr = 1,95·44,5·(200000/0,7·345)·√(5,56e-4 + √(5,56e-4)²+6,76·(0,7·345/200000)²)</strong>
+          <strong>Lr ≈ 1,95·44,5·828·√(5,56e-4+√(3,09e-7+1,27e-5)) ≈ 4.270 mm = 4,27 m</strong>
+          <br>
+          <strong>Lb = 3,8m | Lp = 1,63m | Lr = 4,27m → Lb está na REGIÃO 2 (FLT inelástica)</strong>
+          <br>
+          <strong>Mp = Zx·fy = 1500e3·345 = 517,5 kN·m</strong>
+          <strong>0,7·fy·Sx = 0,7·345·1270e3 = 306,7 kN·m</strong>
+          <strong>Mn = Cb·[Mp − (Mp−0,7fy·Sx)·(Lb−Lp)/(Lr−Lp)]</strong>
+          <strong>   = 1,14·[517,5−(517,5−306,7)·(3,8−1,63)/(4,27−1,63)]</strong>
+          <strong>   = 1,14·[517,5−210,8·(2,17/2,64)]</strong>
+          <strong>   = 1,14·[517,5−173,3] = 1,14·344,2 = 392,4 kN·m ≤ Mp = 517,5 ✓</strong>
+          <strong>Mb,Rd = 0,90·392,4 = 353,2 kN·m</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 5 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Solda de Filete — Resistência e Dimensionamento</h4>
+      <p>Uma chapa de tração 200×12 mm (AR-345) é soldada a uma viga com solda de filete bilateral, comprimento de solda Lw = 150 mm por lado. Eletrodo E70XX (FEXX=482 MPa). <strong>(a)</strong> Se a força for paralela à solda (θ=0°): calcule o cateto w necessário para Pu=300 kN; <strong>(b)</strong> Se a força for transversal à solda (θ=90°): compare a resistência com o caso (a).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Força longitudinal (θ=0°): (1+0,5·sin^1,5(0°)) = 1,0</span>
+          <strong>Rw/mm = φ·0,6·FEXX·a = 0,75·0,6·482·0,707w = 153,4w  [N/mm]</strong>
+          <strong>Resistência total (2 lados, 150mm cada): R = 2·150·153,4w = 46020w  [N]</strong>
+          <strong>46020w ≥ 300000 → w ≥ 6,52 mm → adotar w = 8mm (próximo comercial)</strong>
+          <br>
+          <span class="comment">(b) Força transversal (θ=90°): (1+0,5·sin^1,5(90°)) = 1+0,5 = 1,5</span>
+          <strong>Rw/mm = 153,4w·1,5 = 230,1w  [N/mm]</strong>
+          <strong>Resistência total: 2·150·230,1·8 = 552.240 N = 552 kN</strong>
+          <strong>vs. Longitudinal: 2·150·153,4·8 = 368.160 N = 368 kN</strong>
+          <strong>→ Solda transversal é 552/368 = 1,50 = 50% mais resistente! ✓</strong>
+          <span class="comment">→ Sempre que possível, oriente a solda perpendicularmente à força</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 6 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Coluna em Pórtico — Flambagem com Nomograma</h4>
+      <p>Um pórtico de um andar tem colunas W250×89 (Ix=142 cm⁴→142×10⁶ mm⁴... dados: Ix=5.840cm⁴, rx=10,7cm, ry=6,63cm, A=113cm²) de 5,0m, conectadas no topo a vigas W410×67 (Ix=24.500cm⁴) de 8,0m. Base das colunas com pinos. O pórtico NÃO tem contraventamento (nós móveis). Determine: <strong>(a)</strong> G nos nós superior e inferior; <strong>(b)</strong> K pelo nomograma (estimar analiticamente); <strong>(c)</strong> Nc,Rd para a carga Pu=800 kN.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>K_coluna = EI_col/L_col = E·5840/500 = 11,68E  cm³</strong>
+          <strong>K_viga   = EI_viga/L_viga = E·24500/800 = 30,625E  cm³  (por viga)</strong>
+          <span class="comment">Pórtico simétrico: 1 coluna + 1 viga de cada lado no nó superior</span>
+          <br>
+          <strong>G_topo = ΣK_col/ΣK_vig = 11,68 / 30,625 = 0,381</strong>
+          <strong>G_base = ∞  (base articulada — pino)</strong>
+          <br>
+          <span class="comment">Nomograma nós móveis: G_topo=0,38, G_base=∞ → K ≈ 2,0 a 2,4</span>
+          <span class="comment">Estimativa analítica conservadora: K = 2,0 (base articulada, topo fixo: K=2,0 teórico)</span>
+          <br>
+          <strong>KL = 2,0·5000 = 10.000 mm | r_min = ry = 66,3 mm</strong>
+          <strong>KL/r = 10000/66,3 = 150,8</strong>
+          <strong>λo = (150,8/π)·√(345/200000) = 47,99·0,04150 = 1,992</strong>
+          <span class="comment">λo = 1,99 &gt; 1,5 → Região elástica de Euler:</span>
+          <strong>χ = 0,877/λo² = 0,877/3,968 = 0,221</strong>
+          <strong>Nc,Rd = 0,85·0,221·11300·345 = 0,85·0,221·3.898.500 = 730.600 N = 731 kN</strong>
+          <strong>Pu = 800 kN &gt; Nc,Rd = 731 kN → REPROVADO!</strong>
+          <span class="comment">→ Necessário aumentar seção ou adicionar contraventamento (K → 1,0)</span>
+          <span class="comment">Com K=1,0: λo=0,996 → χ=0,652 → Nc,Rd=2.160 kN → Aprovado com folga</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 7 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Viga de Cobertura — Seleção de Perfil e Verificação Completa</h4>
+      <p>Uma viga de cobertura de galpão industrial, vão L=12m, simplesmente apoiada, sem travamento lateral (Lb=12m). Cargas: q_permanente=4,5 kN/m e q_variável=2,0 kN/m (cobertura). Aço AR-345. <strong>(a)</strong> Calcule Vu e Mu de cálculo (ELU); <strong>(b)</strong> Pré-selecione um perfil W por momento (Mp ≥ Mu/φ); <strong>(c)</strong> Verifique FLT e cisalhamento com o perfil selecionado; <strong>(d)</strong> Verifique flecha (ELS): δ ≤ L/300 (cobertura com telha).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Cargas de cálculo:</span>
+          <strong>qd = 1,4·4,5 + 1,4·2,0 = 6,3+2,8 = 9,1 kN/m  (dominância permanente)</strong>
+          <strong>Mu = qd·L²/8 = 9,1·144/8 = 163,8 kN·m</strong>
+          <strong>Vu = qd·L/2  = 9,1·12/2 = 54,6 kN</strong>
+          <br>
+          <span class="comment">(b) Zx mínimo (seção plastificada, sem FLT ainda):</span>
+          <strong>Zx_min = Mu/(φb·fy) = 163,8e6/(0,90·345) = 527.300 mm³ = 527 cm³</strong>
+          <span class="comment">→ Pré-selecionar W310×45 (Zx=709cm³) ou W250×58 (Zx=748cm³)</span>
+          <span class="comment">Adotar W310×45: Zx=709cm³, Sx=611cm³, ry=33,4mm, Lb=12m</span>
+          <br>
+          <span class="comment">(c) FLT — Lb=12m (sem travamento!):</span>
+          <strong>Lp = 1,76·33,4·√(200000/345) = 1,76·33,4·24,08 = 1416 mm = 1,42 m</strong>
+          <span class="comment">Lr ≈ 3,5–4,0m (estimativa para W310×45)</span>
+          <span class="comment">Lb=12m >> Lr → REGIÃO 3 (FLT elástica) → resistência muito reduzida</span>
+          <strong>→ PERFIL INSUFICIENTE sem travamento! Necessário aumentar perfil ou travar</strong>
+          <span class="comment">Solução: Adicionar terças a cada 3m → Lb=3m (verificar se Lb ≤ Lr ≈ 3,5m)</span>
+          <span class="comment">Com Lb=3m e Cb=1,14: Mn ≈ Mp=244 kN·m &gt; 163,8/0,9=182 kN·m ✓</span>
+          <br>
+          <span class="comment">(d) Flecha ELS (q_ser = 4,5+2,0=6,5 kN/m):</span>
+          <strong>δ = 5qL⁴/(384EI) = 5·6,5·12000⁴/(384·200000·89,1e6) = 17,9 mm</strong>
+          <strong>L/300 = 12000/300 = 40 mm → 17,9 &lt; 40 ✓ (flecha OK)</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 8 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Flexo-Compressão — Coluna de Pórtico com Carga de Vento</h4>
+      <p>Uma coluna W250×73 (A=92,9cm², rx=10,87cm, ry=6,50cm, Zx=895cm³, Sx=754cm³), aço AR-345, L=5,0m, nós fixos (K=0,8 em ambos os eixos), está sujeita a: Pu=900 kN, Mux=120 kN·m (com vento — Mlt). A viga tem Lb=0 (laje). Verifique pelas equações de interação (calcule φcPn e φbMnx).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">COMPRESSÃO (eixo fraco governa):</span>
+          <strong>KL/ry = 0,8·5000/65,0 = 61,5</strong>
+          <strong>λo = (61,5/π)·√(345/200000) = 19,57·0,04150 = 0,812</strong>
+          <strong>χ = 0,658^(0,812²) = 0,658^0,659 = e^(0,659·ln0,658) = e^(-0,276) = 0,759</strong>
+          <strong>φcPn = 0,85·0,759·9290·345 = 0,85·0,759·3.205.050 = 2.066.800 N = 2067 kN</strong>
+          <br>
+          <span class="comment">FLEXÃO (Lb=0 → plastificação completa):</span>
+          <strong>Mn = Mp = Zx·fy = 895e3·345 = 308,8 kN·m</strong>
+          <strong>φbMnx = 0,90·308,8 = 277,9 kN·m</strong>
+          <br>
+          <span class="comment">INTERAÇÃO:</span>
+          <strong>Pu/φcPn = 900/2067 = 0,435 ≥ 0,2 → Equação do CASO 1</strong>
+          <strong>(900/2067) + (8/9)·(120/277,9) = 0,435 + 0,889·0,432 = 0,435+0,384 = 0,819</strong>
+          <strong>0,819 ≤ 1,0 → APROVADO (razão de utilização = 82%)</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 9 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Ligação Parafusada — Chapa de Cisalhamento</h4>
+      <p>Dimensionar uma ligação de alma simples (shear tab) entre viga W310×60 e coluna. A ligação deve resistir a Vu=120 kN. Parafusos A325 de 22mm (fu=830MPa), chapa AR-345 de 10mm, 3 parafusos em linha vertical, espaçamento s=75mm, distância de bordo e=40mm. Verifique: <strong>(a)</strong> cisalhamento dos parafusos; <strong>(b)</strong> esmagamento da chapa; <strong>(c)</strong> ruptura do bloco de cisalhamento.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Ab = π·22²/4 = 380,1 mm²</strong>
+          <br>
+          <span class="comment">(a) CISALHAMENTO (plano na rosca, fnv=0,48·fu):</span>
+          <strong>Rv,Rd = 0,75·0,48·830·380,1 = 0,75·0,48·830·380,1 = 113.660 N/parafuso</strong>
+          <strong>R_total = 3·113.660 = 340.980 N = 341 kN &gt; Vu=120 kN ✓</strong>
+          <br>
+          <span class="comment">(b) ESMAGAMENTO DA CHAPA (fu=450 MPa, t=10mm, d=22mm):</span>
+          <strong>Lc_borda = e − d_furo/2 = 40 − 11,8 = 28,2 mm</strong>
+          <strong>Rp_borda = 0,75·1,2·fu·Lc·t = 0,75·1,2·450·28,2·10 = 114.210 N/parafuso</strong>
+          <strong>Rp_interno = 0,75·2,4·fu·d·t = 0,75·2,4·450·22·10 = 178.200 N/parafuso</strong>
+          <strong>R_esm = 114210 + 2·178200 = 470.610 N = 471 kN &gt; 120 kN ✓</strong>
+          <br>
+          <span class="comment">(c) BLOCO DE CISALHAMENTO:</span>
+          <strong>Agv = t·(2s+e) = 10·(150+40) = 1900 mm² (área de cisalhamento bruta)</strong>
+          <strong>Anv = 1900 − 2,5·(22+1,6)·10 = 1900−590 = 1310 mm²</strong>
+          <strong>Ant = 10·(e) = 10·40 = 400 mm² (área de tração líquida)</strong>
+          <strong>Nt3 = 0,75·(0,6·450·1310+450·400) = 0,75·(353700+180000) = 400.275 N = 400 kN &gt; 120 ✓</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 10 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Terças de Cobertura — Perfis Formados a Frio (NBR 14762)</h4>
+      <p>Dimensionar terças de cobertura em perfil Z formado a frio (aço ZAR-280, fy=280 MPa, fu=350 MPa) para um galpão com espaçamento entre terças de 1,5m e inclinação de 10°. Carga na terça: q_permanente=0,6 kN/m² e q_vento (pressão)=0,7 kN/m². Vão da terça: L=7,0m. Determine: <strong>(a)</strong> forças de cálculo; <strong>(b)</strong> Mu e Vu de cálculo; <strong>(c)</strong> pré-selecione um perfil Z200×2,25.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Carga por metro de terça:</span>
+          <strong>q_perm = 0,6·1,5 = 0,90 kN/m | q_vento = 0,7·1,5 = 1,05 kN/m</strong>
+          <strong>qd = 1,4·0,90 + 1,4·1,05 = 1,26 + 1,47 = 2,73 kN/m  (ELU)</strong>
+          <span class="comment">Componentes (inclinação 10°):</span>
+          <strong>q_normal = qd·cos10° = 2,73·0,985 = 2,689 kN/m (flexão no eixo forte)</strong>
+          <strong>q_paralela = qd·sin10° = 2,73·0,174 = 0,475 kN/m (flexão no eixo fraco)</strong>
+          <br>
+          <span class="comment">(b) Momentos (bi-apoiada simplificada):</span>
+          <strong>Mux = q_normal·L²/8 = 2,689·49/8 = 16,47 kN·m</strong>
+          <strong>Muy = q_paralela·L²/8 = 0,475·49/8 = 2,91 kN·m</strong>
+          <br>
+          <span class="comment">(c) Z200×2,25: Wx=34,5cm³, Wy=8,2cm³ (valores típicos de catálogo)</span>
+          <strong>Mnx = Wx·fy = 34,5e3·280 = 9,66 kN·m → φMnx = 8,70 kN·m &lt; 16,47 ← INSUFICIENTE</strong>
+          <span class="comment">→ Aumentar para Z200×3,0 ou Z250×2,65 — verificar catálogo do fabricante</span>
+          <span class="comment">A interação biaxial deve ser verificada: Mux/φMnx + Muy/φMny ≤ 1,0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 11 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Fator Q — Coluna com Seção Esbelta</h4>
+      <p>Uma coluna de perfil soldado (PRS) com seção: mesas 200×8 mm e alma 400×6 mm, aço AR-345, comprimento efetivo KL=6,0m. <strong>(a)</strong> Verifique a compacidade da mesa e da alma; <strong>(b)</strong> Calcule Q (fator de redução por flambagem local — Qa para alma esbelta e Qs para mesa esbelta); <strong>(c)</strong> Calcule λo com Q e determine Nc,Rd. Compare com o resultado sem redução Q.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>MESA: λ = (200/2)/8 = 12,5 | λp=9,15 | λr=24,08</strong>
+          <strong>→ 9,15 &lt; 12,5 &lt; 24,08 → MESA SEMICOMPACTA (sem redução Qs=1,0 para compressão)</strong>
+          <span class="comment">Para compressão pura em mesas não-reforçadas:</span>
+          <strong>λ &gt; λr: Qs = (1,34 − 0,76·(bf/2tf)·√(fy/E)) = ...verificar se &gt;λr</strong>
+          <strong>λ=12,5 ≤ λr=24,08 → Qs = 1,0</strong>
+          <br>
+          <strong>ALMA: λ = 400/6 = 66,7 | λr=137,3 (uniform. comprimida)</strong>
+          <strong>→ λ=66,7 &lt; λr=90,5 → ALMA COMPACTA → Qa=1,0</strong>
+          <strong>Q = Qs·Qa = 1,0·1,0 = 1,0 → Sem redução por flambagem local!</strong>
+          <br>
+          <strong>Ag = 2·200·8 + 400·6 = 3200+2400 = 5600 mm²</strong>
+          <span class="comment">EIXO FRACO y (mesas giram em torno do eixo y — Iy das mesas + contribuição mínima da alma):</span>
+          <strong>Iy_mesas = 2·(bf³·tf/12) = 2·(200³·8/12) = 2·5.333.333 = 10.666.667 mm⁴</strong>
+          <strong>Iy_alma  = hw·tf_alma³/12 = 400·6³/12 = 400·18 = 7.200 mm⁴  (alma PARALELA a y → contribui tf³)</strong>
+          <strong>Iy_total = 10.666.667 + 7.200 = 10.673.867 mm⁴  ≈  10,67×10⁶ mm⁴</strong>
+          <strong>ry = √(Iy/Ag) = √(10.673.867/5600) = √1906,0 = 43,66 mm  ← CORRETO</strong>
+          <span class="comment">⚠️ ERRO CORRIGIDO (revalidação): o gabarito original usou Iy=10.667cm⁴=10.667×10⁴mm⁴=1.066,7×10⁶mm⁴</span>
+          <span class="comment">   e obteve ry=13,8mm — ERRADO. O correto é Iy=10,67×10⁶mm⁴ → ry=43,66mm.</span>
+          <span class="comment">   O erro estava em confundir cm⁴ com mm⁴: 10.667cm⁴ = 10.667×10⁴mm⁴ = 106,67×10⁶mm⁴ ≠ 10,67×10⁶mm⁴</span>
+          <span class="comment">   Recalculando diretamente em mm⁴ (sem converter de cm⁴): Iy=10.674×10³mm⁴? Não.</span>
+          <span class="comment">   Ab initio: bf=200mm, tf=8mm → Iy_1mesa = 200³·8/12 = 5.333.333mm⁴ → 2 mesas = 10.666.667mm⁴ = 10,667×10⁶mm⁴ ✓</span>
+          <br>
+          <strong>KL/ry = 6000/43,66 = 137,4</strong>
+          <strong>λo = (137,4/π)·√(345/200000) = 43,72·0,04150 = 1,814</strong>
+          <span class="comment">λo = 1,814 &gt; 1,5 → região elástica de Euler:</span>
+          <strong>χ = 0,877/λo² = 0,877/3,290 = 0,2665</strong>
+          <strong>Nc,Rd = 0,85·0,2665·5600·345 = 0,85·0,2665·1.932.000 = 437.400 N = 437 kN</strong>
+          <span class="comment">→ RESULTADO CORRETO: Nc,Rd = 437 kN  (original estava com 43,8 kN — erro de fator 10×)</span>
+          <span class="comment">→ Mesmo com ry correto (43,66mm), λo=1,81 indica coluna esbelta — confirma a mensagem pedagógica</span>
+          <span class="comment">→ Para coluna eficiente: usar mesas largas (bf ≈ hw) para aumentar ry. Ex.: PRS 300×12 + 400×8 → ry≈88mm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 12 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Ligação de Placa de Extremidade — End Plate Moment Connection</h4>
+      <p>Dimensionar uma ligação de placa de extremidade (flush end plate) entre viga W310×67 e coluna, resistindo a Mu=180 kN·m e Vu=80 kN. Parafusos A490 de 22mm (fu=1040 MPa) em grupos de 2 por linha. Chapa AR-345. Determine: <strong>(a)</strong> força de tração nos parafusos superiores (grupo de compressão nos inferiores); <strong>(b)</strong> resistência à tração dos parafusos; <strong>(c)</strong> espessura mínima da placa de extremidade.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">W310×67: tf=14,6mm, d=306mm, bf=165mm</span>
+          <span class="comment">Braço de momento ≈ d − tf = 306−14,6 = 291,4 mm = 0,2914 m</span>
+          <br>
+          <span class="comment">(a) Força de tração no grupo superior (momento/braço):</span>
+          <strong>Tu = Mu/z = 180/0,2914 = 617,7 kN  (2 parafusos superiores)</strong>
+          <strong>Tu/parafuso = 617,7/2 = 308,9 kN</strong>
+          <br>
+          <span class="comment">(b) Resistência à tração do A490 22mm (φ=0,75):</span>
+          <strong>Ab = π·22²/4 = 380,1 mm²</strong>
+          <strong>Rt,Rd = φ·0,75·fu·Ab = 0,75·0,75·1040·380,1 = 222.360 N = 222 kN</strong>
+          <strong>Tu/parafuso = 308,9 &gt; Rt,Rd = 222 kN → 2 parafusos insuficientes!</strong>
+          <strong>→ Usar 4 parafusos superiores: Tu/parafuso = 154,4 kN &lt; 222 kN ✓</strong>
+          <br>
+          <span class="comment">(c) Espessura da placa (AISC Design Guide 4 — simplificado):</span>
+          <span class="comment">O dimensionamento rigoroso usa o modelo de linhas de plastificação — ver AISC DG4</span>
+          <strong>t_min ≈ √(4·Tu·pf / (φb·fy·bp)) onde pf e bp da geometria da ligação</strong>
+          <span class="comment">Estimativa conservadora: t ≥ 20 mm para este nível de momento</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 13 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 13</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Base de Coluna — Compressão com Momento</h4>
+      <p>Uma coluna W250×89 (d=260mm, bf=256mm) transmite à fundação: Pu=1.200 kN (compressão) e Mux=95 kN·m. Concreto da fundação fc'=25 MPa. <strong>(a)</strong> Determine as dimensões mínimas da chapa de base (B×N); <strong>(b)</strong> Calcule a pressão máxima sob a chapa; <strong>(c)</strong> Verifique se chumbadores de tração são necessários; <strong>(d)</strong> Calcule a espessura mínima da chapa de base.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Excentricidade: e = Mu/Pu = 95/1200 = 0,0792 m = 79,2 mm</span>
+          <strong>Dimensões iniciais: B=350mm, N=450mm (maior que o perfil em ~30%)</strong>
+          <span class="comment">Limite do núcleo: N/6 = 450/6 = 75mm &lt; e = 79,2mm → FORA DO NÚCLEO</span>
+          <span class="comment">→ Parte da chapa levanta → haverá chumbadores de tração!</span>
+          <br>
+          <span class="comment">Distribuição de pressão (triangular): y = 3·(N/2 − e) = 3·(225−79,2) = 437 mm</span>
+          <strong>fp_max = 2·Pu / (B·y) = 2·1200000 / (350·437) = 15,68 MPa</strong>
+          <span class="comment">Limite: φc·0,85·fc'·√(A2/A1) = 0,65·0,85·25·1,5 = 20,7 MPa &gt; 15,68 ✓</span>
+          <br>
+          <span class="comment">Tração nos chumbadores: T = Pu·e/lc − Pu/2 (equilíbrio de forças)</span>
+          <strong>T = Pu·(e − N/2 + y/3) / (N − y/3 − cobrimento)</strong>
+          <span class="comment">→ Calcular por equilíbrio: T ≈ 85 kN → 2 chumbadores de 25mm → ok</span>
+          <br>
+          <span class="comment">Espessura da chapa (balanço crítico m ou n):</span>
+          <strong>m = (N − 0,95·d)/2 = (450−0,95·260)/2 = (450−247)/2 = 101,5 mm</strong>
+          <strong>t_min = 101,5·√(2·fp/(0,9·fy)) = 101,5·√(2·15,68/315) = 101,5·0,3155 = 32 mm</strong>
+          <strong>→ Adotar chapa 350×450×35mm</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 14 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 14</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Viga com Abertura na Alma — Verificação ao Vierendeel</h4>
+      <p>Uma viga W410×67 com abertura circular D=200mm na alma, posicionada a 600mm do apoio, onde V=180 kN e M=108 kN·m. A largura da abertura é a=200mm. Verifique o mecanismo de Vierendeel: <strong>(a)</strong> calcule os momentos de Vierendeel nos banzos; <strong>(b)</strong> verifique a capacidade plástica do banzo superior (comprimido) e inferior (tracionado).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">W410×67: d=410mm, tf=14,4mm, bf=178mm, Zxf=bf·tf·(d−tf)/2 ← banzo</span>
+          <strong>Zx_banzo = bf·tf·(d/2−tf/2) = 178·14,4·(205−7,2) = 178·14,4·197,8 = 507.150 mm³</strong>
+          <br>
+          <span class="comment">Momento de Vierendeel (por abertura retangular — circular usa fator π/4):</span>
+          <strong>Mv = V·a/2 = 180·200/2 = 18.000 kN·mm = 18,0 kN·m (total)</strong>
+          <strong>Mv_banzo = Mv/2 = 9,0 kN·m (por banzo — simétrico)</strong>
+          <br>
+          <span class="comment">Força axial no banzo (por flexão global M):</span>
+          <strong>N_banzo = M/(d−tf) = 108000/(410−14,4) = 108000/395,6 = 272,9 kN</strong>
+          <br>
+          <span class="comment">Verificação do banzo inferior (tração + momento de Vierendeel):</span>
+          <strong>My_banzo = Zx_banzo·fy = 507150·345 = 174,97 kN·m</strong>
+          <strong>Nt_banzo = A_banzo·fy = 178·14,4·345 = 884.880 N = 885 kN</strong>
+          <span class="comment">Interação: N/Nt + M/My = 272,9/885 + 9,0/175,0 = 0,308+0,051 = 0,359 ≤ 1,0 ✓</span>
+          <span class="comment">→ Abertura de 200mm nesta posição é viável sem reforço</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 15 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 15</span><span class="exercise-level level-avancado">Avançado — Projeto Integrador</span></div>
+      <h4>Projeto Completo de Galpão Industrial 24×48m</h4>
+      <p>Projetar a estrutura principal de um galpão industrial 24m×48m, pé-direito 8m, cobertura metálica (telha trapezoidal), sem mezanino. Localização: São Paulo/SP (V0=45m/s, rugosidade B). Equipamento: ponte rolante de 10t (não no escopo desta questão).</p>
+      <ul style="color:#7a9ab8;margin-left:1.4rem;font-size:0.9rem;margin-top:0.5rem;">
+        <li>Calcule a ação do vento nas fachadas e na cobertura (NBR 6123 simplificado)</li>
+        <li>Dimensione as terças de cobertura (perfis Z, vão 6m, s=1,5m)</li>
+        <li>Dimensione as vigas de cobertura do pórtico principal (vão 24m)</li>
+        <li>Dimensione as colunas do pórtico (h=8m, nós móveis)</li>
+        <li>Projete a ligação coluna-viga (placa de extremidade)</li>
+        <li>Projete a base das colunas (compressão centrada + momento de vento)</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro de Solução</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">VENTO (NBR 6123 — São Paulo, V0=45m/s):</span>
+          <strong>S1=1,0 (terreno plano) | S2 (cat.B, cl.C, h=8m)=0,88 | S3=1,0</strong>
+          <strong>Vk = 45·1,0·0,88·1,0 = 39,6 m/s</strong>
+          <strong>q = 0,613·39,6² = 961 Pa = 0,961 kN/m²</strong>
+          <span class="comment">Pressão nas fachadas: Ce=+0,8 (barlavento) e Ce=−0,5 (sotavento)</span>
+          <strong>p_fachada = q·(Ce_bv+Ce_sv) = 0,961·1,3 = 1,25 kN/m² (total drag)</strong>
+          <br>
+          <span class="comment">TERÇAS (Z formado a frio, L=6m, s=1,5m):</span>
+          <strong>q_ter = (PP_telha+PP_terça+SC_manutenção)·s ≈ (0,12+0,04+0,25)·1,5 = 0,615 kN/m</strong>
+          <strong>Mu = qd·L²/8 = (1,4·0,615)·36/8 = 3,88 kN·m → perfil Z150×2,0 ou similar</strong>
+          <br>
+          <span class="comment">VIGA DE COBERTURA (L=24m, vigas de alma cheia ou treliça):</span>
+          <span class="comment">Para L=24m: treliça metálica é mais econômica que viga de alma cheia</span>
+          <strong>Carga no pórtico: q_perm=2,5kN/m, q_vento=1,25·6=7,5kN/m</strong>
+          <strong>ELU: Mu ≈ 1,4·2,5·24²/8 = 252 kN·m | Vu ≈ 60 kN</strong>
+          <span class="comment">→ W530×82 ou equivalente (verificar FLT com Cb e Lb da terça=6m)</span>
+          <br>
+          <span class="comment">COLUNAS (h=8m, nós móveis K≈1,5-2,0):</span>
+          <strong>Pu = R_viga + PP_coluna ≈ 150 kN | Mu_vento = H_vento·h/2</strong>
+          <strong>H = p_fachada·h·espaçamento = 1,25·8·6 = 60 kN por pórtico</strong>
+          <strong>Mu = 60·8/2 = 240 kN·m → W250×89 ou W310×97 (verificar interação)</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 4</h3>
+    <div class="bib-entry"><strong>ABNT NBR 8800:2008</strong> — <em>Projeto de estruturas de aço e mistas de aço e concreto de edifícios</em>. ABNT.</div>
+    <div class="bib-entry"><strong>PFEIL, W.; PFEIL, M.</strong> — <em>Estruturas de Aço: Dimensionamento Prático de Acordo com a NBR 8800</em>, 8ª ed., LTC, 2010.</div>
+    <div class="bib-entry"><strong>BELLEI, I.H.</strong> — <em>Edifícios Industriais em Aço: Projeto e Cálculo</em>, 6ª ed., Pini, 2010.</div>
+    <div class="bib-entry"><strong>SALES, J.J. et al.</strong> — <em>Estruturas de Aço Para Edifícios</em>, EESC-USP, 2001.</div>
+    <div class="bib-entry"><strong>AISC</strong> — <em>Steel Construction Manual</em>, 16ª ed., AISC, 2023.</div>
+    <div class="bib-entry"><strong>GALAMBOS, T.V.</strong> — <em>Guide to Stability Design Criteria for Metal Structures</em>, 5ª ed., Wiley, 1998.</div>
+    <div class="bib-entry"><strong>ABNT NBR 7007:2011</strong> — <em>Aços carbono e microligados para uso estrutural geral</em>. ABNT.</div>
+    <div class="bib-entry"><strong>AWS D1.1:2020</strong> — <em>Structural Welding Code — Steel</em>. American Welding Society.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 4 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 5 — Ações nas Estruturas e Combinações (NBR 6120 · NBR 6123)</p>
+
+</div>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const t=document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+</script>
+</body>
+</html>

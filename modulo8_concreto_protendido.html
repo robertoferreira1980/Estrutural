@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 8 — Concreto Protendido</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#10180c;--paper:#f2f8f0;--cream:#e2f0dc;--accent:#1a5a0a;--accent2:#3a9a1a;
+    --gold:#c8953a;--rust:#8a2a0a;--muted:#3a5830;--border:#88c070;--highlight:#e8ffe0;
+    --blue:#1a3a6a;--purple:#4a1a6a;--code-bg:#080c06;--code-text:#c0e8a0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+  .course-header{background:linear-gradient(150deg,#0a1806 0%,#1a5a0a 55%,#0c2808 100%);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'P';position:absolute;right:2rem;top:50%;transform:translateY(-50%);font-size:16rem;font-family:'Playfair Display',serif;font-weight:900;color:rgba(255,255,255,0.04);line-height:1;}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#90c878;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#508830;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:80%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+  p{margin-bottom:1.1rem;color:#101c0a;}
+  p+p{text-indent:1.5rem;}
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#e0f0d8;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0e8;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#e8eeff;border-left:4px solid var(--blue);}
+  .callout.insight .callout-label{color:var(--blue);}
+  .callout.freyssinet{background:#f0e8ff;border-left:4px solid var(--purple);}
+  .callout.freyssinet .callout-label{color:var(--purple);}
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.91rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#3a6028;font-size:0.82rem;}
+  .formula-block strong{color:#90e860;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+  /* FREYSSINET CARDS */
+  .freyssinet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.5rem 0;}
+  .fr-card{border:1px solid var(--border);border-top:4px solid;padding:1.2rem;border-radius:2px;background:var(--cream);}
+  .fr-card.c1{border-top-color:var(--blue);}
+  .fr-card.c2{border-top-color:var(--rust);}
+  .fr-card.c3{border-top-color:var(--purple);}
+  .fr-title{font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;text-transform:uppercase;margin-bottom:0.5rem;}
+  .fr-card.c1 .fr-title{color:var(--blue);}
+  .fr-card.c2 .fr-title{color:var(--rust);}
+  .fr-card.c3 .fr-title{color:var(--purple);}
+  .fr-desc{font-size:0.83rem;color:var(--muted);line-height:1.5;}
+  /* LOSSES TABLE */
+  .loss-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;}
+  .loss-card{background:var(--cream);border:1px solid var(--border);padding:1rem 1.2rem;border-radius:2px;}
+  .loss-title{font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;text-transform:uppercase;color:var(--rust);margin-bottom:0.5rem;}
+  .loss-desc{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#3a5828;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #102010;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#060c04;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#081408;color:#4ad058;border:1px solid #183018;}
+  .level-medio{background:#181408;color:#e0a838;border:1px solid#382c10;}
+  .level-avancado{background:#180808;color:#e06850;border:1px solid #381010;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#b8e8a0;margin-bottom:0.8rem;}
+  .exercise p{color:#6a9858;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#040804;border-color:var(--accent);}
+  .exercise-data{background:#040804;border:1px solid #102010;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#2a4820;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #204018;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#081408;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#030604;border:1px solid #183818;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#508040;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#020402;border-color:#185818;font-size:0.80rem;}
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}.course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}.exercises-section{padding:2rem 1.5rem;}
+    .freyssinet-grid{grid-template-columns:1fr;}.loss-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 8</h1>
+  <h2>Concreto Protendido — NBR 6118:2023 · fib Model Code 2010</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">30 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Avançado</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulo 3 completo</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">08 / 10</span></div>
+  </div>
+</header>
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">As Três Concepções de Freyssinet</a></li>
+      <li><a href="#sec2">Materiais: Aço de Protensão e Concreto de Alta Resistência</a></li>
+      <li><a href="#sec3">Sistemas de Protensão: Pré-tração e Pós-tração</a></li>
+      <li><a href="#sec4">Traçado de Cabos e Carga Equivalente</a></li>
+      <li><a href="#sec5">Perdas de Protensão — Imediatas e Diferidas</a></li>
+      <li><a href="#sec6">Dimensionamento em ELU — Flexão e Cisalhamento</a></li>
+      <li><a href="#sec7">Estados Limites de Serviço — ELS-D e ELS-W</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">🔩 Mensagem do Módulo</span>
+      <p style="margin:0">O concreto protendido é a ideia mais elegante da engenharia estrutural do século XX: em vez de esperar que o concreto fisure e então limitar os danos com armadura passiva, a protensão <em>pré-comprime</em> o concreto, cancelando antecipadamente as trações que as cargas externas gerariam. É como apertar um feixe de livros antes de levantá-los — a compressão impede que os livros (as "peças de concreto") se separem. Freyssinet transformou essa intuição em tecnologia rigorosa, e você aprenderá a aplicá-la com a precisão que a NBR 6118 exige.</p>
+    </div>
+  </div>
+
+  <!-- SEC 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 8.1</span>
+    <h2 class="section-title">As Três Concepções de Freyssinet</h2>
+    <p>Eugène Freyssinet (1879–1962) não inventou apenas um método construtivo — ele estabeleceu três maneiras completamente diferentes de <em>pensar</em> sobre o que a protensão faz a uma estrutura de concreto. Cada concepção leva a um método de projeto diferente, e os três são complementares e igualmente válidos:</p>
+
+    <div class="freyssinet-grid">
+      <div class="fr-card c1">
+        <div class="fr-title">Concepção I — Concreto sem tração</div>
+        <div class="fr-desc">A protensão é introduzida para eliminar toda tração no concreto sob cargas de serviço. O engenheiro <em>dimensiona a força de protensão</em> para que a tensão de tração mínima em qualquer ponto seja zero. Ideal para estruturas de alta durabilidade (reservatórios, pontes em ambiente agressivo).</div>
+      </div>
+      <div class="fr-card c2">
+        <div class="fr-title">Concepção II — Aço de alta resistência aproveitado</div>
+        <div class="fr-desc">A protensão é vista como uma forma de usar aço de alta resistência de modo eficiente. O aço comum não pode ser pré-tensionado pois a deformação do concreto (retração + fluência) consumiria toda a deformação de serviço. O aço de protensão (fyk≈1.600 MPa) tem reserva suficiente.</div>
+      </div>
+      <div class="fr-card c3">
+        <div class="fr-title">Concepção III — Equilíbrio de cargas (Load Balancing)</div>
+        <div class="fr-desc">O cabo com traçado parabólico exerce sobre a viga uma força distribuída ascendente wp = 8Pf/L² que equilibra parte da carga gravitacional. O engenheiro escolhe f (flecha do cabo) para balancear a carga de interesse, e apenas a carga não-balanceada gera esforços na estrutura.</div>
+      </div>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Qual Concepção Usar?</span>
+      <p style="margin:0">Na prática, as três concepções são usadas simultaneamente. A Concepção III (load balancing) é a mais intuitiva para o pré-dimensionamento: escolhe-se P e f para equilibrar 80–100% da carga permanente, eliminando quase toda a flecha de longa duração. A Concepção I é usada na verificação de ELS (limitar tensões). A Concepção II guia o dimensionamento em ELU (resistência da seção).</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 8.2</span>
+    <h2 class="section-title">Materiais: Aço de Protensão e Concreto de Alta Resistência</h2>
+
+    <h3 class="subsection-title">8.2.1 Aço de Protensão — Por Que é Diferente?</h3>
+    <p>O aço de protensão tem resistência característica à tração fpk de 1.570 a 1.860 MPa — três a quatro vezes maior que o aço estrutural comum (fy ≈ 500 MPa). Essa alta resistência é alcançada por tratamento térmico (trefilagem a frio e estabilização) e é indispensável para que a deformação de protensão útil sobreviva às perdas diferidas do concreto.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Propriedades do Aço de Protensão — NBR 7483:2008</span>
+      <span class="comment">CLASSES DE CORDOALHA (mais usadas no Brasil):</span>
+      <strong>CP-190 RB: fpk=1860MPa, fp0,1k=1670MPa  (relaxação baixa — padrão)</strong>
+      <strong>CP-190 RN: fpk=1860MPa, fp0,1k=1580MPa  (relaxação normal)</strong>
+      <strong>CP-175 RB: fpk=1725MPa, fp0,1k=1550MPa</strong>
+      <br>
+      <span class="comment">VALORES DE CÁLCULO (γs=1,15):</span>
+      <strong>fpd = fp0,1k / γs = 1670/1,15 = 1.452 MPa  (CP-190 RB)</strong>
+      <strong>Ep  = 195.000 MPa  (módulo de elasticidade — cordoalha de 7 fios)</strong>
+      <br>
+      <span class="comment">DEFORMAÇÃO DE ESCOAMENTO (0,1% de deformação plástica residual):</span>
+      <strong>εp0,1k = fp0,1k / Ep = 1670/195000 = 8,56‰</strong>
+      <span class="comment">Comparar: CA-50 escoa a ε_yd=2,07‰ — aço de protensão "escoa" a 4× mais deformação!</span>
+      <br>
+      <span class="comment">DEFORMAÇÃO MÁXIMA (ruptura):</span>
+      <strong>εpu ≥ 35‰  (ductilidade mínima para cordoalha)</strong>
+    </div>
+
+    <h3 class="subsection-title">8.2.2 Concreto para Estruturas Protendidas</h3>
+    <p>O concreto de estruturas protendidas deve ter resistência mais alta do que o concreto armado convencional por duas razões: as tensões locais de ancoragem são muito elevadas (exigem fck ≥ 30 MPa), e a fluência e retração (que causam perdas diferidas de protensão) são menores em concretos de alta resistência.</p>
+    <table class="data-table">
+      <thead><tr><th>Tipo de Protensão</th><th>fck mínimo</th><th>Justificativa</th></tr></thead>
+      <tbody>
+        <tr><td>Pré-tensão (pré-tração)</td><td>C35</td><td>Tensões locais na zona de transferência</td></tr>
+        <tr><td>Pós-tração com aderência</td><td>C30</td><td>Ancoragem ativa e passiva nas extremidades</td></tr>
+        <tr><td>Pós-tração sem aderência (monocordoalha)</td><td>C25</td><td>Força transmitida somente pelas ancoragens</td></tr>
+        <tr><td>Pontes de grandes vãos</td><td>C40–C50</td><td>Redução de peso próprio e perdas por fluência</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 8.3</span>
+    <h2 class="section-title">Sistemas de Protensão: Pré-tração e Pós-tração</h2>
+
+    <h3 class="subsection-title">8.3.1 Pré-tração (Pré-moldados)</h3>
+    <p>Na pré-tração, os cabos são estirados <em>antes</em> da concretagem. O concreto é lançado ao redor dos cabos tensionados e, após a cura, os cabos são soltos. A força é transferida ao concreto por <strong>aderência</strong> ao longo de um comprimento de transferência. Não há ancoragens mecânicas: o próprio engrenamento entre o aço e o concreto é o mecanismo resistente.</p>
+    <div class="callout definition">
+      <span class="callout-label">📖 Comprimento de Transferência — Pré-tração</span>
+      <p style="margin:0">O comprimento de transferência é a extensão ao longo da qual a força de protensão é gradualmente transferida do aço para o concreto após o corte dos cabos. Na pré-tração: lbp = α₁·α₂·φ·σpi/fbpt, onde fbpt é a resistência de aderência por transmissão (NBR 6118 Item 9.4.3). As tensões no concreto crescem linearmente até atingir o valor máximo após o comprimento de transferência.</p>
+    </div>
+
+    <h3 class="subsection-title">8.3.2 Pós-tração (In Loco e Pré-moldados)</h3>
+    <p>Na pós-tração, os cabos passam por bainhas instaladas antes da concretagem. Após a cura do concreto, os cabos são tracionados por macacos hidráulicos e ancorados mecanicamente nas extremidades da peça. A força é transferida ao concreto por compressão direta nas ancoragens (não por aderência, exceto se injetada calda de cimento na bainha após a protensão).</p>
+    <table class="data-table">
+      <thead><tr><th>Característica</th><th>Pré-tração</th><th>Pós-tração com bainha</th><th>Pós-tração sem aderência</th></tr></thead>
+      <tbody>
+        <tr><td>Transferência de força</td><td>Aderência ao longo da peça</td><td>Ancoragem + aderência (após injeção)</td><td>Apenas nas ancoragens</td></tr>
+        <tr><td>Aplicação típica</td><td>Vigas pré-moldadas em série</td><td>Vigas e pontes in loco</td><td>Lajes planas de edifícios</td></tr>
+        <tr><td>Perdas por atrito</td><td>Não há (cabo reto ou levemente curvado)</td><td>Significativas (µ e k)</td><td>Baixas (graxa reduz atrito)</td></tr>
+        <tr><td>Comportamento na rotura</td><td>Fragmentação localizada (boa aderência)</td><td>Similar ao pré-tensionado após injeção</td><td>Ruptura concentrada nas ancoragens</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 8.4</span>
+    <h2 class="section-title">Traçado de Cabos e Carga Equivalente</h2>
+
+    <h3 class="subsection-title">8.4.1 Traçado Parabólico — O Mais Eficiente</h3>
+    <p>Um cabo de protensão com traçado parabólico (parábola de 2° grau) exerce sobre a viga exatamente uma carga distribuída uniforme ascendente — a chamada <em>carga equivalente de protensão</em>. Essa correspondência perfeita entre traçado parabólico e carga uniforme é o fundamento da Concepção III de Freyssinet.</p>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Viga -->
+        <rect x="40" y="80" width="540" height="60" rx="3" fill="#e8f4e0" stroke="#1a5a0a" stroke-width="1.5"/>
+        <text x="280" y="115" font-family="JetBrains Mono" font-size="9" fill="#1a5a0a" text-anchor="middle">VIGA DE CONCRETO</text>
+        <!-- Cabo parabólico -->
+        <path d="M40,130 Q180,175 310,178 Q440,175 580,130" stroke="#8a2a0a" stroke-width="2.5" fill="none"/>
+        <text x="310" y="195" font-family="JetBrains Mono" font-size="9" fill="#8a2a0a" text-anchor="middle">cabo parabólico (traçado)</text>
+        <!-- Seta força P esq -->
+        <line x1="15" y1="130" x2="38" y2="130" stroke="#3a9a1a" stroke-width="2" marker-end="url(#arr_p)"/>
+        <text x="5" y="126" font-family="JetBrains Mono" font-size="9" fill="#3a9a1a">P</text>
+        <!-- Seta força P dir -->
+        <line x1="605" y1="130" x2="582" y2="130" stroke="#3a9a1a" stroke-width="2" marker-end="url(#arr_p2)"/>
+        <text x="608" y="126" font-family="JetBrains Mono" font-size="9" fill="#3a9a1a">P</text>
+        <!-- Flecha f -->
+        <line x1="310" y1="140" x2="310" y2="176" stroke="#c8953a" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <text x="316" y="162" font-family="JetBrains Mono" font-size="9" fill="#c8953a">f</text>
+        <!-- Carga equivalente wp setas ascendentes -->
+        <line x1="120" y1="78" x2="120" y2="55" stroke="#1a3a6a" stroke-width="1.5" marker-end="url(#arr_up)"/>
+        <line x1="200" y1="78" x2="200" y2="55" stroke="#1a3a6a" stroke-width="1.5" marker-end="url(#arr_up)"/>
+        <line x1="280" y1="78" x2="280" y2="55" stroke="#1a3a6a" stroke-width="1.5" marker-end="url(#arr_up)"/>
+        <line x1="360" y1="78" x2="360" y2="55" stroke="#1a3a6a" stroke-width="1.5" marker-end="url(#arr_up)"/>
+        <line x1="440" y1="78" x2="440" y2="55" stroke="#1a3a6a" stroke-width="1.5" marker-end="url(#arr_up)"/>
+        <line x1="120" y1="55" x2="440" y2="55" stroke="#1a3a6a" stroke-width="1"/>
+        <text x="260" y="48" font-family="JetBrains Mono" font-size="9" fill="#1a3a6a">wp = 8Pf/L² ↑</text>
+        <!-- L label -->
+        <line x1="40" y1="200" x2="580" y2="200" stroke="#888" stroke-width="1"/>
+        <text x="305" y="215" font-family="JetBrains Mono" font-size="9" fill="#888" text-anchor="middle">L</text>
+        <defs>
+          <marker id="arr_p" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3a9a1a"/></marker>
+          <marker id="arr_p2" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto"><path d="M6,0 L0,3 L6,6 Z" fill="#3a9a1a"/></marker>
+          <marker id="arr_up" markerWidth="6" markerHeight="6" refX="3" refY="0" orient="auto"><path d="M0,6 L3,0 L6,6 Z" fill="#1a3a6a"/></marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 8.1 — Cabo de traçado parabólico com flecha f exercendo carga equivalente ascendente wp = 8Pf/L² uniformemente distribuída (Concepção III de Freyssinet)</p>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Carga Equivalente de Protensão — Traçados Típicos</span>
+      <span class="comment">CABO PARABÓLICO (carga distribuída uniforme):</span>
+      <strong>wp = 8·P·f / L²   [kN/m]  ↑ (ascendente)</strong>
+      <span class="comment">  P = força de protensão [kN]</span>
+      <span class="comment">  f = flecha do cabo em relação à linha de apoios [m]</span>
+      <span class="comment">  L = vão entre apoios [m]</span>
+      <br>
+      <span class="comment">CABO INCLINADO (nas extremidades):</span>
+      <strong>Vp = P·sen(θ)   ↑  (componente vertical — reduz o cortante)</strong>
+      <span class="comment">  θ = ângulo de inclinação do cabo com a horizontal</span>
+      <br>
+      <span class="comment">CABO EM HARPA (concentrado nos nós — pontes):</span>
+      <strong>Fp = P·(2·f/a)  (força concentrada em cada desvio de ângulo)</strong>
+      <br>
+      <span class="comment">ESTRATÉGIA LOAD BALANCING:</span>
+      <span class="comment">Escolher P e f para que wp = qperm (cargas permanentes)</span>
+      <strong>→ Estrutura comporta-se como simples carga N=P (sem flexão) sob carga permanente</strong>
+      <span class="comment">→ Flecha zero sob carga permanente (bom para lajes planas de grandes vãos)</span>
+    </div>
+
+    <h3 class="subsection-title">8.4.2 Linha de Pressão — Concordância com a Forma</h3>
+    <p>A linha de pressão é o lugar geométrico da resultante de todas as forças que atuam sobre a seção transversal (incluindo a força de protensão). Em uma estrutura com protensão perfeitamente equilibrada, a linha de pressão coincide com o traçado do cabo — e não há momentos fletores. Desvios entre a linha de pressão e o cabo geram momentos fletores que complementam a verificação das seções.</p>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 8.5</span>
+    <h2 class="section-title">Perdas de Protensão — Imediatas e Diferidas</h2>
+
+    <p>A força de protensão inicial σpi nunca permanece constante ao longo da vida da estrutura. As <strong>perdas</strong> são reduções progressivas da força de protensão causadas por fenômenos mecânicos, físicos e reológicos. Calculá-las com precisão é fundamental para garantir que a força efetiva de protensão (σpe) seja suficiente nas verificações de serviço.</p>
+
+    <div class="loss-grid">
+      <div class="loss-card">
+        <div class="loss-title">⚡ Perdas Imediatas</div>
+        <div class="loss-desc">Ocorrem durante o processo de protensão (antes ou durante a ancoragem). Calculadas antes do início da vida de serviço.</div>
+      </div>
+      <div class="loss-card">
+        <div class="loss-title">⏳ Perdas Diferidas</div>
+        <div class="loss-desc">Desenvolvem-se ao longo do tempo após a protensão. Dependem de fenômenos reológicos do concreto e do aço.</div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">8.5.1 Perdas Imediatas</h3>
+    <div class="formula-block">
+      <span class="formula-label">Perda por Atrito — Cabo Curvado em Bainha (Pós-tração)</span>
+      <strong>σp(x) = σp0 · e^(−(μ·α + k·x))</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  σp0  = tensão inicial no macaco (extremidade ativa) [MPa]</span>
+      <span class="comment">  μ    = coeficiente de atrito angular (μ depende do tipo de bainha)</span>
+      <span class="comment">         μ = 0,50 (bainha plástica corrugada)</span>
+      <span class="comment">         μ = 0,20 (bainha metálica corrugada)</span>
+      <span class="comment">         μ = 0,06 (monocordoalha engraxada — sem aderência)</span>
+      <span class="comment">  α    = variação total de ângulo do cabo de 0 a x [rad]</span>
+      <span class="comment">  k    = coeficiente de atrito parasita [rad/m]</span>
+      <span class="comment">         k = 0,003–0,008 (bainha metálica)</span>
+      <span class="comment">         k = 0,001–0,003 (bainha plástica)</span>
+      <span class="comment">  x    = distância do macaco à seção considerada [m]</span>
+      <br>
+      <span class="comment">PERDA RELATIVA POR ATRITO:</span>
+      <strong>Δσp_atrito = σp0 · (1 − e^(−(μα+kx)))</strong>
+      <span class="comment">Para pequenos ângulos: Δσp ≈ σp0 · (μα + kx)</span>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Perda por Deslizamento de Ancoragem (Corrimento)</span>
+      <strong>Δσp_ancoragem = Ep · Δa / l_afetado</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  Δa = deslizamento na ancoragem (especificado pelo fabricante: 5–8mm)</span>
+      <span class="comment">  l_afetado = comprimento afetado pelo deslizamento</span>
+      <br>
+      <span class="comment">COMPRIMENTO AFETADO (região onde o atrito é revertido pelo deslizamento):</span>
+      <strong>l_af = √(Δa · Ep / Δσp_atrito_por_metro)</strong>
+      <span class="comment">A perda de corrimento é significativa em cabos curtos e menor em cabos longos</span>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Perda por Deformação Elástica do Concreto (Pré-tração)</span>
+      <strong>Δσp = αp · σcp</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  αp   = Ep/Ecm  (relação modular entre aço de protensão e concreto)</span>
+      <span class="comment">  σcp  = tensão de compressão no concreto ao nível do cabo</span>
+      <br>
+      <span class="comment">Para múltiplos cabos com protensão sucessiva:</span>
+      <strong>Δσp,i = αp · Δσcp,i  (perda no i-ésimo cabo causada pelos cabos posteriores)</strong>
+    </div>
+
+    <h3 class="subsection-title">8.5.2 Perdas Diferidas</h3>
+    <div class="formula-block">
+      <span class="formula-label">Perdas Diferidas — Retração, Fluência e Relaxação</span>
+      <span class="comment">RETRAÇÃO DO CONCRETO (NBR 6118 Anexo A):</span>
+      <strong>Δσp_ret = Ep · εcs</strong>
+      <span class="comment">  εcs = deformação de retração final (0,2‰ a 0,5‰ dependendo de H, RH, cimento)</span>
+      <span class="comment">  Valor típico para projeto: εcs ≈ 0,3‰ → Δσp_ret ≈ 195000·0,0003 = 58,5 MPa</span>
+      <br>
+      <span class="comment">FLUÊNCIA DO CONCRETO:</span>
+      <strong>Δσp_flu = αp · φ∞ · σcp,0</strong>
+      <span class="comment">  φ∞ = coeficiente de fluência final (Tabela A.1 da NBR 6118: 1,5 a 3,5)</span>
+      <span class="comment">  σcp,0 = tensão no concreto ao nível do cabo no momento da protensão</span>
+      <span class="comment">  Valor típico: φ∞=2,5, αp=7,5, σcp,0=10MPa → Δσp_flu = 7,5·2,5·10 = 187,5 MPa</span>
+      <br>
+      <span class="comment">RELAXAÇÃO DO AÇO DE PROTENSÃO:</span>
+      <strong>Δσp_rel = ρ1000 · σpi  (relaxação a 1000h, isotérmica a 20°C)</strong>
+      <span class="comment">  Relaxação baixa (RB): ρ1000 ≈ 2,5%</span>
+      <span class="comment">  Relaxação normal (RN): ρ1000 ≈ 8%</span>
+      <span class="comment">  Valor final (relaxação total): Δσp_rel ≈ 3·ρ1000·σpi (amplificação por fluência)</span>
+      <br>
+      <span class="comment">PERDA TOTAL DIFERIDA (método simplificado NBR 6118):</span>
+      <strong>Δσp_dif = Δσp_ret + Δσp_flu + Δσp_rel</strong>
+      <span class="comment">PERDA TOTAL TÍPICA: 10–25% da força inicial (imediata + diferida)</span>
+    </div>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Proporção das Perdas na Prática</span>
+      <p style="margin:0">Em projetos típicos de lajes planas protendidas com monocordoalha (pós-tração sem aderência):<br>
+      Atrito + corrimento: 3–8% | Relaxação: 2–3% | Retração: 3–5% | Fluência: 5–10%<br>
+      <strong>Total: 13–26% da força inicial</strong><br>
+      Nas verificações de ELS, sempre usar a força de protensão <em>após perdas</em> (σpe = σpi − perdas). Usar σpi superestima a força efetiva e leva a estruturas inseguras em ELS-D (descompressão).</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 8.6</span>
+    <h2 class="section-title">Dimensionamento em ELU — Flexão e Cisalhamento</h2>
+
+    <h3 class="subsection-title">8.6.1 Flexão em ELU — Compatibilidade de Deformações</h3>
+    <p>O dimensionamento de seções protendidas em ELU segue o mesmo princípio do concreto armado: equilíbrio de forças e compatibilidade de deformações. A diferença crucial é que o aço de protensão já possui uma <em>deformação de pré-compressão</em> (εpe) antes de ser submetido às deformações adicionais pela flexão. A tensão final no aço de protensão deve ser calculada pela deformação total:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Compatibilidade de Deformações — Seção Protendida em ELU</span>
+      <span class="comment">DEFORMAÇÃO TOTAL NO AÇO DE PROTENSÃO:</span>
+      <strong>εp,total = εpe + Δεp</strong>
+      <span class="comment">  εpe  = deformação de pré-compressão (protensão efetiva após perdas)</span>
+      <span class="comment">       = σpe / Ep</span>
+      <span class="comment">  Δεp = deformação adicional causada pela flexão (compatibilidade com o concreto)</span>
+      <span class="comment">       = εcu · (dp − x) / x  (para εc=εcu — ruptura do concreto)</span>
+      <br>
+      <span class="comment">TENSÃO NO CABO EM ELU:</span>
+      <strong>σp = Ep · εp,total  ≤  fpd = fp0,1k / γs</strong>
+      <span class="comment">Em geral, σp ≈ fpd para seções bem dimensionadas (cabo no Domínio 2)</span>
+      <br>
+      <span class="comment">EQUILÍBRIO (bloco retangular de Whitney):</span>
+      <strong>Np + As·fyd = fcd·a·b  →  a = (Ap·σp + As·fyd) / (fcd·b)</strong>
+      <strong>Md ≤ Ap·σp·(dp − a/2) + As·fyd·(d − a/2)</strong>
+      <span class="comment">  Ap = área do aço de protensão | dp = altura útil do cabo</span>
+    </div>
+
+    <h3 class="subsection-title">8.6.2 Cisalhamento em Vigas Protendidas</h3>
+    <p>A protensão aumenta significativamente a resistência ao cisalhamento de vigas. O componente vertical do cabo inclinado atua como "estribo adicional", e a compressão axial de protensão retarda a abertura de fissuras diagonais, aumentando a contribuição do concreto (Vc).</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Cisalhamento em Vigas Protendidas — NBR 6118 Item 17.4</span>
+      <span class="comment">COMPONENTE VERTICAL DO CABO (contribuição direta):</span>
+      <strong>Vp = P · sin(θ)   (θ = ângulo de inclinação do cabo com a horizontal)</strong>
+      <span class="comment">  Vp reduz a cortante solicitante efetiva: Vsd_efetivo = Vsd − Vp</span>
+      <br>
+      <span class="comment">CONTRIBUIÇÃO DO CONCRETO (com a compressão de protensão):</span>
+      <strong>VRd,c = [0,6·fctd + 0,1·σcp] · bw · d  (Modelo I)</strong>
+      <span class="comment">  σcp = N_p / Ac  (tensão de compressão média da protensão)</span>
+      <span class="comment">  O termo 0,1·σcp aumenta VRd,c — a compressão retarda a fissuração diagonal</span>
+      <br>
+      <span class="comment">VERIFICAÇÃO FINAL:</span>
+      <strong>Vsd − Vp ≤ VRd,c + VRd,s  (onde VRd,s dos estribos)</strong>
+      <strong>Vsd ≤ VRd,2  (biela comprimida — invariante)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 8.7</span>
+    <h2 class="section-title">Estados Limites de Serviço — ELS-D e ELS-W</h2>
+
+    <h3 class="subsection-title">8.7.1 Classificação das Estruturas Protendidas (NBR 6118)</h3>
+    <p>A NBR 6118 classifica as estruturas protendidas em três níveis conforme o critério de controle de tensões e fissuração em serviço. Esta classificação determina a rigorosidade das verificações de ELS:</p>
+    <table class="data-table">
+      <thead><tr><th>Nível</th><th>Denominação</th><th>Condição em ELS</th><th>Aplicação Típica</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Nível 1</strong></td><td>Sem descompressão</td><td>σ ≥ 0 em todas as fibras sob combinação frequente — sem tração alguma</td><td>Pontes em ambiente agressivo, reservatórios de pressão, tubulações</td></tr>
+        <tr><td><strong>Nível 2</strong></td><td>Descompressão parcial</td><td>σ ≥ 0 na zona da armadura de protensão sob frequente; pequena tração permitida na bordo extremo</td><td>Pontes rodoviárias, vigas protendidas de edifícios</td></tr>
+        <tr><td><strong>Nível 3</strong></td><td>Armadura passiva controla fissuração</td><td>Fissuração limitada pela armadura passiva adicional — w_k ≤ limite normativo</td><td>Lajes protendidas de edifícios, vigas de pequenos vãos</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">8.7.2 Verificação de Descompressão (ELS-D) — Nível 1 e 2</h3>
+    <div class="formula-block">
+      <span class="formula-label">Tensão em Seção Protendida — Estado Plano de Tensões</span>
+      <span class="comment">Para seção homogênea (não fissurada), a tensão em qualquer fibra é:</span>
+      <strong>σ(y) = −P/A + P·e·y/I + M·y/I</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  P = força de protensão efetiva [kN] (após todas as perdas)</span>
+      <span class="comment">  A = área da seção transversal [m²]</span>
+      <span class="comment">  e = excentricidade do cabo em relação ao centroide da seção [m]</span>
+      <span class="comment">  I = momento de inércia da seção [m⁴]</span>
+      <span class="comment">  y = distância da fibra ao centroide [m] (positivo na direção do cabo)</span>
+      <span class="comment">  M = momento fletor das cargas externas [kN·m]</span>
+      <br>
+      <span class="comment">TENSÃO NA FIBRA INFERIOR (y = −yinf):</span>
+      <strong>σinf = −P/A − P·e/Winf + M/Winf</strong>
+      <span class="comment">  Winf = I/yinf (módulo resistente inferior)</span>
+      <br>
+      <span class="comment">CONDIÇÃO DE DESCOMPRESSÃO (Nível 1): σinf ≥ 0</span>
+      <strong>−P/A − P·e/Winf + M/Winf ≥ 0  →  M ≤ P·(A·e + Winf)/A</strong>
+      <span class="comment">Isso define o momento máximo admissível em serviço sem descompressão</span>
+    </div>
+
+    <h3 class="subsection-title">8.7.3 Flecha em Vigas Protendidas — Camber e Flecha Diferida</h3>
+    <div class="formula-block">
+      <span class="formula-label">Flecha de Vigas Protendidas — Superposição</span>
+      <span class="comment">FLECHA ASCENDENTE (CAMBER) PELA PROTENSÃO:</span>
+      <strong>δ_P↑ = P·e·L² / (8EI)  (cabo parabólico, parábola simples)</strong>
+      <span class="comment">  ou equivalentemente, pela carga equivalente wp ascendente:</span>
+      <strong>δ_P↑ = 5·wp·L⁴ / (384·EI)  =  5·(8Pf/L²)·L⁴/(384·EI)</strong>
+      <br>
+      <span class="comment">FLECHA DESCENDENTE PELAS CARGAS EXTERNAS:</span>
+      <strong>δ_q↓ = 5·q·L⁴ / (384·EI)  (carga uniforme)</strong>
+      <br>
+      <span class="comment">FLECHA RESULTANTE (imediata):</span>
+      <strong>δ_result = δ_q↓ − δ_P↑</strong>
+      <span class="comment">  Se wp = q (load balancing perfeito): δ_result = 0!</span>
+      <br>
+      <span class="comment">FLECHA DIFERIDA (considerando fluência e perda de protensão):</span>
+      <strong>δ_dif = δ_PP↓·φ∞ − δ_P↑·(1−η)·φ∞·α</strong>
+      <span class="comment">  η = fração das perdas diferidas | α ≈ 0,8 (fator de fluência da protensão)</span>
+      <span class="comment">  A protensão gera camber adicional com o tempo, mas as perdas o reduzem</span>
+      <br>
+      <span class="comment">LIMITES DE FLECHA (NBR 6118 Tabela 13.3):</span>
+      <strong>δ_total ≤ L/250 | δ_diferida ≤ L/350 (pós-construção)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 8</h2>
+    <span class="ex-subtitle">12 exercícios — das concepções de Freyssinet ao projeto completo de viga protendida de ponte.</span>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Load Balancing — Projeto de Laje Plana Protendida</h4>
+      <p>Uma laje plana C35, h=22cm, vão L=8m, q_permanente=6,5 kN/m². Usando a Concepção III (load balancing), determine: <strong>(a)</strong> a carga equivalente necessária para equilibrar 100% do PP; <strong>(b)</strong> a força de protensão P necessária com flecha de cabo f=0,12m; <strong>(c)</strong> a tensão média de compressão na seção; <strong>(d)</strong> se essa tensão é razoável (comparar com fck/10 como valor de referência).</p>
+      <div class="exercise-data">
+        <p><strong>Por faixa de 1m de largura:</strong> q_PP = 6,5 kN/m²·1m = 6,5 kN/m</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) wp = q_PP = 6,5 kN/m (equilibrar 100% do PP)</span>
+          <br>
+          <span class="comment">(b) P por metro de largura:</span>
+          <strong>wp = 8·P·f/L² → P = wp·L²/(8f) = 6,5·64/(8·0,12) = 416/0,96 = 433 kN/m</strong>
+          <span class="comment">→ Usando monocordoalha CP-190: Ap_strand = 150mm² por cabo</span>
+          <strong>σpi = 0,75·fpk = 0,75·1860 = 1395 MPa | P_cabo = 1395·150/1000 = 209 kN</strong>
+          <strong>n_cabos/m = 433/209 = 2,07 → adotar 2 cabos/m (s ≈ 50cm)</strong>
+          <br>
+          <span class="comment">(c) Tensão média de compressão:</span>
+          <strong>σcp = P/(b·h) = 433·1000/(1000·220) = 1,97 MPa</strong>
+          <br>
+          <span class="comment">(d) fck/10 = 35/10 = 3,5 MPa → σcp=1,97 MPa &lt; 3,5 MPa ✓</span>
+          <span class="comment">→ Tensão razoável — típico de lajes planas: 1,5 a 2,5 MPa</span>
+          <span class="comment">→ Mínimo recomendado: σcp ≥ 0,7 MPa (para controle de fissuras por retração)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Perda por Atrito — Cabo Parabólico de 20m</h4>
+      <p>Um cabo de pós-tração de 20m de comprimento tem traçado parabólico com variação total de ângulo α=0,30 rad. Bainha metálica corrugada: μ=0,20, k=0,005 rad/m. Tensão inicial σp0=1.395 MPa. Calcule: <strong>(a)</strong> a tensão σp na extremidade passiva (x=20m); <strong>(b)</strong> a perda percentual por atrito; <strong>(c)</strong> se o cabo for protendido dos dois lados, qual seria a tensão mínima no meio do cabo?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Expoente: μα + kx = 0,20·0,30 + 0,005·20 = 0,06 + 0,10 = 0,16</strong>
+          <strong>σp(20) = 1395 · e^(−0,16) = 1395 · 0,852 = 1189 MPa</strong>
+          <strong>Perda: (1395−1189)/1395 = 14,8%</strong>
+          <br>
+          <span class="comment">(c) Protensão pelos dois lados:</span>
+          <span class="comment">Protendendo da esquerda: σp(10) = 1395·e^(−(0,20·0,15+0,005·10)) = 1395·e^(−0,08) = 1289 MPa</span>
+          <span class="comment">Protendendo da direita (simetria): mesma tensão no meio = 1289 MPa</span>
+          <strong>→ Protensão bilateral aumenta a tensão mínima de 1189 para 1289 MPa (+8,4%)</strong>
+          <span class="comment">→ Economia de aço ao protender pelos dois lados em cabos longos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Tensões em Seção Protendida — Verificação de Descompressão</h4>
+      <p>Uma viga protendida (seção T: A=1.200cm², I=180.000cm⁴, yinf=28cm, ysup=12cm) tem P=800 kN com excentricidade e=15cm abaixo do centroide. Momento externo M=420 kN·m. Calcule: <strong>(a)</strong> tensão na fibra inferior e superior; <strong>(b)</strong> verifique se há descompressão (σinf ≥ 0); <strong>(c)</strong> qual o momento de descompressão Mdesc?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Winf = I/yinf = 180000/28 = 6428,6 cm³ | Wsup = 180000/12 = 15000 cm³</strong>
+          <br>
+          <span class="comment">FIBRA INFERIOR (y = −28cm, e positivo para baixo):</span>
+          <strong>σinf = −P/A − P·e/Winf + M/Winf</strong>
+          <strong>     = −800/1200·100 − 800·15/6428,6 + 420e5/6428,6  [kN/m² → MPa]</strong>
+          <span class="comment">Convertendo para MPa (P em kN, dimensões em cm):</span>
+          <strong>σinf = −800/1200 − 800·15/6428,6 + 42000/6428,6 [kN/cm²]</strong>
+          <strong>     = −0,667 − 1,868 + 6,534 = +3,999 kN/cm² = +4,0 MPa (compressão)</strong>
+          <span class="comment">Sinal: + = compressão na convenção adotada (P comprime → contribuição negativa em tração)</span>
+          <br>
+          <span class="comment">FIBRA SUPERIOR:</span>
+          <strong>σsup = −800/1200 + 800·15/15000 − 42000/15000</strong>
+          <strong>     = −0,667 + 0,800 − 2,800 = −2,667 kN/cm² = −2,67 MPa (TRAÇÃO!)</strong>
+          <br>
+          <span class="comment">(b) σinf = +4,0 MPa &gt; 0 → SEM descompressão na fibra inferior ✓</span>
+          <span class="comment">    σsup = −2,67 MPa &lt; 0 → TRAÇÃO na fibra superior → verificar limite</span>
+          <br>
+          <span class="comment">(c) Momento de descompressão (σinf=0):</span>
+          <strong>M_desc = P·(A·e + Winf)/A = 800·(1200·15+6428,6)/1200 = 800·(18000+6428,6)/1200</strong>
+          <strong>M_desc = 800·24428,6/1200 = 16.285,7 kN·cm = 162,9 kN·m</strong>
+          <span class="comment">M=420 kN·m &gt; M_desc=162,9 → a fibra inferior recomprimiu e está em compressão ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Perdas Diferidas — Cálculo Completo</h4>
+      <p>Uma viga pré-tração C40, Ap=1.200mm² (CP-190 RB), σpi=1.300 MPa, σcp,0=12 MPa na linha do cabo. Condições: umidade relativa HR=70%, elemento com dimensão característica h₀=15cm (seção esbelta), cimento CEM I. φ∞=2,2 (Tabela NBR 6118), εcs∞=0,28‰. Calcule: <strong>(a)</strong> perda por retração; <strong>(b)</strong> perda por fluência; <strong>(c)</strong> perda por relaxação (RB: ρ1000=2,5%); <strong>(d)</strong> perda total diferida e % da força inicial.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Ep = 195.000 MPa | αp = Ep/Ecm = 195000/35000 = 5,57 (C40: Ecm≈35GPa)</strong>
+          <br>
+          <span class="comment">(a) RETRAÇÃO:</span>
+          <strong>Δσp_ret = Ep·εcs = 195000·0,00028 = 54,6 MPa</strong>
+          <br>
+          <span class="comment">(b) FLUÊNCIA:</span>
+          <strong>Δσp_flu = αp·φ∞·σcp,0 = 5,57·2,2·12 = 147,1 MPa</strong>
+          <br>
+          <span class="comment">(c) RELAXAÇÃO (a 1000h → amplificar por fator 2,5 para perda final):</span>
+          <strong>Δσp_rel = 2,5·ρ1000·σpi = 2,5·0,025·1300 = 81,25 MPa</strong>
+          <span class="comment">(fator 2,5 considera que a relaxação total é ~2,5× a de 1000h para RB)</span>
+          <br>
+          <span class="comment">(d) TOTAL DIFERIDO:</span>
+          <strong>Δσp_dif = 54,6 + 147,1 + 81,25 = 282,95 MPa</strong>
+          <strong>%: 282,95/1300 × 100 = 21,8% da força inicial</strong>
+          <strong>σpe = 1300 − 282,95 = 1017 MPa (força efetiva de longo prazo)</strong>
+          <strong>Pe = 1017·1200/1000 = 1220 kN (força efetiva total)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Dimensionamento ELU — Viga Protendida à Flexão</h4>
+      <p>Uma viga protendida retangular 30×80cm, C35, Ap=1.800mm² (cordoalha CP-190 RB, fpd=1.452MPa), dp=72cm, armadura passiva As=4φ16=8,04cm² (d=74cm). Após perdas: σpe=1.050 MPa. Md=620 kN·m. Verifique se a seção resiste em ELU à flexão.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fcd = 0,85·35/1,4 = 21,25 MPa | fyd = 500/1,15 = 434,8 MPa</strong>
+          <strong>εpe = σpe/Ep = 1050/195000 = 5,385×10⁻³ = 5,385‰</strong>
+          <strong>εcu = 3,5‰  |  b = 300mm  |  Ap = 1800mm²  |  As = 804mm²</strong>
+          <br>
+          <span class="comment">MÉTODO: compatibilidade de deformações (iteração em x)</span>
+          <span class="comment">Equação de equilíbrio horizontal: fcd·0,8x·b = Ap·σp(x) + As·fyd</span>
+          <strong>21,25·0,8·x·300 = 1800·σp(x) + 804·434,8  →  5100·x = 1800·σp(x) + 349.579</strong>
+          <br>
+          <span class="comment">ITERAÇÃO 1 — x=380mm:</span>
+          <strong>εp = 5,385‰ + 3,5·(720−380)/380 = 5,385 + 3,131 = 8,516‰ → σp=fpd=1452MPa</strong>
+          <strong>x_calc = (1800·1452+349579)/5100 = 2.963.179/5100 = 581mm ≠ 380 → aumentar x</strong>
+          <br>
+          <span class="comment">ITERAÇÃO 2 — x=560mm:</span>
+          <strong>εp = 5,385 + 3,5·(720−560)/560 = 5,385 + 1,000 = 6,385‰ → σp=195000·0,006385=1245MPa &lt; fpd</strong>
+          <strong>x_calc = (1800·1245+349579)/5100 = 2.590.579/5100 = 508mm ≠ 560 → diminuir x</strong>
+          <br>
+          <span class="comment">ITERAÇÃO 3 — x=530mm:</span>
+          <strong>εp = 5,385 + 3,5·(720−530)/530 = 5,385 + 1,255 = 6,640‰ → σp=195000·0,006640=1294,8MPa</strong>
+          <strong>x_calc = (1800·1294,8+349579)/5100 = 2.680.019/5100 = 525,5mm ≈ 530 → convergindo</strong>
+          <br>
+          <span class="comment">ITERAÇÃO 4 — x=527mm (refinamento):</span>
+          <strong>εp = 5,385 + 3,5·(720−527)/527 = 5,385 + 1,282 = 6,667‰ → σp=195000·0,006667=1300,0MPa</strong>
+          <strong>x_calc = (1800·1300+349579)/5100 = (2.340.000+349.579)/5100 = 2.689.579/5100 = 527,4mm ≈ 527mm ✓</strong>
+          <br>
+          <span class="comment">CONVERGIDO: x=527mm | a=0,8·527=421,6mm | σp=1300MPa</span>
+          <span class="comment">Verificação σp &lt; fpd: 1300 MPa &lt; 1452 MPa ✓ (a deformação impõe o limite, não fpd)</span>
+          <br>
+          <strong>MRd = Ap·σp·(dp−a/2) + As·fyd·(d−a/2)</strong>
+          <strong>    = 1800·1300·(720−210,8) + 804·434,8·(740−210,8)</strong>
+          <strong>    = 1800·1300·509,2 + 804·434,8·529,2</strong>
+          <strong>    = 2.340.000·509,2 + 349.579·529,2</strong>
+          <strong>    = 1.191.528.000 + 184.998.588 = 1.376.526.588 N·mm</strong>
+          <strong>MRd = 1376,5 kN·m  &gt;&gt;  Md = 620 kN·m  →  APROVADO (folga de 122%) ✓</strong>
+          <span class="comment">⚠️ CORRIGIDO (revalidação Ponto 4): original estimou MRd≈840kN·m (iteração incompleta)</span>
+          <span class="comment">   Valor correto após convergência em 4 iterações: MRd=1376,5kN·m</span>
+          <span class="comment">   A viga está superdimensionada — na prática, revisar o layout dos cabos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Flecha de Viga Protendida — Camber e Controle</h4>
+      <p>Uma viga de concreto C35 pré-tracionada, vão L=18m, seção T (EI=2,8×10⁶ kN·m²), P=2.400kN, excentricidade e=0,35m (cabo parabólico), q_permanente=28 kN/m, q_variável=10 kN/m. φ∞=2,0. <strong>(a)</strong> Calcule o camber pela protensão; <strong>(b)</strong> flecha pela carga permanente; <strong>(c)</strong> flecha resultante imediata; <strong>(d)</strong> verifique o limite L/250; <strong>(e)</strong> qual a flecha após 50 anos (considerando fluência)?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>wp = 8·P·e/L² = 8·2400·0,35/18² = 6720/324 = 20,74 kN/m ↑</strong>
+          <br>
+          <strong>(a) Camber (ascendente):</strong>
+          <strong>δ_P↑ = 5·wp·L⁴/(384·EI) = 5·20,74·18⁴/(384·2,8×10⁶)</strong>
+          <strong>     = 5·20,74·104976/(1,0752×10⁹) = 10,88×10⁶/1,0752×10⁹ = 0,01012 m = 10,1 mm↑</strong>
+          <br>
+          <strong>(b) Flecha pela carga permanente:</strong>
+          <strong>δ_q↓ = 5·28·18⁴/(384·2,8×10⁶) = 5·28·104976/1,0752×10⁹</strong>
+          <strong>     = 14,70×10⁶/1,0752×10⁹ = 0,01367 m = 13,67 mm↓</strong>
+          <br>
+          <strong>(c) Flecha resultante imediata:</strong>
+          <strong>δ_imed = 13,67 − 10,1 = 3,57 mm↓</strong>
+          <br>
+          <strong>(d) Limite L/250 = 18000/250 = 72 mm → 3,57 mm &lt;&lt; 72 mm ✓ (excelente!)</strong>
+          <br>
+          <span class="comment">(e) Flecha a longo prazo (com fluência φ∞=2,0):</span>
+          <strong>δ_LP = δ_imed + (δ_q↓ − δ_P↑·η)·φ∞  onde η≈0,8 (perda de protensão reduz camber)</strong>
+          <strong>     = 3,57 + (13,67 − 10,1·0,8)·2,0 = 3,57 + (13,67−8,08)·2,0 = 3,57+11,18 = 14,75 mm</strong>
+          <strong>Limite L/350 = 51,4 mm → 14,75 mm &lt; 51,4 mm ✓</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Cisalhamento em Viga Protendida</h4>
+      <p>A viga do Exercício 6 (L=18m, P=2.400kN) tem seção T com bw=30cm, d=80cm, inclinação do cabo θ=0,04 rad na região de apoio. VSd=420 kN. C35, CA-50. Verifique o cisalhamento e dimensione os estribos (Modelo I).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Vp = P·sin(θ) = 2400·sin(0,04) ≈ 2400·0,04 = 96 kN</strong>
+          <strong>Vsd_efetivo = 420 − 96 = 324 kN</strong>
+          <br>
+          <span class="comment">Verificação da biela:</span>
+          <strong>VRd,2 = 0,27·(1−35/250)·21,25·0,30·0,80 = 0,27·0,86·21,25·0,24 = 1,184 MN = 1184 kN</strong>
+          <strong>Vsd_efetivo=324 kN &lt; 1184 kN ✓</strong>
+          <br>
+          <span class="comment">Contribuição do concreto (com σcp = P/Ac = 2400/(0,30·0,80·1000+...) ≈ 2,0 MPa est.):</span>
+          <strong>VRd,c = (0,6·fctd + 0,1·σcp)·bw·d</strong>
+          <strong>fctd = (0,7·0,30·35^(2/3))/1,4 = 0,7·3,05/1,4 = 1,525 MPa</strong>
+          <strong>VRd,c = (0,6·1,525 + 0,1·2,0)·300·800/1000 = (0,915+0,2)·240 = 267,6 kN</strong>
+          <br>
+          <strong>VRd,s = Vsd_efetivo − VRd,c = 324 − 267,6 = 56,4 kN</strong>
+          <strong>Asw/s = VRd,s/(fyd·d) = 56400/(434,8·800) = 0,162 mm²/mm</strong>
+          <strong>→ φ8 (2 ramos = 100,6mm²): s = 100,6/0,162 = 621mm → adotar s=200mm (limite)</strong>
+          <span class="comment">→ O limite de espaçamento máximo governa: s_max = 0,6d = 480mm > 200mm OK</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Perda por Deslizamento de Ancoragem — Comprimento Afetado</h4>
+      <p>Um cabo de pós-tração de 25m tem tensão σp0=1.395 MPa e perda por atrito de 0,8 MPa/m (linearizada). O deslizamento na ancoragem é Δa=6mm. Ep=195.000 MPa. Calcule: <strong>(a)</strong> o comprimento afetado l_af pelo deslizamento; <strong>(b)</strong> a tensão no cabo após ancoragem (no extremo ativo e no meio do comprimento afetado); <strong>(c)</strong> esboce o diagrama de tensão ao longo do cabo antes e após a ancoragem.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Variação de tensão por atrito (linearizada): Δσ/Δx = 0,8 MPa/m</span>
+          <br>
+          <span class="comment">(a) COMPRIMENTO AFETADO:</span>
+          <strong>l_af = √(Δa·Ep / (Δσ/Δx)) = √(0,006·195000 / 0,8) = √(1170/0,8) = √1462,5 = 38,2 m</strong>
+          <span class="comment">→ l_af = 38,2m &gt; L = 25m → o CABO INTEIRO é afetado pelo deslizamento!</span>
+          <span class="comment">→ Isso significa que o deslizamento "percorre" todo o cabo</span>
+          <br>
+          <span class="comment">(b) PERDA NO EXTREMO ATIVO (x=0):</span>
+          <strong>Δσ_anc = 2·(Δσ/Δx)·l_af = 2·0,8·25 = 40 MPa  (cabo cheio: l_af = L)</strong>
+          <strong>σ(0)_após = σ(0)_antes − Δσ_anc = 1395 − 40 = 1355 MPa</strong>
+          <br>
+          <span class="comment">Tensão no meio do cabo (x=12,5m):</span>
+          <strong>σ(12,5)_antes = 1395 − 0,8·12,5 = 1385 MPa (atrito ao trançionar)</strong>
+          <strong>σ(12,5)_após = 1385 − 2·0,8·(25−12,5) = 1385 − 20 = 1365 MPa</strong>
+          <span class="comment">→ O deslizamento no extremo ativo "sobe" para reverter o atrito em toda a extensão</span>
+          <span class="comment">Diagrama: após ancoragem, a tensão é maior no meio que nas extremidades</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Laje Plana Protendida — Verificação Completa ELS e ELU</h4>
+      <p>Uma laje plana C35, h=25cm, painel 8×8m, monocordoalha CP-190 (Ap=150mm²/cabo). Faixa de pilar (largura 4m): 5 cabos/m. Faixa de vão: 2 cabos/m. σpe=1.100 MPa após perdas. q_total_ELU=16 kN/m². q_total_ELS=11 kN/m². Verifique: <strong>(a)</strong> σcp na faixa de pilar; <strong>(b)</strong> wp gerada (f=0,15m); <strong>(c)</strong> carga não balanceada; <strong>(d)</strong> momento solicitante vs. capacidade (ELU).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Faixa de pilar (5 cabos/m, por 1m de largura):</span>
+          <strong>P/m = 5·150·1100/1000 = 825 kN/m</strong>
+          <strong>σcp = P/(b·h) = 825000/(1000·250) = 3,3 MPa  (razoável para laje)</strong>
+          <br>
+          <span class="comment">(b) Carga equivalente (por m de largura de faixa):</span>
+          <strong>wp = 8·P·f/L² = 8·825·0,15/8² = 990/64 = 15,47 kN/m²</strong>
+          <span class="comment">→ Quase equilibra q=16 kN/m² — excelente load balancing!</span>
+          <br>
+          <span class="comment">(c) Carga não balanceada (ELS):</span>
+          <strong>q_nb = q_ELS − wp = 11 − 15,47 = −4,47 kN/m² (negativo → carga ascendente líquida!)</strong>
+          <span class="comment">→ Em ELS, a protensão "supera" a carga → laje tem camber ascendente</span>
+          <span class="comment">→ Em ELU (q=16): q_nb = 16−15,47 = 0,53 kN/m² (pequena carga líquida)</span>
+          <br>
+          <span class="comment">(d) Momento de cálculo ELU (q_nb = 0,53 kN/m², faixa de pilar 4m, vão 8m):</span>
+          <strong>Md ≈ 0,65·q_ELU·L²/8·4m = 0,65·16·8/8·4 = ... →  Md = 0,65·Mo_total/faixa</strong>
+          <strong>Mo = q·L²(L−c/3)/8 = 16·64·(8−0,067)/8 = 16·64·0,992 = 1014 kN·m</strong>
+          <strong>M_faixa_pilar_neg = 0,75·0,65·1014/4 = 0,75·0,65·253,5 = 123,5 kN·m/m</strong>
+          <strong>MRd = Ap·fpd·(dp−a/2) + As_min·fyd·(d−a/2) ≈ 750·1452·0,19/1000 = 207 kN·m/m &gt; 123,5 ✓</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Verificação de Descompressão — Nível 1 (Ponte em CAA III)</h4>
+      <p>Uma viga de ponte C40, seção caixão (A=0,82m², I=0,48m⁴, yinf=0,70m, ysup=0,65m), P=8.500kN, e=0,55m. Momento máximo em combinação frequente: M_freq=4.200 kN·m. Classificação Nível 1 (CAA III — ponte marinha). Verifique descompressão e calcule qual a força de protensão mínima P_min para satisfazer σinf ≥ 0.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Winf = I/yinf = 0,48/0,70 = 0,6857 m³</strong>
+          <strong>Wsup = I/ysup = 0,48/0,65 = 0,7385 m³</strong>
+          <br>
+          <span class="comment">TENSÃO NA FIBRA INFERIOR:</span>
+          <strong>σinf = −P/A − P·e/Winf + M/Winf</strong>
+          <strong>     = −8500/0,82 − 8500·0,55/0,6857 + 4200/0,6857</strong>
+          <strong>     = −10366 − 6822 + 6127 = −11061 kN/m² = −11,06 MPa (COMPRESSÃO ALTA)</strong>
+          <br>
+          <span class="comment">→ σinf = −11,06 MPa &lt; 0 → muito comprimida (sem descompressão, σ&lt;0 = compressão)</span>
+          <span class="comment">Convenção: compressão negativa → σinf &lt; 0 significa compressão → OK para Nível 1</span>
+          <span class="comment">Reescrever com convenção: compressão positiva para ELS de ponte</span>
+          <strong>σinf_comp = +P/A + P·e/Winf − M/Winf = 10366+6822−6127 = +11061 kN/m² = +11,06 MPa (positivo = compressão ✓)</strong>
+          <br>
+          <span class="comment">P_min para σinf_comp = 0 (limite de descompressão):</span>
+          <strong>P_min/A + P_min·e/Winf = M/Winf</strong>
+          <strong>P_min·(1/A + e/Winf) = M/Winf = 4200/0,6857 = 6127 kN/m²</strong>
+          <strong>P_min·(1/0,82 + 0,55/0,6857) = 6127 → P_min·(1,220+0,802) = 6127</strong>
+          <strong>P_min = 6127/2,022 = 3031 kN</strong>
+          <span class="comment">→ P_min = 3.031 kN para apenas não descomprimir. P_real = 8.500 kN → folga grande</span>
+          <span class="comment">→ Em pontes CAA III: usar margem de segurança adicional (σ_min ≥ 1,0 MPa de compressão)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Comparação Concreto Armado vs. Protendido — Mesma Carga, Mesmo Vão</h4>
+      <p>Compare, para uma viga de vão L=16m com q=30 kN/m: <strong>(a)</strong> seção de concreto armado necessária (verifique pré-dimensionamento e área de aço); <strong>(b)</strong> seção protendida equivalente (com redução de peso próprio); <strong>(c)</strong> calcule a redução de peso próprio em %; <strong>(d)</strong> discuta as vantagens e limitações de cada sistema para este vão.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) CONCRETO ARMADO (C30, CA-50):</span>
+          <strong>h_min = L/12 = 16/12 = 1,33m → adotar h=1,35m (muito alta!)</strong>
+          <strong>bw = 35cm | d = 1,25m | PP_viga = 25·0,35·1,35 = 11,8 kN/m</strong>
+          <strong>q_total = 30+11,8 = 41,8 kN/m | Md = qL²/8 = 41,8·256/8 = 1337,6 kN·m</strong>
+          <strong>μd = 1337,6e6/(350·1250²·18,21) = 0,133 → As ≈ 2820 mm² = 28,2 cm²</strong>
+          <span class="comment">→ Seção enorme e pesada para um vão de 16m</span>
+          <br>
+          <span class="comment">(b) CONCRETO PROTENDIDO (C35, Ap):</span>
+          <strong>h_prot ≈ L/25 = 16/25 = 0,64m (muito menor!) | bw=30cm</strong>
+          <strong>PP_prot = 25·0,30·0,64 = 4,8 kN/m (menos da metade!)</strong>
+          <strong>q_total_prot = 30+4,8 = 34,8 kN/m | Md = 34,8·256/8 = 1113,6 kN·m</strong>
+          <br>
+          <span class="comment">(c) Redução de peso próprio:</span>
+          <strong>ΔPP = (11,8−4,8)/11,8 × 100 = 59,3% de redução!</strong>
+          <br>
+          <span class="comment">(d) VANTAGENS/LIMITAÇÕES:</span>
+          <strong>CA: simples de executar, sem equipamentos especiais, melhor para vãos &lt;8m</strong>
+          <strong>CP: seção menor, flecha controlada, melhor durabilidade — ideal para L&gt;10m</strong>
+          <span class="comment">CP: requer mão-de-obra especializada, sistema de ancoragem, controle rigoroso da protensão</span>
+          <span class="comment">Para L=16m: protensão é CLARAMENTE superior em termos técnico-econômicos</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado — Integrador</span></div>
+      <h4>Projeto Completo de Viga Protendida de Ponte — 30m</h4>
+      <p>Projete a superestrutura de uma ponte rodoviária com viga T protendida pós-tração: vão L=30m, seção T (A=0,85m², I=0,90m⁴, yinf=0,95m, ysup=0,55m, bw=0,30m, d=1,35m), C40, CP-190 RB. Cargas: PP=21kN/m, SC_trem_tipo=25kN/m (TB-450, simplificado). Projeto para Nível 2 (CAA II).</p>
+      <ul style="color:#6a9858;margin-left:1.4rem;font-size:0.9rem;margin-top:0.5rem;">
+        <li>Pré-dimensione a força de protensão pelo método do load balancing (equilibrar 100% do PP)</li>
+        <li>Determine o traçado parabólico e a flecha do cabo f</li>
+        <li>Calcule as perdas imediatas por atrito (μ=0,20, k=0,004, α=0,35rad) e corrimento (Δa=6mm)</li>
+        <li>Estime as perdas diferidas e determine σpe</li>
+        <li>Verifique ELS-D (Nível 2): σ ≥ 0 na fibra inferior sob combinação frequente</li>
+        <li>Verifique ELU à flexão (Md = 1,4·PP·L²/8 + 1,4·SC·L²/8)</li>
+        <li>Dimensione os estribos para o cisalhamento máximo</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro Completo</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">PRÉ-DIMENSIONAMENTO (load balancing, equilibrar PP=21kN/m):</span>
+          <strong>wp = PP = 21 kN/m | f_otimo = yinf − cobrimento ≈ 0,95−0,15 = 0,80m</strong>
+          <strong>P = wp·L²/(8f) = 21·900/(8·0,80) = 18900/6,4 = 2953 kN</strong>
+          <span class="comment">Adotar P_ini = 3.500 kN (com 20% de margem para perdas)</span>
+          <strong>n_cabos: P = 3500 kN com Ap=1.200mm²/cabo, σpi=1395MPa → P_cabo=1674kN → 3 cabos</strong>
+          <br>
+          <span class="comment">PERDAS IMEDIATAS:</span>
+          <strong>Atrito: expoente = 0,20·0,35 + 0,004·30 = 0,07+0,12 = 0,19</strong>
+          <strong>σp(30) = 1395·e^(−0,19) = 1395·0,827 = 1154 MPa (perda 17,3%)</strong>
+          <strong>Corrimento: l_af=√(0,006·195000/[(1395−1154)/30])=√(1170/8,03)=√145,7=12,1m</strong>
+          <strong>Δσ_corr = 2·(1395−1154)/30·12,1 = 2·8,03·12,1 = 194 MPa (no extremo ativo)</strong>
+          <br>
+          <span class="comment">PERDAS DIFERIDAS (estimativa):</span>
+          <strong>Retração + fluência + relaxação ≈ 200 MPa (20% típico)</strong>
+          <strong>σpe ≈ 1154 − 200 = 954 MPa | Pe = 3·1200·954/1000 = 3434 kN</strong>
+          <br>
+          <span class="comment">ELS-D (Nível 2 — combinação frequente):</span>
+          <strong>M_freq = PP·L²/8 + ψ₁·SC·L²/8 = 21·900/8 + 0,3·25·900/8 = 2363+844 = 3207 kN·m</strong>
+          <strong>σinf = Pe/A + Pe·e/Winf − M/Winf = 3434/0,85+3434·0,80/0,947−3207/0,947</strong>
+          <strong>     = 4040+2901−3387 = +3554 kN/m² = 3,55 MPa (compressão) ✓ Nível 2 OK</strong>
+          <br>
+          <span class="comment">ELU FLEXÃO:</span>
+          <strong>Md = 1,4·(21+25)·900/8 = 1,4·46·900/8 = 1,4·5175 = 7245 kN·m</strong>
+          <strong>→ Verificar MRd com σp≈fpd=1452MPa (iterativo — ver EX05)</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 8</h3>
+    <div class="bib-entry"><strong>LEONHARDT, F.</strong> — <em>Construções de Concreto — Vol. 5: Concreto Protendido</em>, Interciência, 1983. [Obra clássica fundamental]</div>
+    <div class="bib-entry"><strong>HANAI, J.B.</strong> — <em>Fundamentos do Concreto Protendido</em>, EESC-USP, 2005. [Apostila de referência brasileira]</div>
+    <div class="bib-entry"><strong>LIN, T.Y.; BURNS, N.H.</strong> — <em>Design of Prestressed Concrete Structures</em>, 3ª ed., Wiley, 1981. [Concepções de Freyssinet explicadas pelo mestre]</div>
+    <div class="bib-entry"><strong>NAWY, E.G.</strong> — <em>Prestressed Concrete: A Fundamental Approach</em>, 5ª ed., Pearson, 2006.</div>
+    <div class="bib-entry"><strong>FUSCO, P.B.</strong> — <em>Estruturas de Concreto: Solicitações de Protensão</em>, Pini, 1994.</div>
+    <div class="bib-entry"><strong>ABNT NBR 6118:2023</strong> — Capítulos 8 (materiais), 9 (protensão), 13 (ELS), 17 (ELU). ABNT.</div>
+    <div class="bib-entry"><strong>fib Model Code 2010</strong> — Cap. 5: Materiais para protensão. Cap. 7: ELU e ELS. fib, Lausanne.</div>
+    <div class="bib-entry"><strong>ABNT NBR 7483:2008</strong> — <em>Cordoalhas de aço para concreto protendido — Especificação</em>. ABNT.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 8 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 9 — Projeto de Pontes e Estruturas Especiais</p>
+</div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  });
+</script>
+</body>
+</html>

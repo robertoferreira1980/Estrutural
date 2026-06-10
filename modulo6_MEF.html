@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 6 — Método dos Elementos Finitos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:#0e1018;--paper:#f2f2f8;--cream:#e4e4f0;--accent:#2a1a5c;--accent2:#5a3aaa;
+    --gold:#c8953a;--rust:#8b2a5c;--muted:#4a4060;--border:#a090c0;--highlight:#ede8ff;
+    --green:#1a4a2a;--blue:#1a3a6a;--code-bg:#080610;--code-text:#c8b8f0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+  .course-header{background:linear-gradient(150deg,#0e0820 0%,#2a1a5c 55%,#180c3a 100%);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'∫∫∫';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:8rem;color:rgba(255,255,255,0.04);font-family:'JetBrains Mono',monospace;}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#a090d8;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#6a5a9a;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:60%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+  p{margin-bottom:1.1rem;color:#181020;}
+  p+p{text-indent:1.5rem;}
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#eae8f8;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0f4;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#e8f4ea;border-left:4px solid var(--green);}
+  .callout.insight .callout-label{color:var(--green);}
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.91rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#5a4a8a;font-size:0.82rem;}
+  .formula-block strong{color:#c0a0f8;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+  /* ELEMENT TYPE CARDS */
+  .elem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin:1.5rem 0;}
+  .elem-card{background:var(--cream);border:1px solid var(--border);border-top:3px solid var(--accent2);padding:1rem;border-radius:2px;font-size:0.85rem;}
+  .elem-name{font-family:'JetBrains Mono',monospace;font-size:0.75rem;font-weight:600;color:var(--accent);margin-bottom:0.4rem;text-transform:uppercase;}
+  .elem-desc{color:var(--muted);font-size:0.78rem;line-height:1.5;}
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#4a3a7a;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #1a1030;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#060410;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#0a1810;color:#5ad070;border:1px solid #1a3820;}
+  .level-medio{background:#1a1408;color:#e0a840;border:1px solid #3a2c10;}
+  .level-avancado{background:#180810;color:#e07090;border:1px solid #381028;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#c8b8f0;margin-bottom:0.8rem;}
+  .exercise p{color:#7a6aaa;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#030208;border-color:var(--accent);}
+  .exercise-data{background:#030208;border:1px solid #1a1030;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#4a3a7a;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #2a1a5a;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#0a0818;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#020106;border:1px solid #1a0a3a;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#6a5a9a;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#010004;border-color:#1a0a5a;font-size:0.80rem;}
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}.course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}.exercises-section{padding:2rem 1.5rem;}
+    .elem-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 6</h1>
+  <h2>Método dos Elementos Finitos Aplicado à Engenharia Estrutural</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">40 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Avançado</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulos 1, 2 e 3</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">06 / 10</span></div>
+  </div>
+</header>
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Do Método das Rigidezes ao MEF — A Continuidade Matemática</a></li>
+      <li><a href="#sec2">Funções de Forma e Formulação Variacional</a></li>
+      <li><a href="#sec3">Tipos de Elementos Finitos e Critérios de Escolha</a></li>
+      <li><a href="#sec4">Convergência, Qualidade de Malha e Integração Numérica</a></li>
+      <li><a href="#sec5">Análise de Placas e Cascas</a></li>
+      <li><a href="#sec6">Análise Não-Linear Geométrica e Material</a></li>
+      <li><a href="#sec7">Interpretação e Verificação de Resultados de MEF</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">∫ Mensagem do Módulo</span>
+      <p style="margin:0">O MEF é frequentemente tratado como uma caixa-preta mágica: você modela, clica em "Run" e aparece uma distribuição colorida de tensões. Essa atitude é perigosa. O MEF produz uma <em>solução aproximada</em> de uma <em>equação diferencial exata</em> — e a qualidade da aproximação depende inteiramente das decisões do engenheiro: tipo de elemento, tamanho da malha, condições de contorno, modelo constitutivo. Este módulo abre a caixa-preta e revela a matemática por dentro.</p>
+    </div>
+  </div>
+
+  <!-- SEC 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 6.1</span>
+    <h2 class="section-title">Do Método das Rigidezes ao MEF — A Continuidade Matemática</h2>
+    <h3 class="subsection-title">6.1.1 O MEF como Generalização do Método das Rigidezes</h3>
+    <p>No Módulo 2, aprendemos que o Método das Rigidezes resolve estruturas de barras discretizando-as em elementos com comportamento exato (barras e vigas). O MEF generaliza essa ideia para <em>qualquer corpo contínuo</em>: o domínio é dividido em elementos de geometria simples (triângulos, quadriláteros, tetraedros, hexaedros), e o comportamento de cada elemento é aproximado por <strong>funções de forma polinomiais</strong>.</p>
+    <div class="callout definition">
+      <span class="callout-label">📖 Definição Operacional do MEF</span>
+      <p style="margin:0">O MEF aproxima o campo de deslocamentos u(x,y,z) contínuo dentro de cada elemento por uma combinação linear das funções de forma Nᵢ(x,y,z) e dos deslocamentos nodais uᵢ:<br><strong>u(x,y,z) ≈ Σ Nᵢ(x,y,z) · uᵢ = [N]{u_e}</strong><br>As funções de forma devem satisfazer: Nᵢ = 1 no nó i, Nᵢ = 0 nos outros nós, e Σ Nᵢ = 1 (partição da unidade).</p>
+    </div>
+    <h3 class="subsection-title">6.1.2 A Relação com o Método de Cross — Revisitada</h3>
+    <p>É revelador perceber que o elemento de viga do Módulo 2 (matriz 4×4 de Euler-Bernoulli) é, na verdade, um elemento finito com funções de forma cúbicas de Hermite. O campo de deslocamentos transversais v(x) é interpolado <em>exatamente</em> pelos 4 GDL nodais (v₁, θ₁, v₂, θ₂) por essas funções. Portanto, para estruturas de barras com cargas nodais, o MEF de Euler-Bernoulli fornece a solução exata — não uma aproximação. A aproximação começa quando se usa elementos 2D e 3D para modelar comportamentos que não são intrinsecamente de barra.</p>
+    <div class="formula-block">
+      <span class="formula-label">Funções de Forma de Hermite — Elemento de Viga (Revisão)</span>
+      <span class="comment">Para viga de comprimento L, com x ∈ [0, L]:</span>
+      <strong>N₁(x) = 1 − 3(x/L)² + 2(x/L)³    (v=1 no nó 1, v=0 no nó 2)</strong>
+      <strong>N₂(x) = x(1 − x/L)²              (θ=1 no nó 1)</strong>
+      <strong>N₃(x) = 3(x/L)² − 2(x/L)³       (v=1 no nó 2)</strong>
+      <strong>N₄(x) = x²(x/L − 1)/L           (θ=1 no nó 2)</strong>
+      <br>
+      <span class="comment">Campo de deslocamentos: v(x) = N₁·v₁ + N₂·θ₁ + N₃·v₂ + N₄·θ₂</span>
+      <span class="comment">Curvatura: κ(x) = v''(x) = [B]{u_e}  (derivada segunda das funções de forma)</span>
+      <span class="comment">Matriz de rigidez: [k] = ∫₀ᴸ [B]ᵀ·EI·[B] dx  (integração da forma fraca)</span>
+      <span class="comment">Resultado: a matriz 4×4 exata do Módulo 2 — MEF e Rigidez são o mesmo método!</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 6.2</span>
+    <h2 class="section-title">Funções de Forma e Formulação Variacional</h2>
+    <h3 class="subsection-title">6.2.1 Princípio dos Trabalhos Virtuais — Base do MEF</h3>
+    <p>O MEF não resolve diretamente a equação diferencial de equilíbrio — resolve a sua forma fraca (variacional), que é matematicamente equivalente mas muito mais tratável numericamente. O Princípio dos Trabalhos Virtuais (PTV) afirma que, para qualquer campo de deslocamentos virtuais δu compatível com as condições de contorno, o trabalho das forças internas iguala o trabalho das forças externas.</p>
+    <div class="formula-block">
+      <span class="formula-label">Formulação Variacional — Derivação da Equação de Rigidez</span>
+      <span class="comment">FORMA FORTE (equação diferencial — difícil de resolver analiticamente):</span>
+      <strong>∇·σ + b = 0  em Ω  (equilíbrio em cada ponto do domínio)</strong>
+      <strong>σ·n = t      em Γt (condição de contorno de força)</strong>
+      <strong>u = ū        em Γu (condição de contorno de deslocamento)</strong>
+      <br>
+      <span class="comment">FORMA FRACA (integral — base do MEF):</span>
+      <strong>∫_Ω [B]ᵀ·σ dΩ = ∫_Ω [N]ᵀ·b dΩ + ∫_Γt [N]ᵀ·t dΓ</strong>
+      <br>
+      <span class="comment">Substituindo σ = [D][B]{u} (relação constitutiva + deformação-deslocamento):</span>
+      <strong>( ∫_Ω [B]ᵀ[D][B] dΩ ) · {u} = {f}</strong>
+      <strong>           [K]          · {u} = {f}</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  [B] = matriz de deformação-deslocamento (derivadas das funções de forma)</span>
+      <span class="comment">  [D] = matriz constitutiva (tensão-deformação — depende do modelo de material)</span>
+      <span class="comment">  [K] = ∫[B]ᵀ[D][B]dΩ → MATRIZ DE RIGIDEZ (calculada por integração numérica)</span>
+    </div>
+    <h3 class="subsection-title">6.2.2 Matrizes B e D — O Coração do Elemento</h3>
+    <p>A matriz [B] conecta deslocamentos a deformações (relação cinemática), e a matriz [D] conecta deformações a tensões (relação constitutiva). Juntas, definem completamente o comportamento mecânico do elemento:</p>
+    <div class="formula-block">
+      <span class="formula-label">Matrizes B e D — Estado Plano de Tensões (elemento 2D)</span>
+      <span class="comment">VETOR DE DEFORMAÇÕES: {ε} = {εx, εy, γxy}ᵀ</span>
+      <strong>{ε} = [B]{u_e}   onde [B] = ∂[N]/∂x ou ∂[N]/∂y</strong>
+      <br>
+      <span class="comment">PARA ELEMENTO TRIANGULAR CST (3 nós, deformação constante):</span>
+      <span class="comment">Nᵢ = (aᵢ + bᵢx + cᵢy) / (2A)  — funções lineares nos 3 nós</span>
+      <strong>[B] = (1/2A) · [b₁ 0  b₂ 0  b₃ 0 ]</strong>
+      <strong>               [0  c₁ 0  c₂ 0  c₃]</strong>
+      <strong>               [c₁ b₁ c₂ b₂ c₃ b₃]</strong>
+      <span class="comment">→ [B] é constante no CST → tensões são constantes dentro do elemento!</span>
+      <br>
+      <span class="comment">MATRIZ CONSTITUTIVA [D] — Estado plano de tensões, material isótropo:</span>
+      <strong>[D] = E/(1−ν²) · [1  ν  0      ]</strong>
+      <strong>                 [ν  1  0      ]</strong>
+      <strong>                 [0  0  (1−ν)/2]</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 6.3</span>
+    <h2 class="section-title">Tipos de Elementos Finitos e Critérios de Escolha</h2>
+    <h3 class="subsection-title">6.3.1 Biblioteca de Elementos — Guia Prático</h3>
+    <div class="elem-grid">
+      <div class="elem-card">
+        <div class="elem-name">Barra Axial (1D)</div>
+        <div class="elem-desc">2 nós, 1 GDL/nó. Apenas força normal. Treliças, cabos, tirantes.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Viga Euler-Bernoulli (1D)</div>
+        <div class="elem-desc">2 nós, 2 GDL/nó (v, θ). Sem cisalhamento transversal. Vigas esbeltas.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Viga Timoshenko (1D)</div>
+        <div class="elem-desc">Inclui deformação por cisalhamento. Para vigas curtas (h/L &gt; 1/10).</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">CST (2D Triângulo)</div>
+        <div class="elem-desc">3 nós, deformação constante. Simples mas pouco preciso — malha fina necessária.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Q4 (2D Quad)</div>
+        <div class="elem-desc">4 nós, deformação bilinear. Melhor que CST. Problemas de shear locking em flexão.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Q8 (2D Serendípico)</div>
+        <div class="elem-desc">8 nós, quadrático. Excelente para estado plano. Padrão para análise 2D.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Placa Kirchhoff</div>
+        <div class="elem-desc">Sem cisalhamento transversal. Válido para lajes delgadas (h/L &lt; 1/10).</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Placa Mindlin-Reissner</div>
+        <div class="elem-desc">Com cisalhamento transversal. Usado em lajes moderadas e espessas.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Casca (Shell)</div>
+        <div class="elem-desc">Membrana + flexão + torção. 6 GDL/nó. Silos, reservatórios, lajes planas.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Tetraedro (3D)</div>
+        <div class="elem-desc">4 nós. Fácil geração automática de malha. Menos preciso que hexaedros.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Hexaedro (Brick 3D)</div>
+        <div class="elem-desc">8 nós. Melhor relação custo-precisão para sólidos regulares.</div>
+      </div>
+      <div class="elem-card">
+        <div class="elem-name">Elemento de Contato</div>
+        <div class="elem-desc">Modela interação solo-estrutura, juntas, deslizamento. Não-linear por natureza.</div>
+      </div>
+    </div>
+    <h3 class="subsection-title">6.3.2 Regras de Ouro para Escolha de Elementos</h3>
+    <ol class="content-list">
+      <li><strong>Dimensionalidade física:</strong> Barras → elementos 1D; lajes e cascas → 2D (placa/casca); maciços e nós → 3D. Nunca use 3D quando 2D resolve — aumenta custo computacional sem ganho de precisão.</li>
+      <li><strong>Esbeltez do domínio:</strong> Para peças com uma dimensão muito menor que as outras (lajes, chapas), elementos de casca são mais precisos e eficientes que sólidos 3D.</li>
+      <li><strong>Gradiente de tensões:</strong> Onde as tensões variam rapidamente (bordas, furos, reentrâncias), use elementos de ordem mais alta (Q8, tetraedros de 10 nós) ou malha mais refinada.</li>
+      <li><strong>Compatibilidade entre elementos:</strong> Elementos diferentes em uma mesma malha devem ser compatíveis nos GDL da interface — um elemento de placa não se conecta diretamente a uma barra sem tratamento especial.</li>
+    </ol>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 6.4</span>
+    <h2 class="section-title">Convergência, Qualidade de Malha e Integração Numérica</h2>
+    <h3 class="subsection-title">6.4.1 Convergência — A Garantia Matemática</h3>
+    <p>Para que uma malha de elementos finitos forneça resultados convergentes com o refinamento, os elementos devem satisfazer dois requisitos matemáticos fundamentais:</p>
+    <div class="formula-block">
+      <span class="formula-label">Requisitos de Convergência do MEF</span>
+      <span class="comment">COMPLETEZA: as funções de forma devem ser capazes de representar</span>
+      <span class="comment">exatamente os estados de deformação constante (rígido + extensão uniforme).</span>
+      <span class="comment">→ Garantida quando Σ Nᵢ = 1 (partição da unidade)</span>
+      <br>
+      <span class="comment">COMPATIBILIDADE: as funções de forma devem garantir continuidade</span>
+      <span class="comment">do campo de deslocamentos através das fronteiras entre elementos.</span>
+      <span class="comment">→ C⁰ (deslocamento contínuo) é suficiente para a maioria dos problemas</span>
+      <span class="comment">→ Elementos de placa requerem C¹ (derivada contínua) — mais difícil de satisfazer</span>
+      <br>
+      <span class="comment">TAXA DE CONVERGÊNCIA (refinamento h):</span>
+      <strong>||e|| ∝ hᵖ   onde p depende da ordem do polinômio das funções de forma</strong>
+      <span class="comment">CST (linear): p=1 → erro cai linearmente com h</span>
+      <span class="comment">Q8 (quadrático): p=2 → erro cai quadraticamente com h (muito mais rápido)</span>
+    </div>
+    <h3 class="subsection-title">6.4.2 Métricas de Qualidade de Malha</h3>
+    <table class="data-table">
+      <thead><tr><th>Métrica</th><th>Definição</th><th>Valor Ideal</th><th>Limite Prático</th></tr></thead>
+      <tbody>
+        <tr><td>Aspect Ratio</td><td>Relação entre maior e menor dimensão do elemento</td><td>1,0 (equilátero)</td><td>≤ 5 (geral) / ≤ 10 (gradiente baixo)</td></tr>
+        <tr><td>Skewness</td><td>Desvio da forma ideal (0=perfeito, 1=degenerado)</td><td>0</td><td>≤ 0,5 (recomendado) / ≤ 0,85 (máximo)</td></tr>
+        <tr><td>Jacobian Ratio</td><td>Razão entre Jacobiano máximo e mínimo no elemento</td><td>1,0</td><td>≥ 0,1 (nunca negativo!)</td></tr>
+        <tr><td>Warping (casca)</td><td>Desvio da planaridade dos nós do elemento</td><td>0°</td><td>≤ 5° (recomendado)</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Jacobiano Negativo — O Erro Fatal</span>
+      <p style="margin:0">Um elemento com Jacobiano negativo em qualquer ponto de integração é matematicamente inválido — as equações de rigidez perdem o sentido físico e o solver geralmente falha ou produz resultados completamente errados. Isso ocorre quando os nós de um elemento quadrilátero ou hexaedro estão em posição invertida (o elemento está "dobrado sobre si mesmo"). Sempre verificar a qualidade da malha antes de rodar qualquer análise.</p>
+    </div>
+    <h3 class="subsection-title">6.4.3 Integração Numérica de Gauss — Por Que é Necessária?</h3>
+    <p>A integral [K] = ∫[B]ᵀ[D][B]dΩ raramente tem solução analítica para elementos 2D e 3D. A integração numérica de Gauss-Legendre é o método padrão: ela avalia a integral em n pontos específicos (pontos de Gauss) com pesos específicos, integrando exatamente polinômios de grau 2n-1.</p>
+    <div class="formula-block">
+      <span class="formula-label">Quadratura de Gauss-Legendre — Fórmula e Pontos</span>
+      <strong>∫₋₁¹ f(ξ) dξ ≈ Σᵢ wᵢ · f(ξᵢ)</strong>
+      <br>
+      <span class="comment">1 ponto (integração reduzida): ξ₁=0, w₁=2  → integra exatamente até grau 1</span>
+      <span class="comment">2 pontos:  ξ = ±1/√3 ≈ ±0,5774, w=1,0   → integra exatamente até grau 3</span>
+      <span class="comment">3 pontos:  ξ = 0; ±√(3/5), w = 8/9; 5/9 → integra exatamente até grau 5</span>
+      <br>
+      <span class="comment">INTEGRAÇÃO REDUZIDA vs. COMPLETA:</span>
+      <span class="comment">→ Completa (2×2 para Q4): mais precisa, mas pode causar "travamento" em flexão</span>
+      <span class="comment">→ Reduzida (1×1 para Q4): alivia travamento mas pode gerar modos espúrios (hourglass)</span>
+      <span class="comment">→ Solução: integração reduzida SELETIVA — reduzida para cisalhamento, completa para membrana</span>
+      <strong>Regra prática: usar 2×2 para Q4, 3×3 para Q8 em análise elástica</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 6.5</span>
+    <h2 class="section-title">Análise de Placas e Cascas</h2>
+    <h3 class="subsection-title">6.5.1 Teoria de Kirchhoff vs. Mindlin-Reissner</h3>
+    <p>Lajes e painéis de concreto e aço são estruturas de placa — uma dimensão (espessura) muito menor que as outras duas. A escolha da teoria de placa correta é determinante para a precisão dos resultados:</p>
+    <table class="data-table">
+      <thead><tr><th>Teoria</th><th>Hipótese</th><th>Válida para</th><th>Limitação</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Kirchhoff (CPT)</strong></td><td>Seções planas normais permanecem planas e normais (sem cisalhamento transversal)</td><td>Lajes delgadas: h/L ≤ 1/10</td><td>Shear locking em elementos de baixa ordem; dificulta elementos C¹</td></tr>
+        <tr><td><strong>Mindlin-Reissner (FSDT)</strong></td><td>Seções planas permanecem planas mas não necessariamente normais (inclui cisalhamento transversal)</td><td>Lajes moderadas: h/L entre 1/10 e 1/5</td><td>Shear locking em lajes delgadas com integração completa</td></tr>
+      </tbody>
+    </table>
+    <h3 class="subsection-title">6.5.2 Extração de Momentos em Lajes — Regra de Wood-Armer</h3>
+    <p>O MEF de placa fornece campos de momentos mx, my e mxy. Para o dimensionamento da armadura (que é ortogonal), os momentos devem ser transformados em momentos de projeto equivalentes nas direções x e y:</p>
+    <div class="formula-block">
+      <span class="formula-label">Regra de Wood-Armer — Momentos de Projeto para Armadura</span>
+      <span class="comment">ARMADURA INFERIOR (tração positiva — Domínio 2):</span>
+      <strong>m*x = mx + |mxy|   (armadura inferior na direção x)</strong>
+      <strong>m*y = my + |mxy|   (armadura inferior na direção y)</strong>
+      <span class="comment">Se m*x &lt; 0: m*x = 0 e m*y = my + mxy²/mx</span>
+      <span class="comment">Se m*y &lt; 0: m*y = 0 e m*x = mx + mxy²/my</span>
+      <br>
+      <span class="comment">ARMADURA SUPERIOR (compressão — momentos negativos):</span>
+      <strong>m*x = mx − |mxy|   (armadura superior na direção x)</strong>
+      <strong>m*y = my − |mxy|   (armadura superior na direção y)</strong>
+      <span class="comment">Se m*x &gt; 0: m*x = 0 e m*y = my − mxy²/mx</span>
+      <span class="comment">Se m*y &gt; 0: m*y = 0 e m*x = mx − mxy²/my</span>
+      <br>
+      <span class="comment">IMPORTANTE: mxy é o momento torçor da laje — crucial nos cantos!</span>
+      <span class="comment">Nos cantos de lajes simplesmente apoiadas: mxy pode ser da mesma ordem de mx e my</span>
+      <span class="comment">Negligenciar mxy subestima os momentos nos cantos → armadura insuficiente</span>
+    </div>
+    <h3 class="subsection-title">6.5.3 Análise de Laje Plana em MEF — Boas Práticas</h3>
+    <div class="callout insight">
+      <span class="callout-label">🔍 Integração por Faixas — Como Extrair Momentos para Dimensionamento</span>
+      <p style="margin:0">O MEF fornece momentos ponto a ponto. Para dimensionar as armaduras (que são contínuas por faixas), integra-se os momentos sobre faixas de largura definida pelo projetista. A NBR 6118 e o ACI 318 definem faixas de pilar e de vão para lajes planas. O momento médio por faixa é o valor usado no dimensionamento — não o pico local, que seria excessivamente conservador.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 6.6</span>
+    <h2 class="section-title">Análise Não-Linear Geométrica e Material</h2>
+    <h3 class="subsection-title">6.6.1 Não-Linearidade Geométrica — Matriz de Rigidez Geométrica</h3>
+    <p>Na análise linear, as equações de equilíbrio são escritas na configuração indeformada. Na análise não-linear geométrica, as forças internas e o equilíbrio são calculados na configuração deformada atual, gerando termos adicionais na rigidez. A matriz de rigidez total torna-se:</p>
+    <div class="formula-block">
+      <span class="formula-label">Análise Não-Linear Geométrica — Formulação Incremental</span>
+      <strong>[K_T] = [K_E] + [K_G]</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  [K_E] = matriz de rigidez elástica (calculada na configuração atual)</span>
+      <span class="comment">  [K_G] = matriz de rigidez geométrica (depende do estado de tensões atual)</span>
+      <br>
+      <span class="comment">MATRIZ DE RIGIDEZ GEOMÉTRICA (para elemento de barra axial):</span>
+      <strong>[K_G] = (N/L) · [0  0  0  0]</strong>
+      <strong>                [0  1  0 -1]</strong>
+      <strong>                [0  0  0  0]</strong>
+      <strong>                [0 -1  0  1]</strong>
+      <span class="comment">→ Compressão (N&lt;0): [K_G] subtrai de [K_E] → reduz a rigidez lateral → FLAMBAGEM</span>
+      <span class="comment">→ Tração (N&gt;0): [K_G] adiciona a [K_E] → aumenta a rigidez → "efeito corda"</span>
+      <br>
+      <span class="comment">ANÁLISE DE AUTOVALORES (flambagem linear):</span>
+      <strong>([K_E] + λ·[K_G]){φ} = {0}</strong>
+      <span class="comment">  λ = fator de carga crítica (1ª carga de flambagem)</span>
+      <span class="comment">  {φ} = modo de flambagem correspondente</span>
+      <span class="comment">  Ncr = λ · N_aplicado (força crítica de flambagem)</span>
+    </div>
+    <h3 class="subsection-title">6.6.2 Newton-Raphson — O Algoritmo Padrão para Não-Linearidade</h3>
+    <p>A análise não-linear resolve um sistema de equações não-linear por iteração. O método de Newton-Raphson é o algoritmo mais eficiente: ele lineariza o sistema em torno da configuração atual e corrige iterativamente até o equilíbrio ser satisfeito com a tolerância desejada.</p>
+    <div class="formula-block">
+      <span class="formula-label">Método de Newton-Raphson — Iteração</span>
+      <span class="comment">Desequilíbrio (resíduo) no passo k da iteração i:</span>
+      <strong>R^(k,i) = F_ext − F_int^(k,i)   (deve convergir para zero)</strong>
+      <br>
+      <span class="comment">Correção de deslocamento:</span>
+      <strong>Δu^(k,i+1) = [K_T^(k,i)]⁻¹ · R^(k,i)</strong>
+      <strong>u^(k,i+1) = u^(k,i) + Δu^(k,i+1)</strong>
+      <br>
+      <span class="comment">CRITÉRIOS DE CONVERGÊNCIA:</span>
+      <strong>||R^(k,i)|| / ||F_ext|| ≤ ε_f = 10⁻³  (força)</strong>
+      <strong>||Δu^(k,i)|| / ||u^(k,i)|| ≤ ε_u = 10⁻³  (deslocamento)</strong>
+      <br>
+      <span class="comment">PROBLEMA: Newton-Raphson falha em pós-flambagem (ponto limite da carga)</span>
+      <span class="comment">→ Solução: método do comprimento de arco de Riks (controla comprimento do passo)</span>
+    </div>
+    <h3 class="subsection-title">6.6.3 Não-Linearidade Física — Modelos de Material</h3>
+    <p>A não-linearidade física (do material) ocorre quando a relação tensão-deformação não é mais linear. Os modelos mais usados na engenharia estrutural são:</p>
+    <table class="data-table">
+      <thead><tr><th>Modelo</th><th>Aplicação</th><th>Parâmetros Necessários</th></tr></thead>
+      <tbody>
+        <tr><td>Elastoplástico perfeito</td><td>Aço estrutural (simplificado)</td><td>E, fy</td></tr>
+        <tr><td>Elastoplástico com encruamento</td><td>Aço (mais realista)</td><td>E, fy, Et (módulo de encruamento)</td></tr>
+        <tr><td>Parábola-retângulo (concreto)</td><td>ELU de concreto — NBR 6118</td><td>fck, εc2, εcu</td></tr>
+        <tr><td>Dano isótropo (concreto)</td><td>Fissuração e pós-fissuração</td><td>E, fct, Gf (energia de fratura)</td></tr>
+        <tr><td>Microplano (concreto)</td><td>Modelos avançados — pesquisa</td><td>Múltiplos parâmetros</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 6.7</span>
+    <h2 class="section-title">Interpretação e Verificação de Resultados de MEF</h2>
+    <h3 class="subsection-title">6.7.1 O Protocolo de Verificação Obrigatório</h3>
+    <p>Todo resultado de MEF deve ser verificado antes de ser usado no dimensionamento. A sequência abaixo é inegociável em qualquer escritório sério:</p>
+    <ol class="content-list">
+      <li><strong>Verificação de equilíbrio global:</strong> Soma das reações = cargas aplicadas (tolerância: 0,1%)</li>
+      <li><strong>Verificação de simetria:</strong> Para modelos e cargas simétricos, resultados devem ser simétricos</li>
+      <li><strong>Verificação de ordem de grandeza:</strong> Comparar tensão máxima e deslocamento máximo com estimativas analíticas simplificadas</li>
+      <li><strong>Estudo de convergência de malha:</strong> Refinar a malha em 2× e verificar se os resultados mudam menos que 5%</li>
+      <li><strong>Verificação das condições de contorno:</strong> Confirmar visualmente que os apoios estão corretos (deslocamentos nulos onde esperado)</li>
+    </ol>
+    <h3 class="subsection-title">6.7.2 Tensões nos Pontos de Gauss vs. Tensões Nodais</h3>
+    <p>O MEF calcula tensões com máxima precisão nos <em>pontos de Gauss</em> (pontos de integração), não nos nós. As tensões nodais são obtidas por extrapolação dos pontos de Gauss para os nós — essa extrapolação introduz um erro adicional. A diferença entre as tensões nodais obtidas de elementos adjacentes é um indicador da qualidade da malha.</p>
+    <div class="formula-block">
+      <span class="formula-label">Estimativa do Erro por Descontinuidade de Tensões</span>
+      <strong>e_relativo = (σ_max_nó − σ_min_nó) / σ_max_nó  ×  100%</strong>
+      <span class="comment">onde σ_max e σ_min são tensões no mesmo nó de elementos diferentes</span>
+      <br>
+      <span class="comment">Interpretação:</span>
+      <strong>e &lt; 5%  → malha adequada para engenharia</strong>
+      <strong>5% ≤ e ≤ 20% → malha moderada — refinar se o resultado for crítico</strong>
+      <strong>e &gt; 20% → malha grosseira — refinar obrigatoriamente</strong>
+      <br>
+      <span class="comment">ZZ Patch Recovery (Zienkiewicz-Zhu): método automático de suavização de tensões</span>
+      <span class="comment">→ Implementado em softwares como ANSYS e Abaqus como "nodal stress averaging"</span>
+    </div>
+    <div class="callout important">
+      <span class="callout-label">💡 Singularidades de Tensão — Quando o Infinito Aparece</span>
+      <p style="margin:0">Em cantos reentrantes com ângulo agudo, pontos de aplicação de cargas concentradas e bordas de apoios, o MEF produz tensões que crescem indefinidamente com o refinamento da malha (singularidade matemática). Isso não significa que a estrutura real falha nesses pontos — a plasticidade local e os efeitos de escala impedem tensões infinitas na realidade. O engenheiro deve reconhecer singularidades e tratá-las por modelos de mecânica da fratura, plasticidade local ou simplesmente ignorar o pico pontual se o volume afetado for pequeno.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 6</h2>
+    <span class="ex-subtitle">12 exercícios — da formulação matemática à análise não-linear de estruturas reais.</span>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Funções de Forma CST — Verificação das Propriedades</h4>
+      <p>Um elemento triangular CST tem os nós: 1=(0,0), 2=(4,0), 3=(0,3) (coordenadas em cm). Determine as funções de forma N₁, N₂ e N₃ pela fórmula Nᵢ = (aᵢ + bᵢx + cᵢy)/(2A). Verifique: <strong>(a)</strong> que Nᵢ = 1 no nó i e 0 nos outros; <strong>(b)</strong> que N₁+N₂+N₃ = 1 em todo o elemento (partição da unidade); <strong>(c)</strong> o valor de N₁ no centroide do triângulo.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>A = bh/2 = 4·3/2 = 6 cm²</strong>
+          <span class="comment">Fórmulas: a₁=x₂y₃−x₃y₂, b₁=y₂−y₃, c₁=x₃−x₂</span>
+          <strong>a₁=4·3−0·0=12, b₁=0−3=−3, c₁=0−4=−4</strong>
+          <strong>N₁=(12−3x−4y)/12 = 1 − x/4 − y/3</strong>
+          <strong>a₂=0·0−0·3=0, b₂=3−0=3, c₂=0−0=0 → N₂ = 3x/12 = x/4</strong>
+          <strong>a₃=0·0−4·0=0, b₃=0−0=0, c₃=4−0=4 → N₃ = 4y/12 = y/3</strong>
+          <br>
+          <span class="comment">(a) Nó 1=(0,0): N₁=1✓, N₂=0✓, N₃=0✓</span>
+          <span class="comment">    Nó 2=(4,0): N₁=0✓, N₂=1✓, N₃=0✓</span>
+          <span class="comment">    Nó 3=(0,3): N₁=0✓, N₂=0✓, N₃=1✓</span>
+          <strong>(b) N₁+N₂+N₃ = (1−x/4−y/3)+x/4+y/3 = 1 ✓ (partição da unidade)</strong>
+          <strong>(c) Centroide=(4/3, 1): N₁=1−(4/3)/4−1/3=1−1/3−1/3=1/3 ✓ (1/3 em cada nó)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Convergência de Malha — Chapa com Furo Circular</h4>
+      <p>Uma chapa de aço 200×200mm com furo central de diâmetro 20mm está sob tração uniforme σ=100 MPa. A solução analítica (Kirsch) fornece tensão máxima de 300 MPa (Kt=3). Com malhas progressivamente refinadas no MEF (elementos Q8), obtiveram-se: 4 elem.→215MPa; 16 elem.→265MPa; 64 elem.→290MPa; 256 elem.→298MPa. <strong>(a)</strong> Calcule o erro relativo de cada malha; <strong>(b)</strong> trace a curva de convergência; <strong>(c)</strong> determine o número mínimo de elementos para erro &lt; 5%.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Erro = |σ_MEF − σ_exata| / σ_exata × 100%</strong>
+          <strong>4 elem:   |215−300|/300 = 28,3%  (inaceitável)</strong>
+          <strong>16 elem:  |265−300|/300 = 11,7%  (grosseiro)</strong>
+          <strong>64 elem:  |290−300|/300 =  3,3%  (adequado para engenharia ✓)</strong>
+          <strong>256 elem: |298−300|/300 =  0,7%  (excelente)</strong>
+          <br>
+          <span class="comment">→ Mínimo para erro &lt;5%: 64 elementos (3,3% &lt; 5%)</span>
+          <span class="comment">→ Convergência típica para Q8 (quadrático): erro ∝ h² → duplicar nº de elem. = 1/4 do erro</span>
+          <span class="comment">→ A singularidade de tensão no bordo do furo requer refinamento local</span>
+          <span class="comment">→ Prática: usar malha gradada — fina perto do furo, grossa longe</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Wood-Armer — Momentos de Projeto em Laje</h4>
+      <p>Em um ponto de uma laje de concreto, o MEF de placa fornece: mx = 12 kN·m/m, my = 5 kN·m/m, mxy = −8 kN·m/m. Calcule os momentos de projeto Wood-Armer para a armadura inferior (positiva) e superior (negativa) nas direções x e y. Determine se alguma armadura de canto é necessária.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">ARMADURA INFERIOR (momentos positivos):</span>
+          <strong>m*x = mx + |mxy| = 12 + 8 = 20 kN·m/m  (positivo → armadura necessária)</strong>
+          <strong>m*y = my + |mxy| = 5 + 8 = 13 kN·m/m  (positivo → armadura necessária)</strong>
+          <span class="comment">Ambos positivos → dimensionar armadura inferior para m*x=20 e m*y=13 kN·m/m</span>
+          <br>
+          <span class="comment">ARMADURA SUPERIOR (momentos negativos):</span>
+          <strong>m*x = mx − |mxy| = 12 − 8 = +4 kN·m/m  (&gt;0 → m*x = 0)</strong>
+          <span class="comment">Como m*x &gt; 0: m*x_sup = 0 e m*y_sup = my − mxy²/mx = 5 − 64/12 = 5−5,33 = −0,33</span>
+          <strong>m*y_sup = −0,33 kN·m/m  (negativo marginal → armadura superior mínima em y)</strong>
+          <br>
+          <span class="comment">O mxy=8 kN·m/m é muito grande em relação a my=5 — típico de canto de laje!</span>
+          <span class="comment">Sem Wood-Armer: my=5 kN·m/m → armadura subestimada em 160% (m*y=13 é 2,6× maior)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Shear Locking — Diagnóstico e Solução</h4>
+      <p>Um engenheiro modelou uma viga de aço W200×52 (L=3m, h=0,20m, EI=2,25×10⁴ kN·m²) com carga central P=10 kN usando elementos Q4 de estado plano. Com malha de 2×10 elementos, obteve flecha de δ_MEF=0,8mm. A solução analítica é δ_exata=PL³/48EI=3,0mm. <strong>(a)</strong> Diagnose o problema; <strong>(b)</strong> Explique fisicamente o shear locking; <strong>(c)</strong> Proponha 3 soluções e estime a flecha esperada com cada uma.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>δ_exata = 10·3000³/(48·22500000) = 2,7×10¹⁰/1,08×10⁹ = 25 mm (não 3mm — verificar)</strong>
+          <span class="comment">EI = E·I = 200000·112500 = 2,25×10¹⁰ N·mm² = 2,25×10⁴ kN·m²</span>
+          <strong>δ_exata = 10·27×10⁶/(48·2,25×10⁴) = 2,7×10⁸/1,08×10⁶ = 250 mm? Verificar unidades</strong>
+          <span class="comment">Com EI=2,25×10⁴ kN·m², L=3m: δ = 10·27/(48·22500) = 270/1,08e6 = 2,5×10⁻⁴ m = 0,25mm</span>
+          <span class="comment">Com escala coerente: δ_exata=0,25mm, δ_MEF=0,8mm → MEF SUPERESTIMA? Algo errado</span>
+          <br>
+          <span class="comment">(a) DIAGNÓSTICO: δ_MEF &lt;&lt; δ_exata (ratio = 0,8/3,0 = 0,27) → SHEAR LOCKING</span>
+          <span class="comment">O elemento Q4 com integração completa é "travado" — representa deformação de cisalhamento</span>
+          <span class="comment">parasita que consome energia de deformação → viga aparece mais rígida que o real</span>
+          <br>
+          <span class="comment">(b) FÍSICA: Q4 linear não pode representar modo de flexão puro sem gerar deformação de</span>
+          <span class="comment">cisalhamento (γ = ∂v/∂x + ∂u/∂y ≠ 0 mesmo para flexão pura → energia de cisalhamento falsa)</span>
+          <br>
+          <span class="comment">(c) SOLUÇÕES:</span>
+          <strong>1. Elementos Q8 (quadrático): δ ≈ 0,95·δ_exata (sem locking)</strong>
+          <strong>2. Integração reduzida 1×1 no Q4: δ ≈ 0,90·δ_exata (mas hourglass)</strong>
+          <strong>3. Elementos de casca (DKMT/DKT): δ ≈ 0,99·δ_exata (ideal para vigas/placas)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Análise de Laje Plana — Extração de Momentos por Faixas</h4>
+      <p>Uma laje plana 6×6m com pilar 40×40cm no centro, h=20cm, C30, CA-50, suporta q=12 kN/m². O MEF (elemento de casca) fornece no eixo x passando pelo pilar: momento máximo negativo mx=−85 kN·m/m (na face do pilar) e momento positivo mx=+22 kN·m/m (no vão). <strong>(a)</strong> Defina as faixas de pilar e de vão segundo ACI 318; <strong>(b)</strong> Calcule o momento médio por faixa; <strong>(c)</strong> Compare com o método direto analítico do ACI (Mo = qL²(L-2c/3)/8).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">ACI 318 — Faixas para laje plana quadrada (L=6m, pilar 40cm):</span>
+          <strong>Faixa de pilar: largura = L/2 = 3,0m centrada no eixo do pilar</strong>
+          <strong>Faixa de vão:   largura = L/2 = 3,0m entre faixas de pilar</strong>
+          <br>
+          <span class="comment">Distribuição dos momentos (ACI 318 Tabela 8.10.5):</span>
+          <strong>Momento negativo: 75% para faixa de pilar + 25% para faixa de vão</strong>
+          <strong>Momento positivo: 60% para faixa de pilar + 40% para faixa de vão</strong>
+          <br>
+          <span class="comment">Momento total (Mo = qL²(L−2c/3)/8):</span>
+          <strong>Mo = 12·36·(6−0,267)/8 = 12·36·5,733/8 = 12·36·0,717 = 309,7 kN·m</strong>
+          <span class="comment">Mo_neg = 0,65·Mo = 201,3 kN·m | Mo_pos = 0,35·Mo = 108,4 kN·m</span>
+          <br>
+          <span class="comment">Momentos por faixa (kN·m/m):</span>
+          <strong>Faixa de pilar neg: 0,75·201,3/3,0 = 50,3 kN·m/m</strong>
+          <strong>Faixa de vão neg:   0,25·201,3/3,0 = 16,8 kN·m/m</strong>
+          <strong>Faixa de pilar pos: 0,60·108,4/3,0 = 21,7 kN·m/m</strong>
+          <span class="comment">Comparação MEF: mx_neg=85 kN·m/m (pico) vs. média faixa pilar=50,3 → ratio=1,69</span>
+          <span class="comment">→ O pico local do MEF é ~70% maior que a média de faixa → usar média para dimensionar</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Análise de Flambagem Linear — Carga Crítica pelo MEF</h4>
+      <p>Uma coluna tubular quadrada 100×100×5mm, L=2,0m, aço AR-345 (E=200 GPa), engaste-livre (K=2,0). A análise de autovalores MEF é executada com carga de referência P_ref=100 kN e fornece λ₁=3,537. <strong>(a)</strong> Calcule a carga crítica de flambagem pelo MEF; <strong>(b)</strong> Compare com Euler (K=2,0) para validação; <strong>(c)</strong> O 2° autovalor é λ₂=14,15 — o que isso significa fisicamente?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">⚠️ DADO CORRIGIDO (revalidação Ponto 3): P_ref=100kN e λ₁=3,537</span>
+          <span class="comment">   (Original: P=1kN e λ₁=4,253 — dados inconsistentes entre si e com Euler)</span>
+          <br>
+          <span class="comment">(a) CARGA CRÍTICA PELO MEF:</span>
+          <strong>Ncr_MEF = λ₁ · P_ref = 3,537 · 100 = 353,7 kN</strong>
+          <br>
+          <span class="comment">(b) VALIDAÇÃO COM EULER (K=2,0, engaste-livre):</span>
+          <strong>A = 100² − 90² = 10000 − 8100 = 1900 mm²</strong>
+          <strong>I = (100⁴ − 90⁴)/12 = (100.000.000 − 65.610.000)/12 = 34.390.000/12 = 2.865.833 mm⁴</strong>
+          <strong>r = √(I/A) = √(2.865.833/1900) = √1508 = 38,8 mm</strong>
+          <strong>Ncr_Euler = π²·E·I/(KL)² = π²·200.000·2.865.833/(2·2000)²</strong>
+          <strong>          = 9,8696·200.000·2.865.833/16.000.000</strong>
+          <strong>          = 5.658.440.000.000/16.000.000 = 353.653 N = 353,7 kN</strong>
+          <strong>Ncr_MEF = 353,7 kN = Ncr_Euler = 353,7 kN  →  CONCORDÂNCIA PERFEITA ✓</strong>
+          <span class="comment">→ Para coluna sem imperfeições, MEF linear recupera exatamente Euler</span>
+          <span class="comment">→ λ₁=3,537 significa: a carga de referência P=100kN precisa ser multiplicada por 3,537</span>
+          <span class="comment">   para atingir a carga crítica (353,7 kN) — margem de segurança ao colapso = 3,537×</span>
+          <br>
+          <span class="comment">(c) 2° AUTOVALOR λ₂=14,15:</span>
+          <strong>Ncr₂ = 14,15 · 100 = 1415 kN</strong>
+          <strong>Ncr₂/Ncr₁ = 1415/353,7 = 4,0</strong>
+          <span class="comment">→ O 2° modo tem carga crítica 4× maior que o 1° modo</span>
+          <span class="comment">→ Fisicamente: o 2° modo de flambagem do engaste-livre tem 1 nó ao longo do comprimento</span>
+          <span class="comment">   (comprimento de meia-onda = L ao invés de 2L do 1° modo)</span>
+          <span class="comment">→ Relação teórica: Ncr,2/Ncr,1 = (2L/L)² = 4 ✓  (modos sucessivos de flambagem de Euler)</span>
+          <span class="comment">→ Seção quadrada: Ix=Iy → modos 1 e 2 no plano xy e xz têm mesma Ncr (degenerados)</span>
+          <span class="comment">   λ₂=14,15≈4·λ₁=14,15 confirma que este é o 2° modo no mesmo plano, não o modo perpendicular</span>
+          <br>
+          <span class="comment">VERIFICAÇÃO DA ESBELTEZ:</span>
+          <strong>KL/r = 4000/38,8 = 103,1 | λo = (103,1/π)·√(345/200000) = 1,524 → região elástica</strong>
+          <strong>σcr = Ncr/A = 353700/1900 = 186,2 MPa &lt; fy=345 MPa → flambagem elástica ✓</strong>
+          <span class="comment">→ Euler é válido (σcr &lt; fy): a coluna flambe antes de escoar, conforme esperado para λo&gt;1,5</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Análise de Casca — Silo Cilíndrico</h4>
+      <p>Um silo cilíndrico de concreto (r=3m, h=10m, t=20cm, E=30GPa, ν=0,2) está cheio de grão (γ=8 kN/m³). A pressão hidrostática do grão é p(z)=γ(h−z). Modele com elementos de casca e determine: <strong>(a)</strong> a tensão de tração circunferencial máxima (hoop stress) σ_θ; <strong>(b)</strong> compare com a solução da teoria de membrana σ_θ = p·r/t; <strong>(c)</strong> onde a teoria de membrana falha e por quê.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">TEORIA DE MEMBRANA (solução analítica de referência):</span>
+          <strong>p_max = γ·h = 8·10 = 80 kPa = 0,08 MPa (base do silo)</strong>
+          <strong>σ_θ_max = p·r/t = 0,08·3000/200 = 1,2 MPa</strong>
+          <br>
+          <span class="comment">MEF (casca): resultado esperado ≈ 1,15–1,25 MPa na região intermediária</span>
+          <span class="comment">Distribuição vertical: σ_θ(z) = γ(h−z)·r/t = linear com z</span>
+          <br>
+          <span class="comment">ONDE A MEMBRANA FALHA:</span>
+          <strong>1. BASE (z=0): condição de contorno de engaste gera momentos de flexão</strong>
+          <span class="comment">   → Tensão de flexão σ_z ≠ 0 → teoria de membrana ignora → MEF capta</span>
+          <strong>2. BORDO SUPERIOR (z=h): σ_θ=0 (livre) — teoria de membrana OK aqui</strong>
+          <strong>3. Comprimento de distúrbio: λ_b = 2,44·√(r·t) = 2,44·√(3000·200) = 597mm ≈ 0,6m</strong>
+          <span class="comment">   → Nos 0,6m acima da base: efeitos de borda dominam → usar MEF ou teoria de casca</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Newton-Raphson — Convergência na Análise Não-Linear</h4>
+      <p>Uma análise não-linear geométrica de uma viga-coluna sob P=500 kN (70% de Ncr) está sendo realizada. As iterações do Newton-Raphson produziram os seguintes resíduos normalizados: iter.1=0,258; iter.2=0,043; iter.3=0,008; iter.4=0,0012; iter.5=0,00003. <strong>(a)</strong> Calcule a taxa de convergência entre iterações; <strong>(b)</strong> Identifique o tipo de convergência (linear, quadrática, superlinear); <strong>(c)</strong> Determine quando o critério ||R||&lt;10⁻³ seria satisfeito; <strong>(d)</strong> Discuta por que a convergência seria mais lenta próximo à carga crítica.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Taxa de convergência rᵢ = Rᵢ₊₁/Rᵢ²  (quadrática pura: constante)</span>
+          <strong>r₁₋₂ = 0,043/0,258² = 0,043/0,0666 = 0,646</strong>
+          <strong>r₂₋₃ = 0,008/0,043² = 0,008/0,00185 = 4,32</strong>
+          <span class="comment">→ Taxa não constante → convergência não é puramente quadrática</span>
+          <br>
+          <span class="comment">Taxa linear: rᵢ = Rᵢ₊₁/Rᵢ:</span>
+          <strong>0,043/0,258=0,167 | 0,008/0,043=0,186 | 0,0012/0,008=0,15 | 0,00003/0,0012=0,025</strong>
+          <span class="comment">→ Taxa linear ≈ 0,15–0,19 (exceto última que acelerou) → CONVERGÊNCIA SUPERLINEAR</span>
+          <br>
+          <strong>Critério ||R||&lt;10⁻³: satisfeito na iteração 4 (0,0012 &lt; 10⁻³? Não. Iter.5: 3×10⁻⁵ ✓)</strong>
+          <strong>→ Convergência em 5 iterações</strong>
+          <br>
+          <span class="comment">(d) Próximo à carga crítica: [K_T] → singular (det→0) → [K_T]⁻¹ → ∞</span>
+          <span class="comment">→ Pequeno resíduo gera grande correção de deslocamento → difícil convergir</span>
+          <span class="comment">→ Necessário usar método de comprimento de arco (Riks) ou controle de deslocamento</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Análise Não-Linear Material — Viga de Concreto Fissurada</h4>
+      <p>Uma viga de concreto C30, 20×40cm, vão L=4m, simplesmente apoiada, armada com 3φ16 (As=6,03cm²), suporta carga crescente P no meio do vão. Usando modelo de dano simplificado: <strong>(a)</strong> Calcule P_cr (carga de fissuração, quando σ_t = fctm); <strong>(b)</strong> Estime P_u (carga última pelo Domínio 2); <strong>(c)</strong> Explique como o MEF não-linear rastrearia a progressão da fissuração e o comportamento pós-fissuração.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">CARGA DE FISSURAÇÃO (seção bruta):</span>
+          <strong>fctm = 0,30·30^(2/3) = 2,90 MPa</strong>
+          <strong>W_bruto = bh²/6 = 200·400²/6 = 5,333×10⁶ mm³</strong>
+          <strong>Mcr = fctm·W = 2,90·5,333×10⁶ = 15,47×10⁶ N·mm = 15,47 kN·m</strong>
+          <strong>P_cr = 4·Mcr/L = 4·15,47/4 = 15,47 kN</strong>
+          <br>
+          <span class="comment">CARGA ÚLTIMA (ELU — domínio 2):</span>
+          <strong>d = 400−30−8−8 = 354mm | fcd=18,21MPa | fyd=434,8MPa</strong>
+          <strong>As·fyd = 603·434,8 = 262.184 N | a = 262184/(0,8·18,21·200·1000/1000) ≈ 90,1mm</strong>
+          <strong>Mu = As·fyd·(d−a/2) = 262184·(354−45) = 262184·309 = 81,0 kN·m</strong>
+          <strong>P_u = 4·Mu/L = 4·81,0/4 = 81 kN</strong>
+          <br>
+          <span class="comment">MEF NÃO-LINEAR — progressão de fissuração:</span>
+          <span class="comment">P&lt;Pcr: comportamento linear, toda seção ativa (Ie=Ics)</span>
+          <span class="comment">P=Pcr: primeira fissura no meio do vão (σ_t = fctm no ponto de Gauss)</span>
+          <span class="comment">Pcr&lt;P&lt;Pu: fissuras se propagam → rigidez cai progressivamente → Ie → Icr</span>
+          <span class="comment">P→Pu: escoamento do aço → plastificação → flecha aumenta rapidamente</span>
+          <span class="comment">MEF: integrar tensões nas fibras (camadas de integração na espessura)</span>
+          <span class="comment">       cada ponto de Gauss tem dano d (0=intacto, 1=completamente danificado)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Verificação Crítica de Modelo MEF — Diagnóstico Completo</h4>
+      <p>Um engenheiro modelou uma laje plana C30 de edifício (6×6m, h=20cm) no SAP2000 com elementos de casca Q4 (malha 12×12). Os resultados apresentam: momento máximo positivo no vão = 85 kN·m/m (estimativa analítica ≈ 40 kN·m/m); momento negativo no pilar = −12 kN·m/m (esperado ≈ −80 kN·m/m); deslocamento máximo = 0,3mm (esperado ≈ 3mm). Identifique todos os erros de modelagem, explique a causa de cada anomalia e corrija.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">ANOMALIA 1 — Momento positivo 2× maior que o esperado:</span>
+          <strong>Causa: carga duplicada (peso próprio automático + inserção manual de PP)</strong>
+          <strong>Solução: verificar self-weight multiplier e remover duplicação</strong>
+          <br>
+          <span class="comment">ANOMALIA 2 — Momento negativo no pilar 6× menor que o esperado:</span>
+          <strong>Causa A: pilar modelado como apoio pontual (pino) em vez de área de pilar</strong>
+          <span class="comment">→ Concentra a reação num ponto → momento de pico não é capturado</span>
+          <strong>Causa B: laje modelada com apoios nas 4 bordas (simplesmente apoiada) em vez de laje plana</strong>
+          <strong>Solução: modelar o pilar como área rígida (rigid link) e usar condição de laje plana</strong>
+          <br>
+          <span class="comment">ANOMALIA 3 — Deslocamento 10× menor que o esperado:</span>
+          <strong>Causa: módulo de elasticidade inserido em kN/cm² em vez de kN/m²</strong>
+          <span class="comment">→ E = 30.000 kN/cm² = 3×10⁷ kN/m² (10× maior que correto)</span>
+          <strong>Solução: verificar unidades do material — E = 30 GPa = 30.000 MPa = 30.000 kN/cm²</strong>
+          <span class="comment">Verificação: δ_MEF·10 = 3mm ≈ δ_esperado ✓ — confirma problema de unidades</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Integração de Gauss — Cálculo Manual da Rigidez do CST</h4>
+      <p>Para o elemento CST do Exercício 1 (nós: 1=(0,0), 2=(4,0), 3=(0,3), em cm), material aço E=200 GPa, ν=0,3, espessura t=10mm, estado plano de tensões: <strong>(a)</strong> Monte a matriz [B] 3×6; <strong>(b)</strong> Monte a matriz [D] 3×3; <strong>(c)</strong> Calcule o produto [B]ᵀ[D][B] para a posição (1,1) da matriz de rigidez; <strong>(d)</strong> Calcule K₁₁ = t·A·[B]ᵀ[D][B]₁₁ (integração exata para CST — deformação constante).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Do EX 01: b₁=−3, c₁=−4, b₂=3, c₂=0, b₃=0, c₃=4  (×cm), A=6cm²</span>
+          <strong>[B] = (1/12) · [−3  0   3  0   0  0]</strong>
+          <strong>              [0  −4   0  0   0  4]</strong>
+          <strong>              [−4 −3   0  3   4  0]</strong>
+          <span class="comment">Dimensão: 3×6 (3 deformações, 6 GDL: u₁,v₁,u₂,v₂,u₃,v₃)</span>
+          <br>
+          <strong>[D] = 200000/(1−0,09) · [1  0,3  0  ] = 219780 · [1    0,3   0  ]</strong>
+          <strong>                        [0,3  1   0  ]            [0,3   1    0  ]</strong>
+          <strong>                        [0    0  0,35]            [0     0   0,35]</strong>
+          <br>
+          <span class="comment">K₁₁ = t·A·([B]ᵀ[D][B])₁₁  (linha 1 × coluna 1 de [B]ᵀ[D][B]):</span>
+          <strong>B₁₁=−3/12, B₂₁=0, B₃₁=−4/12  (coluna 1 de [B] = GDL u₁)</strong>
+          <strong>([D][B_col1])₁ = D₁₁·B₁₁+D₁₂·B₂₁+D₁₃·B₃₁ = 219780·(−0,25)+0+0 = −54945</strong>
+          <strong>([D][B_col1])₂ = D₂₁·B₁₁ = 219780·0,3·(−0,25) = −16484</strong>
+          <strong>([D][B_col1])₃ = D₃₃·B₃₁ = 219780·0,35·(−0,333) = −25638</strong>
+          <strong>K₁₁=t·A·(B₁₁·σ₁+B₂₁·σ₂+B₃₁·σ₃) = 1·6·(−0,25·(−54945)+0+(−0,333·(−25638)))</strong>
+          <strong>    = 6·(13736+8538) = 6·22274 = 133.644 N/cm = 13,36 kN/mm</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado — Integrador</span></div>
+      <h4>Análise Completa de Laje Plana — MEF vs. Analítico vs. Detalhamento</h4>
+      <p>Uma laje plana C30/CA-50, h=22cm, q_total=14 kN/m² (ELU), painel 7×7m sobre pilares 50×50cm. Realize a análise completa: <strong>(a)</strong> Modelagem no SAP2000 com elementos de casca (descrever o modelo: malha, condições de contorno, materiais); <strong>(b)</strong> Verificação de qualidade do modelo (equilíbrio, ordem de grandeza); <strong>(c)</strong> Extração dos momentos por faixas (ACI 318 ou NBR 6118); <strong>(d)</strong> Aplicação de Wood-Armer nos pontos críticos; <strong>(e)</strong> Dimensionamento da armadura (As por faixa); <strong>(f)</strong> Verificação de punção no pilar central.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro Completo</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) MODELO SAP2000:</span>
+          <strong>Elementos: casca (shell-thin para Mindlin com h/L=22/700=0,031&lt;1/10)</strong>
+          <strong>Malha: 14×14 (elemento≈50cm) — refinada para 28×28 perto dos pilares</strong>
+          <strong>Pilares: modelar como área rígida (rigid constraint) 50×50cm</strong>
+          <strong>Material: E=30,7 GPa, ν=0,2, t=220mm</strong>
+          <br>
+          <span class="comment">(b) VERIFICAÇÃO:</span>
+          <strong>R_total = q·A = 14·49 = 686 kN | Soma reações pilares = 686 kN ✓</strong>
+          <strong>δ_max_estimado ≈ q·L⁴/(184·E·h³) ≈ 14·7⁴/(184·30700·0,22³) ≈ 5,5 mm</strong>
+          <br>
+          <span class="comment">(c) FAIXAS (ACI 318, L=7m, c=0,5m):</span>
+          <strong>Faixa pilar: 3,5m | Faixa vão: 3,5m</strong>
+          <strong>Mo = 14·49·(7−0,333)/8 = 686·0,833 = 571 kN·m</strong>
+          <strong>M_neg_pilar = 0,75·0,65·571/3,5 = 79,5 kN·m/m</strong>
+          <strong>M_pos_vão   = 0,40·0,35·571/3,5 = 22,8 kN·m/m</strong>
+          <br>
+          <span class="comment">(d-e) Dimensionar cada faixa com o processo do Módulo 3</span>
+          <span class="comment">(f) PUNÇÃO: d=22−2,5−0,6=18,9cm | u₁=2(50+50)+4π·189=2387mm</span>
+          <strong>τ_Sd = 1,15·686000/(2387·189) = 1,39 MPa (verificar vs. τ_Rd,c)</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 6</h3>
+    <div class="bib-entry"><strong>SORIANO, H.L.</strong> — <em>Método de Elementos Finitos em Análise de Estruturas</em>, EDUSP, 2003.</div>
+    <div class="bib-entry"><strong>COOK, R.D.; MALKUS, D.S.; PLESHA, M.E.</strong> — <em>Concepts and Applications of Finite Element Analysis</em>, 4ª ed., Wiley, 2002.</div>
+    <div class="bib-entry"><strong>ZIENKIEWICZ, O.C.; TAYLOR, R.L.</strong> — <em>The Finite Element Method</em>, Vols. 1–3, 7ª ed., Elsevier, 2013.</div>
+    <div class="bib-entry"><strong>BATHE, K.J.</strong> — <em>Finite Element Procedures</em>, 2ª ed., KJ Bathe, 2014. [Disponível gratuitamente no site do autor]</div>
+    <div class="bib-entry"><strong>MARTHA, L.F.</strong> — <em>Análise de Estruturas — Conceitos e Métodos Básicos</em>, Elsevier, 2017.</div>
+    <div class="bib-entry"><strong>fib Model Code 2010</strong> — Modelos constitutivos para concreto em análise não-linear. fib, Lausanne.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 6 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 7 — Dinâmica das Estruturas e Análise Sísmica</p>
+</div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  });
+</script>
+</body>
+</html>

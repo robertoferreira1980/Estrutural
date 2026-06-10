@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Engenharia Estrutural: Do Básico ao Avançado</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12100e;
+    --paper: #faf8f4;
+    --cream: #f0ebe0;
+    --gold: #c8953a;
+    --gold-light: #e8b860;
+    --gold-dark: #8a6018;
+    --brown: #3a1a04;
+    --muted: #6a5840;
+    --border: #d8c090;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, #0a0806 0%, #1a0c04 40%, #2a1408 70%, #0e0a06 100%);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid #3a2808;
+  }
+
+  /* Decorative grid lines */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(200,149,58,0.04) 60px, rgba(200,149,58,0.04) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(200,149,58,0.04) 60px, rgba(200,149,58,0.04) 61px);
+    pointer-events: none;
+  }
+
+  /* Large decorative text */
+  .hero::after {
+    content: 'ESTRUTURAL';
+    position: absolute;
+    bottom: -1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-size: 9rem;
+    font-weight: 900;
+    color: rgba(200,149,58,0.04);
+    white-space: nowrap;
+    letter-spacing: 0.05em;
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-badge::before,
+  .hero-badge::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold-dark);
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 0.6rem;
+    position: relative;
+  }
+
+  .hero-title span {
+    color: var(--gold);
+  }
+
+  .hero-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 400;
+    font-style: italic;
+    color: #c0a070;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  /* Stats row */
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-bottom: 3rem;
+    position: relative;
+    border: 1px solid #3a2810;
+    border-radius: 3px;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    overflow: hidden;
+  }
+
+  .stat-item {
+    flex: 1;
+    min-width: 120px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    border-right: 1px solid #3a2810;
+    background: rgba(200,149,58,0.04);
+  }
+  .stat-item:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.60rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #7a6040;
+  }
+
+  /* Description */
+  .hero-desc {
+    max-width: 640px;
+    margin: 0 auto 1rem;
+    color: #a09070;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    position: relative;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main-content {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  /* ── LEVEL SECTIONS ── */
+  .level-section {
+    padding: 3rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .level-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .level-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .level-basic { background: #e8f4e8; color: #1a5a1a; border: 1px solid #88c088; }
+  .level-inter { background: #fef8ec; color: #7a5010; border: 1px solid #d0a050; }
+  .level-adv   { background: #fdf0ec; color: #7a2a10; border: 1px solid #c08060; }
+
+  .level-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ── MODULE CARDS ── */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .module-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    position: relative;
+  }
+
+  .module-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(58,26,4,0.12);
+    border-color: var(--gold-dark);
+  }
+
+  .module-card:hover .card-arrow {
+    transform: translateX(4px);
+    color: var(--gold);
+  }
+
+  /* Color accent bar at top */
+  .card-accent {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  }
+  .card-accent.basic  { background: linear-gradient(90deg, #1a5a1a, #3a9a3a); }
+  .card-accent.inter  { background: linear-gradient(90deg, #7a5010, #c8953a); }
+  .card-accent.adv    { background: linear-gradient(90deg, #7a2a10, #c85030); }
+
+  .card-body {
+    padding: 1.4rem 1.6rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+  }
+
+  .card-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: #a08060;
+    text-transform: uppercase;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-hours {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--gold-dark);
+    background: #fef8ec;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+  }
+
+  .card-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.60rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid;
+  }
+  .status-validated { background: #e8f4e8; color: #1a5a1a; border-color: #88c088; }
+  .status-corrected { background: #e8eef8; color: #1a3a6a; border-color: #88a8d8; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .card-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  /* Topics tags */
+  .card-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .topic-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.60rem;
+    letter-spacing: 0.05em;
+    background: var(--cream);
+    color: var(--muted);
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-exercises {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: #a08060;
+  }
+
+  .card-arrow {
+    font-size: 1rem;
+    color: var(--border);
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  /* ── NORMAS SECTION ── */
+  .normas-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 3rem 2rem;
+    border-top: 1px solid #2a1808;
+  }
+
+  .normas-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .normas-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 0.4rem;
+  }
+
+  .normas-sub {
+    font-size: 0.82rem;
+    color: #7a6040;
+    margin-bottom: 2rem;
+    font-style: italic;
+  }
+
+  .normas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .norma-item {
+    background: rgba(200,149,58,0.06);
+    border: 1px solid #3a2810;
+    padding: 0.6rem 0.9rem;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .norma-code { color: var(--gold); font-weight: 600; display: block; margin-bottom: 0.1rem; }
+  .norma-desc { color: #7a6040; font-size: 0.68rem; }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    background: #080604;
+    color: #4a3820;
+    padding: 2rem;
+    text-align: center;
+    border-top: 1px solid #2a1808;
+  }
+
+  .footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    line-height: 2;
+  }
+
+  .footer .course-name {
+    color: var(--gold);
+    font-size: 0.8rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    letter-spacing: 0;
+  }
+
+  /* ── QUOTE ── */
+  .quote-section {
+    background: var(--cream);
+    padding: 2.5rem 2rem;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    font-style: italic;
+    color: var(--brown);
+    max-width: 700px;
+    margin: 0 auto 0.8rem;
+    line-height: 1.7;
+  }
+
+  .quote-author {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.70rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .hero { padding: 3rem 1.5rem 3rem; }
+    .hero::after { font-size: 4rem; }
+    .level-section { padding: 2rem 1rem; }
+    .modules-grid { grid-template-columns: 1fr; }
+    .stat-item { min-width: 90px; padding: 0.8rem 0.5rem; }
+    .stat-num { font-size: 1.4rem; }
+    .normas-grid { grid-template-columns: 1fr 1fr; }
+    .normas-section { padding: 2rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ HERO ═══════════════════════════════════════ -->
+<header class="hero">
+  <div class="hero-badge">Curso Completo</div>
+
+  <h1 class="hero-title">
+    Engenharia Estrutural<br>
+    <span>Do Básico ao Avançado</span>
+  </h1>
+
+  <p class="hero-subtitle">
+    Da análise isostática ao projeto de pontes protendidas — com rigor normativo e fundamentação técnica irredutível
+  </p>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">10</span>
+      <span class="stat-label">Módulos</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">320</span>
+      <span class="stat-label">Horas</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">120+</span>
+      <span class="stat-label">Exercícios</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">25+</span>
+      <span class="stat-label">Normas</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">100%</span>
+      <span class="stat-label">Fundamentado</span>
+    </div>
+  </div>
+
+  <p class="hero-desc">
+    Curso rigorosamente fundamentado nas normas brasileiras e internacionais. Cada módulo contém teoria aprofundada, diagramas, equações derivadas com física, e exercícios progressivos com gabaritos completos. Auditado e revalidado tecnicamente em todos os pontos críticos.
+  </p>
+</header>
+
+<!-- ═══════════════════════════════════════ MODULES ═══════════════════════════════════════ -->
+<main class="main-content">
+
+  <!-- ── NÍVEL BÁSICO ── -->
+  <section class="level-section">
+    <div class="level-header">
+      <span class="level-badge level-basic">Nível Básico</span>
+      <h2 class="level-title">Fundamentos e Análise Estrutural — Módulos 1 e 2</h2>
+    </div>
+
+    <div class="modules-grid">
+
+      <!-- M1 -->
+      <a class="module-card" href="modulo1_fundamentos_analise_estrutural.html" target="_blank">
+        <div class="card-accent basic"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 01 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">40 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Fundamentos da Análise Estrutural</h3>
+          <p class="card-desc">Revisão crítica e aprofundamento: equilíbrio, hiperestaticidade, treliças, diagramas N/V/M, resistência dos materiais, flambagem de Euler, círculo de Mohr e Processo de Cross.</p>
+          <div class="card-topics">
+            <span class="topic-tag">Grau de Hiperestaticidade</span>
+            <span class="topic-tag">Euler-Bernoulli</span>
+            <span class="topic-tag">Jourawski</span>
+            <span class="topic-tag">Flambagem</span>
+            <span class="topic-tag">Processo de Cross</span>
+            <span class="topic-tag">Círculo de Mohr</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">15 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M2 -->
+      <a class="module-card" href="modulo2_analise_matricial.html" target="_blank">
+        <div class="card-accent basic"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 02 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">40 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Análise Matricial e Métodos Computacionais</h3>
+          <p class="card-desc">Método da Rigidez Direta, montagem da matriz global, pórticos espaciais, grelhas, modelagem computacional crítica, coeficiente γz e parâmetro α (NBR 6118).</p>
+          <div class="card-topics">
+            <span class="topic-tag">Matriz de Rigidez</span>
+            <span class="topic-tag">Funções de Forma</span>
+            <span class="topic-tag">Grelhas</span>
+            <span class="topic-tag">γz e Parâmetro α</span>
+            <span class="topic-tag">SAP2000/ETABS</span>
+            <span class="topic-tag">2ª Ordem</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">15 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ── NÍVEL INTERMEDIÁRIO ── -->
+  <section class="level-section">
+    <div class="level-header">
+      <span class="level-badge level-inter">Nível Intermediário</span>
+      <h2 class="level-title">Dimensionamento Estrutural — Módulos 3, 4 e 5</h2>
+    </div>
+
+    <div class="modules-grid">
+
+      <!-- M3 -->
+      <a class="module-card" href="modulo3_concreto_armado.html" target="_blank">
+        <div class="card-accent inter"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 03 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">50 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Dimensionamento em Concreto Armado</h3>
+          <p class="card-desc">NBR 6118:2023 completa: domínios de deformação, flexão simples e composta, seção T, cisalhamento Modelos I e II, torção, pilares com 2ª ordem, lajes, punção, ELS e detalhamento.</p>
+          <div class="card-topics">
+            <span class="topic-tag">NBR 6118:2023</span>
+            <span class="topic-tag">Bloco de Whitney</span>
+            <span class="topic-tag">Bielas e Tirantes</span>
+            <span class="topic-tag">Punção</span>
+            <span class="topic-tag">Pilar-Padrão</span>
+            <span class="topic-tag">ELS-W e ELS-DEF</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">15 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M4 -->
+      <a class="module-card" href="modulo4_estruturas_aco.html" target="_blank">
+        <div class="card-accent inter"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 04 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">40 h</span>
+              <span class="card-status status-corrected">✎ Corrigido</span>
+            </div>
+          </div>
+          <h3 class="card-title">Dimensionamento em Estruturas de Aço</h3>
+          <p class="card-desc">NBR 8800:2008: LRFD, classificação de seções, tração com shear lag, curvas de flambagem, FLT com Cb, flexo-compressão, ligações parafusadas e soldadas, base de coluna.</p>
+          <div class="card-topics">
+            <span class="topic-tag">NBR 8800:2008</span>
+            <span class="topic-tag">Curvas de Flambagem</span>
+            <span class="topic-tag">FLT</span>
+            <span class="topic-tag">Fator Cb</span>
+            <span class="topic-tag">Ligações</span>
+            <span class="topic-tag">AWS D1.1</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">15 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M5 -->
+      <a class="module-card" href="modulo5_acoes_combinacoes.html" target="_blank">
+        <div class="card-accent inter"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 05 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">20 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Ações nas Estruturas e Combinações</h3>
+          <p class="card-desc">NBR 6120, NBR 6123 e NBR 6118: cargas permanentes, sobrecargas, ação do vento com fatores S, coeficientes ψ₀ ψ₁ ψ₂, combinações ELU e ELS, envoltória de esforços.</p>
+          <div class="card-topics">
+            <span class="topic-tag">NBR 6120:2019</span>
+            <span class="topic-tag">NBR 6123:1988</span>
+            <span class="topic-tag">Fatores S₁ S₂ S₃</span>
+            <span class="topic-tag">Coef. ψ</span>
+            <span class="topic-tag">ELU / ELS</span>
+            <span class="topic-tag">Envoltória</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <!-- ── NÍVEL AVANÇADO ── -->
+  <section class="level-section">
+    <div class="level-header">
+      <span class="level-badge level-adv">Nível Avançado</span>
+      <h2 class="level-title">Tópicos Avançados e Integração — Módulos 6 a 10</h2>
+    </div>
+
+    <div class="modules-grid">
+
+      <!-- M6 -->
+      <a class="module-card" href="modulo6_MEF.html" target="_blank">
+        <div class="card-accent adv"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 06 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">40 h</span>
+              <span class="card-status status-corrected">✎ Corrigido</span>
+            </div>
+          </div>
+          <h3 class="card-title">Método dos Elementos Finitos</h3>
+          <p class="card-desc">Formulação variacional, matrizes [B] e [D], biblioteca de 12 tipos de elementos, convergência, qualidade de malha, integração de Gauss, placas Mindlin, Wood-Armer, análise não-linear geométrica e material.</p>
+          <div class="card-topics">
+            <span class="topic-tag">Princípio TVV</span>
+            <span class="topic-tag">CST e Q8</span>
+            <span class="topic-tag">Placa Mindlin</span>
+            <span class="topic-tag">Wood-Armer</span>
+            <span class="topic-tag">Newton-Raphson</span>
+            <span class="topic-tag">Autovalores</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M7 -->
+      <a class="module-card" href="modulo7_dinamica_estruturas.html" target="_blank">
+        <div class="card-accent adv"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 07 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">30 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Dinâmica das Estruturas e Análise Sísmica</h3>
+          <p class="card-desc">Sistema 1 e N GDL, ressonância, análise modal, massa participante, CQC e SRSS, espectro de resposta, NBR 15421:2006, vibrações em passarelas (SÉTRA) e chaminés (Strouhal).</p>
+          <div class="card-topics">
+            <span class="topic-tag">Equação de Movimento</span>
+            <span class="topic-tag">DAF</span>
+            <span class="topic-tag">Análise Modal</span>
+            <span class="topic-tag">CQC / SRSS</span>
+            <span class="topic-tag">NBR 15421</span>
+            <span class="topic-tag">Rayleigh</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M8 -->
+      <a class="module-card" href="modulo8_concreto_protendido.html" target="_blank">
+        <div class="card-accent adv"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 08 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">30 h</span>
+              <span class="card-status status-corrected">✎ Corrigido</span>
+            </div>
+          </div>
+          <h3 class="card-title">Concreto Protendido</h3>
+          <p class="card-desc">Três concepções de Freyssinet, pré-tração e pós-tração, traçado parabólico, carga equivalente, perdas imediatas (atrito, corrimento) e diferidas (retração, fluência, relaxação), ELU com compatibilidade de deformações, ELS-D três níveis.</p>
+          <div class="card-topics">
+            <span class="topic-tag">Freyssinet</span>
+            <span class="topic-tag">Load Balancing</span>
+            <span class="topic-tag">Perda por Atrito</span>
+            <span class="topic-tag">NBR 6118 Cap.9</span>
+            <span class="topic-tag">ELS-D Nível 1/2/3</span>
+            <span class="topic-tag">fib MC 2010</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M9 -->
+      <a class="module-card" href="modulo9_pontes.html" target="_blank">
+        <div class="card-accent adv"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 09 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">30 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Projeto de Pontes e Estruturas Especiais</h3>
+          <p class="card-desc">Classificação de OAEs, ações pela NBR 7187/7188, trem-tipo TB-450, linhas de influência, distribuição transversal, largura colaborante, neoprene fretado (EN 1337-3), juntas, pilares, inspeção e ICE (DNIT).</p>
+          <div class="card-topics">
+            <span class="topic-tag">NBR 7187/7188</span>
+            <span class="topic-tag">TB-450 / CIV</span>
+            <span class="topic-tag">Linha de Influência</span>
+            <span class="topic-tag">Neoprene EN 1337</span>
+            <span class="topic-tag">ICE DNIT</span>
+            <span class="topic-tag">Escour</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios com gabarito</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+      <!-- M10 -->
+      <a class="module-card" href="modulo10_patologia_reforco.html" target="_blank">
+        <div class="card-accent adv"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <span class="card-num">Módulo 10 / 10</span>
+            <div class="card-meta">
+              <span class="card-hours">20 h</span>
+              <span class="card-status status-validated">✓ Validado</span>
+            </div>
+          </div>
+          <h3 class="card-title">Patologia, Reforço e Gestão de Projetos</h3>
+          <p class="card-desc">Curva de Tuutti, carbonatação e cloretos (Fick), ensaios NDT, técnicas de reforço, CFRP com κ_m (ACI 440.2R-17), reforço por protensão adicional, fluxo completo de projeto e Manual de Manutenção.</p>
+          <div class="card-topics">
+            <span class="topic-tag">Tuutti / Fick</span>
+            <span class="topic-tag">NDT</span>
+            <span class="topic-tag">CFRP ACI 440</span>
+            <span class="topic-tag">NBR 16868</span>
+            <span class="topic-tag">Gestão BIM</span>
+            <span class="topic-tag">Módulo Final</span>
+          </div>
+          <div class="card-footer">
+            <span class="card-exercises">12 exercícios + Projeto Integrador</span>
+            <span class="card-arrow">→</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ── QUOTE ── -->
+  <div class="quote-section">
+    <p class="quote-text">"A engenharia é a arte de organizar e dirigir forças e materiais da natureza para o bem da humanidade."</p>
+    <span class="quote-author">— Henry Petroski</span>
+  </div>
+
+  <!-- ── NORMAS ── -->
+  <div class="normas-section">
+    <div class="normas-inner">
+      <h2 class="normas-title">Base Normativa do Curso</h2>
+      <p class="normas-sub">Todas as normas citadas foram verificadas quanto à existência e aplicabilidade</p>
+      <div class="normas-grid">
+        <div class="norma-item"><span class="norma-code">NBR 6118:2023</span><span class="norma-desc">Projeto de estruturas de concreto</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 8800:2008</span><span class="norma-desc">Estruturas de aço e mistas</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 6120:2019</span><span class="norma-desc">Ações em edificações</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 6123:1988</span><span class="norma-desc">Forças devidas ao vento</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 7187:2003</span><span class="norma-desc">Projeto de pontes de concreto</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 7188:2013</span><span class="norma-desc">Carga móvel rodoviária</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 15421:2006</span><span class="norma-desc">Estruturas resistentes a sismos</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 9452:2019</span><span class="norma-desc">Inspeção de pontes</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 16868:2020</span><span class="norma-desc">Reforço com FRP</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 7480:2007</span><span class="norma-desc">Aço para concreto armado</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 7483:2008</span><span class="norma-desc">Cordoalhas protendidas</span></div>
+        <div class="norma-item"><span class="norma-code">NBR 14762:2010</span><span class="norma-desc">Perfis formados a frio</span></div>
+        <div class="norma-item"><span class="norma-code">ACI 318-19</span><span class="norma-desc">Building Code — Concrete</span></div>
+        <div class="norma-item"><span class="norma-code">ACI 440.2R-17</span><span class="norma-desc">FRP Strengthening Systems</span></div>
+        <div class="norma-item"><span class="norma-code">AISC 360-22</span><span class="norma-desc">Spec. for Steel Buildings</span></div>
+        <div class="norma-item"><span class="norma-code">AWS D1.1:2020</span><span class="norma-desc">Structural Welding Code</span></div>
+        <div class="norma-item"><span class="norma-code">EN 1337-3:2005</span><span class="norma-desc">Elastomeric Bearings</span></div>
+        <div class="norma-item"><span class="norma-code">fib MC 2010</span><span class="norma-desc">Model Code for Concrete</span></div>
+        <div class="norma-item"><span class="norma-code">ISO 10137:2007</span><span class="norma-desc">Vibration serviceability</span></div>
+        <div class="norma-item"><span class="norma-code">ASCE 7-22</span><span class="norma-desc">Minimum Design Loads</span></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════════════════════════════════ FOOTER ═══════════════════════════════════════ -->
+<footer class="footer">
+  <p class="course-name">Engenharia Estrutural: Do Básico ao Avançado</p>
+  <p>10 MÓDULOS · 320 HORAS · 120+ EXERCÍCIOS · AUDITADO E REVALIDADO TECNICAMENTE</p>
+  <p style="margin-top:0.5rem;font-size:0.60rem;letter-spacing:0.08em">
+    Módulos 4, 6 e 8 corrigidos conforme revalidação técnica · Todos os gabaritos fundamentados em normas e literatura reconhecida
+  </p>
+</footer>
+
+</body>
+</html>

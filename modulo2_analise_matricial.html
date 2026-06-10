@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 2 — Análise Matricial e Métodos Computacionais</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12181f;
+    --paper: #f0f4f8;
+    --cream: #e4ecf4;
+    --accent: #1a4a7a;
+    --accent2: #2e7bbf;
+    --gold: #c8953a;
+    --rust: #8b3a2a;
+    --muted: #556070;
+    --border: #b0c4d8;
+    --highlight: #ddeeff;
+    --green: #1e5c38;
+    --code-bg: #0d1520;
+    --code-text: #c8dff0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+
+  /* HEADER */
+  .course-header {
+    background: linear-gradient(135deg, #0d1a2e 0%, #1a3a5c 60%, #0d2a3e 100%);
+    color: var(--paper);
+    padding: 3rem 4rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .course-header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -10%;
+    width: 60%; height: 200%;
+    background: radial-gradient(ellipse, rgba(46,123,191,0.12) 0%, transparent 70%);
+  }
+  .course-header::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 40%;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 8px,
+      rgba(200,180,100,0.03) 8px, rgba(200,180,100,0.03) 9px
+    );
+  }
+  .header-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .course-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.15;
+    margin-bottom: 0.4rem;
+    position: relative;
+  }
+  .course-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    font-style: italic;
+    color: #8ab4d4;
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  .header-meta {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    letter-spacing: 0.15em;
+    color: #6a8aaa;
+    text-transform: uppercase;
+  }
+  .meta-value { font-size: 0.95rem; color: var(--gold); font-weight: 600; }
+
+  /* LAYOUT */
+  .page-wrap { max-width: 900px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+  /* PROGRESS */
+  .progress-bar { height: 4px; background: var(--border); margin-bottom: 3rem; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; }
+
+  /* TOC */
+  .toc {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3.5rem;
+    border-radius: 2px;
+  }
+  .toc h3 { font-family: 'Playfair Display', serif; font-size: 1rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.2rem; }
+  .toc ol { list-style: none; counter-reset: toc-c; }
+  .toc li { counter-increment: toc-c; display: flex; align-items: baseline; gap: 0.5rem; padding: 0.25rem 0; font-size: 0.93rem; }
+  .toc li::before { content: counter(toc-c, decimal-leading-zero); font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--accent2); min-width: 2rem; }
+  .toc a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--border); transition: color 0.2s; }
+  .toc a:hover { color: var(--accent); }
+
+  /* SECTIONS */
+  .module-section { margin-bottom: 4rem; }
+  .section-number { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--accent2); text-transform: uppercase; display: block; margin-bottom: 0.4rem; }
+  h2.section-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; margin-bottom: 1.8rem; line-height: 1.25; }
+  h3.subsection-title { font-family: 'Playfair Display', serif; font-size: 1.22rem; font-weight: 700; color: var(--accent); margin: 2.2rem 0 0.9rem; padding-left: 0.8rem; border-left: 3px solid var(--accent2); }
+  h4.topic-title { font-family: 'Source Serif 4', serif; font-weight: 600; color: var(--rust); margin: 1.6rem 0 0.6rem; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.87rem; }
+
+  p { margin-bottom: 1.1rem; color: #1e2a36; }
+  p + p { text-indent: 1.5rem; }
+
+  /* CALLOUTS */
+  .callout { padding: 1.3rem 1.6rem; margin: 1.8rem 0; border-radius: 2px; }
+  .callout-label { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; display: block; }
+  .callout.definition { background: #e8f0f8; border-left: 4px solid var(--accent); }
+  .callout.definition .callout-label { color: var(--accent); }
+  .callout.important { background: #fef8ec; border-left: 4px solid var(--gold); }
+  .callout.important .callout-label { color: #a07020; }
+  .callout.warning { background: #fdf0f0; border-left: 4px solid var(--rust); }
+  .callout.warning .callout-label { color: var(--rust); }
+  .callout.insight { background: #e8f4ec; border-left: 4px solid var(--green); }
+  .callout.insight .callout-label { color: var(--green); }
+
+  /* FORMULA */
+  .formula-block {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.93rem;
+    padding: 1.4rem 2rem;
+    margin: 1.6rem 0;
+    border-radius: 3px;
+    overflow-x: auto;
+    line-height: 2;
+    border-left: 3px solid var(--accent2);
+  }
+  .formula-block .formula-label { font-size: 0.64rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent2); display: block; margin-bottom: 0.5rem; opacity: 0.9; }
+  .formula-block .comment { color: #5a7a9a; font-size: 0.82rem; }
+  .formula-block strong { color: #80c8f0; }
+  .formula-block em { color: var(--gold); font-style: normal; }
+
+  /* MATRIX DISPLAY */
+  .matrix-display {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    padding: 1.6rem 2rem;
+    margin: 1.6rem 0;
+    border-radius: 3px;
+    overflow-x: auto;
+    line-height: 1.9;
+    border-left: 3px solid var(--gold);
+  }
+  .matrix-display .mat-label { font-size: 0.64rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 0.8rem; }
+  .matrix-display .mat-row { display: flex; gap: 1.5rem; padding: 0.15rem 0; }
+  .matrix-display .mat-val { min-width: 5rem; text-align: right; }
+  .matrix-display .mat-val.pos { color: #80e0a0; }
+  .matrix-display .mat-val.neg { color: #e08080; }
+  .matrix-display .mat-val.zero { color: #446070; }
+  .matrix-display .mat-bracket { color: #4a7a9a; font-size: 2rem; line-height: 1; align-self: center; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; margin: 1.8rem 0; font-size: 0.9rem; }
+  .data-table th { background: var(--accent); color: #fff; padding: 0.7rem 1rem; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .data-table td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .data-table tr:nth-child(even) td { background: var(--cream); }
+  .data-table tr:hover td { background: var(--highlight); }
+
+  /* DIAGRAM */
+  .diagram-wrap { background: #fff; border: 1px solid var(--border); padding: 1.5rem; margin: 2rem 0; text-align: center; border-radius: 2px; }
+  .diagram-caption { font-size: 0.82rem; color: var(--muted); margin-top: 0.8rem; font-style: italic; }
+
+  ul.content-list, ol.content-list { margin: 1rem 0 1.2rem 1.5rem; }
+  ul.content-list li, ol.content-list li { margin-bottom: 0.5rem; line-height: 1.7; }
+  ul.content-list li::marker { color: var(--accent2); }
+
+  /* EXERCISES */
+  .exercises-section { background: var(--ink); color: var(--paper); padding: 3rem 3.5rem; margin-top: 4rem; border-radius: 2px; }
+  .exercises-section h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); margin-bottom: 0.4rem; }
+  .exercises-section .ex-subtitle { font-size: 0.85rem; color: #6a8aaa; font-style: italic; margin-bottom: 2.5rem; display: block; }
+  .exercise { border: 1px solid #1e2e40; border-left: 4px solid var(--accent2); padding: 1.5rem 1.8rem; margin-bottom: 2rem; background: #0d1a26; border-radius: 1px; }
+  .exercise-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+  .exercise-num { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; background: var(--accent2); color: #fff; padding: 0.2rem 0.6rem; border-radius: 2px; letter-spacing: 0.1em; font-weight: 600; white-space: nowrap; }
+  .exercise-level { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; padding: 0.2rem 0.6rem; border-radius: 2px; text-transform: uppercase; }
+  .level-basico { background: #0e2a18; color: #5ad080; border: 1px solid #1e4a28; }
+  .level-medio { background: #2a1e08; color: #e0a840; border: 1px solid #4a3010; }
+  .level-avancado { background: #2a0e0e; color: #e07070; border: 1px solid #4a1818; }
+  .exercise h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #c8e0f8; margin-bottom: 0.8rem; font-weight: 700; }
+  .exercise p { color: #8aaac8; font-size: 0.93rem; line-height: 1.7; margin-bottom: 0.7rem; }
+  .exercise p + p { text-indent: 0; }
+  .exercise .formula-block { font-size: 0.85rem; padding: 1rem 1.4rem; background: #060e18; border-color: var(--accent); }
+  .exercise-data { background: #060e18; border: 1px solid #1e2e40; padding: 1rem 1.4rem; margin: 1rem 0; border-radius: 2px; }
+  .exercise-data p { color: #5a7a9a; font-size: 0.85rem; margin-bottom: 0.3rem; }
+  .exercise-data strong { color: var(--gold); }
+  .gabarito-toggle { background: none; border: 1px solid #2a4a6a; color: var(--accent2); padding: 0.5rem 1.2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; margin-top: 1rem; border-radius: 2px; transition: all 0.2s; }
+  .gabarito-toggle:hover { background: #1a2a3a; border-color: var(--accent2); }
+  .gabarito-content { display: none; margin-top: 1rem; padding: 1rem 1.4rem; background: #0a1822; border: 1px solid #1a3a5a; border-radius: 2px; }
+  .gabarito-content.visible { display: block; }
+  .gabarito-content p { color: #7aaac8; font-size: 0.88rem; }
+  .gabarito-content .formula-block { background: #060e16; border-color: #1a5a8a; font-size: 0.80rem; }
+
+  /* BIBLIOGRAPHY */
+  .bibliography { background: var(--cream); border: 1px solid var(--border); padding: 2rem 2.5rem; margin-top: 3rem; }
+  .bibliography h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); margin-bottom: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .bib-entry { padding: 0.5rem 0; border-bottom: 1px dotted var(--border); font-size: 0.88rem; color: var(--muted); }
+  .bib-entry strong { color: var(--ink); }
+
+  .sep { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+  .ornament { text-align: center; color: var(--border); font-size: 1.2rem; margin: 2rem 0; letter-spacing: 1rem; }
+
+  @media (max-width: 640px) {
+    .course-header { padding: 2rem 1.5rem; }
+    .course-header h1 { font-size: 1.9rem; }
+    .page-wrap { padding: 2rem 1rem 4rem; }
+    .exercises-section { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 2</h1>
+  <h2>Análise Matricial e Métodos Computacionais</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">40 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Básico — Intermediário</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulo 1 completo</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">02 / 10</span></div>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Fundamentos do Método da Rigidez Direta</a></li>
+      <li><a href="#sec2">Matriz de Rigidez de Elementos</a></li>
+      <li><a href="#sec3">Montagem da Matriz Global e Resolução</a></li>
+      <li><a href="#sec4">Cargas Distribuídas — Vetores de Forças Equivalentes</a></li>
+      <li><a href="#sec5">Pórticos Espaciais e Grelhas</a></li>
+      <li><a href="#sec6">Modelagem Computacional Crítica</a></li>
+      <li><a href="#sec7">Análise de 2ª Ordem e Coeficiente γz</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">🖥️ Mensagem do Módulo</span>
+      <p style="margin:0">O engenheiro moderno calcula estruturas com o computador. Mas o computador não pensa — você pensa. Este módulo revela o que acontece <em>dentro</em> do SAP2000 quando você clica em "Run": a álgebra matricial que transforma geometria, seções e cargas em esforços internos. Compreender essa caixa-preta é o que separa quem usa software com <strong>autoridade</strong> de quem usa com <strong>ansiedade</strong>.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 2.1</span>
+    <h2 class="section-title">Fundamentos do Método da Rigidez Direta</h2>
+
+    <h3 class="subsection-title">2.1.1 A Lógica Central do Método</h3>
+
+    <p>O Método da Rigidez Direta (ou Método dos Deslocamentos) é a espinha dorsal de todo software de análise estrutural. A ideia é elegantemente simples: em vez de trabalhar com forças desconhecidas (como no Método das Forças), trabalhamos com <strong>deslocamentos nodais desconhecidos</strong>. A relação entre deslocamentos e forças é a <em>rigidez</em>.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Conceito Fundamental</span>
+      <p style="margin:0">A equação governante do Método da Rigidez é: <strong>[K]{u} = {F}</strong>, onde [K] é a matriz de rigidez global da estrutura, {u} é o vetor de deslocamentos nodais desconhecidos e {F} é o vetor de forças nodais aplicadas. Uma vez resolvido o sistema (encontrado {u}), os esforços internos em cada elemento são recuperados pela relação constitutiva local.</p>
+    </div>
+
+    <p>A filosofia do método em 5 etapas:</p>
+
+    <ol class="content-list">
+      <li><strong>Discretizar:</strong> Dividir a estrutura em elementos finitos (barras), identificar os nós e seus graus de liberdade</li>
+      <li><strong>Formular:</strong> Calcular a matriz de rigidez local [k] de cada elemento em seu sistema de coordenadas locais</li>
+      <li><strong>Transformar:</strong> Rotacionar [k] para o sistema global via matriz de transformação [T]: [K_e] = [T]ᵀ[k][T]</li>
+      <li><strong>Montar:</strong> Assemblar a matriz de rigidez global [K] por superposição direta (método do direct stiffness)</li>
+      <li><strong>Resolver:</strong> Aplicar condições de contorno, resolver o sistema linear e recuperar esforços</li>
+    </ol>
+
+    <h3 class="subsection-title">2.1.2 Graus de Liberdade — A Linguagem do Método</h3>
+
+    <p>O conceito de grau de liberdade (GDL) é central. Cada nó possui um conjunto de deslocamentos independentes possíveis. Para estruturas planas:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo de Estrutura</th><th>GDL por Nó</th><th>Tipos de Deslocamento</th></tr></thead>
+      <tbody>
+        <tr><td>Treliça plana</td><td>2</td><td>u (horizontal), v (vertical)</td></tr>
+        <tr><td>Viga / Pórtico plano</td><td>3</td><td>u (axial), v (transversal), θ (rotação)</td></tr>
+        <tr><td>Grelha plana</td><td>3</td><td>w (fora do plano), θx, θy</td></tr>
+        <tr><td>Pórtico espacial</td><td>6</td><td>u, v, w (translações) + θx, θy, θz (rotações)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Por Que os GDL Importam na Prática?</span>
+      <p style="margin:0">O número total de GDL da estrutura define o tamanho do sistema de equações lineares que o computador precisa resolver. Uma edificação de 10 pavimentos com 200 nós por pavimento, em modelo 3D (6 GDL/nó), tem 200×10×6 = 12.000 incógnitas. A eficiência dos algoritmos de solução (fatoração de Cholesky, skyline) depende diretamente da organização desses GDL — é por isso que a numeração dos nós no software impacta o tempo de processamento.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 2.2</span>
+    <h2 class="section-title">Matriz de Rigidez de Elementos</h2>
+
+    <h3 class="subsection-title">2.2.1 Elemento de Barra Axial (Treliça)</h3>
+
+    <p>O elemento mais simples é a barra axial — apenas força normal, sem flexão. Cada extremidade possui 1 GDL axial (deslocamento u). A matriz de rigidez local 2×2 é derivada diretamente da Lei de Hooke: F = k·δ = (EA/L)·δ.</p>
+
+    <div class="matrix-display">
+      <span class="mat-label">Matriz de Rigidez Local — Barra Axial (2×2)</span>
+      <p style="color:#5a8aaa; font-size:0.8rem; margin-bottom:1rem;">Nós locais: 1 (extremidade i) e 2 (extremidade j)</p>
+      <div style="display:flex; align-items:center; gap:1rem;">
+        <span style="color:#6090b0;">[k] = (EA/L) ·</span>
+        <span class="mat-bracket">[</span>
+        <div>
+          <div class="mat-row">
+            <span class="mat-val pos">+1</span>
+            <span class="mat-val neg">−1</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val neg">−1</span>
+            <span class="mat-val pos">+1</span>
+          </div>
+        </div>
+        <span class="mat-bracket">]</span>
+      </div>
+      <br>
+      <span class="comment">Interpretação física: se u₁=1 e u₂=0, a barra encurta → gera força de compressão</span>
+      <span class="comment">K₁₁ = +EA/L → força em 1 para manter u₁=1 com u₂=0</span>
+      <span class="comment">K₁₂ = −EA/L → reação em 1 quando se impõe u₂=1 com u₁=0</span>
+    </div>
+
+    <h3 class="subsection-title">2.2.2 Elemento de Viga de Euler-Bernoulli (4×4)</h3>
+
+    <p>Para um elemento de viga com dois nós, cada nó com 2 GDL (deslocamento transversal v e rotação θ), a matriz de rigidez local 4×4 é derivada integrando a equação diferencial de flexão EIv'' = M(x), com as funções de forma cúbicas de Hermite.</p>
+
+    <p>As funções de forma cúbicas de Hermite são os 4 polinômios que interpolam o campo de deslocamentos v(x) em função dos 4 GDL nodais {v₁, θ₁, v₂, θ₂}. São elas: N₁(x), N₂(x), N₃(x) e N₄(x), onde cada uma vale 1 no seu GDL correspondente e 0 nos demais.</p>
+
+    <div class="matrix-display">
+      <span class="mat-label">Matriz de Rigidez Local — Viga Euler-Bernoulli (4×4)</span>
+      <p style="color:#5a8aaa; font-size:0.8rem; margin-bottom:1rem;">GDL: {v₁, θ₁, v₂, θ₂} — derivada pela integração ∫[B]ᵀEI[B]dx</p>
+      <div style="display:flex; align-items:center; gap:1rem; overflow-x:auto;">
+        <span style="color:#6090b0;">[k] = (EI/L³) ·</span>
+        <span class="mat-bracket">[</span>
+        <div>
+          <div class="mat-row">
+            <span class="mat-val pos">+12</span>
+            <span class="mat-val pos">+6L</span>
+            <span class="mat-val neg">−12</span>
+            <span class="mat-val pos">+6L</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val pos">+6L</span>
+            <span class="mat-val pos">+4L²</span>
+            <span class="mat-val neg">−6L</span>
+            <span class="mat-val pos">+2L²</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val neg">−12</span>
+            <span class="mat-val neg">−6L</span>
+            <span class="mat-val pos">+12</span>
+            <span class="mat-val neg">−6L</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val pos">+6L</span>
+            <span class="mat-val pos">+2L²</span>
+            <span class="mat-val neg">−6L</span>
+            <span class="mat-val pos">+4L²</span>
+          </div>
+        </div>
+        <span class="mat-bracket">]</span>
+      </div>
+      <br>
+      <span class="comment">Linha 1: forças transversais associadas ao deslocamento v₁=1</span>
+      <span class="comment">Linha 2: momentos associados à rotação θ₁=1</span>
+      <span class="comment">K₂₂ = 4EI/L → rigidez rotacional no nó 1 (engaste-engaste: fórmula do Método de Cross!)</span>
+      <span class="comment">K₂₄ = 2EI/L → acoplamento rotacional entre nós (carry-over do Cross!)</span>
+    </div>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Conexão Profunda com o Módulo 1</span>
+      <p style="margin:0">Observe que K₂₂ = 4EI/L e K₂₄ = 2EI/L — são exatamente a rigidez e o fator de transporte do Processo de Cross! O Cross é, na essência, um método iterativo de resolver a equação [K]{u} = {F}, onde [K] é essa mesma matriz de rigidez global. Entender isso revela que Cross e Método da Rigidez são <em>o mesmo método</em>, apresentados de formas diferentes.</p>
+    </div>
+
+    <h3 class="subsection-title">2.2.3 Elemento de Pórtico Plano (6×6)</h3>
+
+    <p>O elemento completo de pórtico plano combina os comportamentos axial e de viga. Cada nó tem 3 GDL (u, v, θ), resultando em uma matriz 6×6 que é a superposição das matrizes axial e de flexão nos GDL correspondentes.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Elemento de Pórtico Plano — GDL e Organização</span>
+      <span class="comment">GDL locais: {u₁, v₁, θ₁, u₂, v₂, θ₂}</span>
+      <span class="comment">A matriz 6×6 é construída por superposição:</span>
+      <br>
+      <strong>[k]_pórtico = [k]_axial (em u₁, u₂) + [k]_viga (em v₁, θ₁, v₂, θ₂)</strong>
+      <br>
+      <span class="comment">Os GDL axiais e transversais são desacoplados no sistema LOCAL</span>
+      <span class="comment">(uma barra horizontal não tem interação axial-flexão em coordenadas locais)</span>
+      <span class="comment">O acoplamento surge APENAS ao transformar para coordenadas globais (barra inclinada)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 2.3</span>
+    <h2 class="section-title">Montagem da Matriz Global e Resolução do Sistema</h2>
+
+    <h3 class="subsection-title">2.3.1 Matriz de Transformação de Coordenadas</h3>
+
+    <p>Quando uma barra está inclinada em relação ao sistema de coordenadas global, seus GDL locais (axial e transversal na direção da barra) precisam ser expressos nos GDL globais (horizontal e vertical). Esta transformação é realizada pela <strong>matriz de transformação [T]</strong>.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Matriz de Transformação — Elemento Inclinado (ângulo α com horizontal)</span>
+      <span class="comment">c = cos(α),  s = sin(α)</span>
+      <br>
+      <strong>[T] = [ c   s   0   0   0   0 ]</strong>
+      <strong>      [−s   c   0   0   0   0 ]</strong>
+      <strong>      [ 0   0   1   0   0   0 ]</strong>
+      <strong>      [ 0   0   0   c   s   0 ]</strong>
+      <strong>      [ 0   0   0  −s   c   0 ]</strong>
+      <strong>      [ 0   0   0   0   0   1 ]</strong>
+      <br>
+      <span class="comment">Rigidez global do elemento:</span>
+      <strong>[K_e]_global = [T]ᵀ · [k]_local · [T]</strong>
+      <span class="comment">Esta é a operação que "rotaciona" a rigidez do elemento para o sistema global</span>
+    </div>
+
+    <h3 class="subsection-title">2.3.2 Montagem por Superposição Direta (Direct Stiffness)</h3>
+
+    <p>A montagem da matriz de rigidez global [K] é realizada pelo método de superposição direta: cada coeficiente K_ij da matriz global recebe a contribuição de todos os elementos cujos GDL incluem i e j. O processo é algorítmico e inequívoco:</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Regra de Montagem (Assembly Rule)</span>
+      <p style="margin:0">Para cada elemento e, com matriz de rigidez global [K_e] e mapeamento de GDL locais → globais dado pelo vetor de conectividade {DOF_e}: para cada par (i_local, j_local), adicione K_e[i_local][j_local] à posição K[DOF_e[i_local]][DOF_e[j_local]] da matriz global. A matriz global é sempre <strong>simétrica e positiva semi-definida</strong> (torna-se positiva definida após aplicação das condições de contorno).</p>
+    </div>
+
+    <h4 class="topic-title">Exemplo Numérico: Estrutura de 2 Barras e 3 Nós</h4>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 600 180" xmlns="http://www.w3.org/2000/svg">
+        <!-- Estrutura -->
+        <line x1="80" y1="90" x2="280" y2="90" stroke="#1a4a7a" stroke-width="3"/>
+        <line x1="280" y1="90" x2="480" y2="90" stroke="#1a4a7a" stroke-width="3"/>
+        <!-- Nós -->
+        <circle cx="80" cy="90" r="7" fill="#8b3a2a"/>
+        <circle cx="280" cy="90" r="7" fill="#1a4a7a"/>
+        <circle cx="480" cy="90" r="7" fill="#2e7bbf"/>
+        <!-- Labels nós -->
+        <text x="70" y="115" font-family="JetBrains Mono" font-size="11" fill="#1a4a7a">Nó 1</text>
+        <text x="266" y="115" font-family="JetBrains Mono" font-size="11" fill="#1a4a7a">Nó 2</text>
+        <text x="466" y="115" font-family="JetBrains Mono" font-size="11" fill="#1a4a7a">Nó 3</text>
+        <!-- Labels elementos -->
+        <text x="160" y="78" font-family="JetBrains Mono" font-size="10" fill="#c8953a">Elem. 1 (EA/L=k₁)</text>
+        <text x="355" y="78" font-family="JetBrains Mono" font-size="10" fill="#c8953a">Elem. 2 (EA/L=k₂)</text>
+        <!-- Apoio engaste nó 1 -->
+        <rect x="55" y="82" width="18" height="16" fill="#ccc" stroke="#444" stroke-width="1"/>
+        <line x1="50" y1="80" x2="50" y2="100" stroke="#444" stroke-width="2"/>
+        <!-- Força nó 3 -->
+        <line x1="520" y1="90" x2="488" y2="90" stroke="#8b3a2a" stroke-width="2" marker-end="url(#arrowR)"/>
+        <text x="525" y="94" font-family="JetBrains Mono" font-size="11" fill="#8b3a2a">P</text>
+        <!-- GDL labels -->
+        <text x="75" y="60" font-family="JetBrains Mono" font-size="9" fill="#556070">u₁=0</text>
+        <text x="270" y="60" font-family="JetBrains Mono" font-size="9" fill="#2e7bbf">u₂ (?)</text>
+        <text x="470" y="60" font-family="JetBrains Mono" font-size="9" fill="#2e7bbf">u₃ (?)</text>
+        <defs>
+          <marker id="arrowR" markerWidth="6" markerHeight="6" refX="0" refY="3" orient="auto">
+            <path d="M6,0 L0,3 L6,6 Z" fill="#8b3a2a"/>
+          </marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 2.1 — Estrutura de duas barras axiais em série: exemplo de montagem da matriz global</p>
+    </div>
+
+    <div class="matrix-display">
+      <span class="mat-label">Montagem da Matriz Global — 2 Barras Axiais em Série</span>
+      <span class="comment">Elem. 1 (nós 1-2, k₁=EA₁/L₁): K_e1 contribui para posições (1,1),(1,2),(2,1),(2,2)</span>
+      <span class="comment">Elem. 2 (nós 2-3, k₂=EA₂/L₂): K_e2 contribui para posições (2,2),(2,3),(3,2),(3,3)</span>
+      <br>
+      <div style="display:flex; align-items:center; gap:1rem;">
+        <span style="color:#6090b0;">[K]_global =</span>
+        <span class="mat-bracket">[</span>
+        <div>
+          <div class="mat-row">
+            <span class="mat-val pos">+k₁</span>
+            <span class="mat-val neg">−k₁</span>
+            <span class="mat-val zero">0</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val neg">−k₁</span>
+            <span class="mat-val pos">k₁+k₂</span>
+            <span class="mat-val neg">−k₂</span>
+          </div>
+          <div class="mat-row">
+            <span class="mat-val zero">0</span>
+            <span class="mat-val neg">−k₂</span>
+            <span class="mat-val pos">+k₂</span>
+          </div>
+        </div>
+        <span class="mat-bracket">]</span>
+      </div>
+      <br>
+      <span class="comment">Note: K[2][2] = k₁+k₂ → soma das contribuições dos 2 elementos no nó compartilhado</span>
+      <span class="comment">Aplicando u₁=0 (apoio): eliminar linha/coluna 1 → sistema 2×2</span>
+      <strong>[k₁+k₂  −k₂] {u₂}   {0}</strong>
+      <strong>[−k₂    +k₂] {u₃} = {P}</strong>
+      <span class="comment">Solução: u₃ = P/k₂ + P/(k₁) = P(1/k₁+1/k₂) → mola em série!</span>
+    </div>
+
+    <h3 class="subsection-title">2.3.3 Condições de Contorno e Recuperação de Esforços</h3>
+
+    <p>Após a montagem da matriz global, aplicam-se as condições de contorno (deslocamentos prescritos nos apoios). O método mais comum é a <strong>penalização</strong> (multiplicar K_ii por um fator enorme) ou a <strong>eliminação</strong> (remover linhas e colunas correspondentes). Após a solução, os esforços internos de cada elemento são recuperados:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Recuperação de Esforços Internos</span>
+      <span class="comment">1. Obter deslocamentos nodais globais do elemento: {u_e} = {u_{i_global}, u_{j_global}}</span>
+      <span class="comment">2. Transformar para coordenadas locais: {u_e_local} = [T]{u_e}</span>
+      <span class="comment">3. Calcular esforços: {f_e_local} = [k]_local · {u_e_local}</span>
+      <br>
+      <strong>N_barra = (EA/L)·(u_j_local − u_i_local)</strong>
+      <strong>M_i = EI/L · (4θᵢ + 2θⱼ − 6v/L) + MEP_i  [com cargas distribuídas]</strong>
+      <strong>M_j = EI/L · (2θᵢ + 4θⱼ − 6v/L) + MEP_j</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 2.4</span>
+    <h2 class="section-title">Cargas Distribuídas — Vetores de Forças Nodais Equivalentes</h2>
+
+    <p>O Método da Rigidez, em sua formulação básica, só aceita forças <em>nos nós</em>. Para lidar com cargas distribuídas ao longo das barras, utiliza-se o conceito de <strong>vetor de cargas nodais equivalentes</strong> (também chamado de vetor de forças de engastamento perfeito com sinal trocado).</p>
+
+    <h3 class="subsection-title">2.4.1 O Princípio da Superposição</h3>
+
+    <p>A solução para uma barra com carga distribuída é decomposta em dois problemas:</p>
+
+    <ol class="content-list">
+      <li><strong>Problema 1 — Engastamento perfeito:</strong> Ambas as extremidades são fixas. A carga distribuída gera forças e momentos de reação nos engastes (MEP — Momentos de Engastamento Perfeito). Esses esforços são tabelados e conhecidos.</li>
+      <li><strong>Problema 2 — Estrutura sem carga distribuída:</strong> As forças nodais equivalentes (= −MEP) são aplicadas nos nós. O Método da Rigidez resolve este problema normalmente.</li>
+    </ol>
+
+    <p>Os esforços finais são a <strong>superposição</strong> dos dois problemas: esforços do Problema 2 + MEP do Problema 1.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Vetor de Cargas Equivalentes — Carga Uniforme q (sentido ↓) em Viga de Vão L</span>
+      <span class="comment">Forças nodais equivalentes (sinal oposto ao MEP):</span>
+      <br>
+      <strong>{F_eq} = {  qL/2,   +qL²/12,   qL/2,   −qL²/12  }</strong>
+      <span class="comment">          ↑ v₁    ↑ θ₁(↺)  ↑ v₂    ↑ θ₂(↻)</span>
+      <br>
+      <span class="comment">Interpretação: é como se a carga distribuída fosse "substituída" por</span>
+      <span class="comment">uma força vertical qL/2 e um par de momentos ±qL²/12 em cada nó</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 2.5</span>
+    <h2 class="section-title">Pórticos Espaciais, Grelhas e Modelagem de Lajes</h2>
+
+    <h3 class="subsection-title">2.5.1 Elemento de Pórtico Espacial (12×12)</h3>
+
+    <p>O elemento de barra espacial generaliza o elemento plano para 3 dimensões. Cada nó tem 6 GDL (3 translações + 3 rotações), resultando em uma matriz 12×12. A torção de Saint-Venant (GJ/L) e a flexão nas duas direções (EIy e EIz) são incorporadas.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">GDL do Elemento Espacial — 12 Graus de Liberdade</span>
+      <span class="comment">Nó i: {uᵢ, vᵢ, wᵢ, θxᵢ, θyᵢ, θzᵢ}  (translações + rotações em x, y, z)</span>
+      <span class="comment">Nó j: {uⱼ, vⱼ, wⱼ, θxⱼ, θyⱼ, θzⱼ}</span>
+      <br>
+      <span class="comment">Termos da diagonal principal:</span>
+      <strong>K(u,u)   = EA/L        → rigidez axial</strong>
+      <strong>K(v,v)   = 12EIz/L³   → flexão no plano xz</strong>
+      <strong>K(w,w)   = 12EIy/L³   → flexão no plano xy</strong>
+      <strong>K(θx,θx) = GJ/L       → rigidez torsional</strong>
+      <strong>K(θy,θy) = 4EIy/L     → rigidez rotacional (flexão em y)</strong>
+      <strong>K(θz,θz) = 4EIz/L     → rigidez rotacional (flexão em z)</strong>
+    </div>
+
+    <h3 class="subsection-title">2.5.2 Análise de Lajes por Analogia de Grelha</h3>
+
+    <p>A analogia de grelha é o método mais prático para calcular lajes em software de pórticos. A laje é substituída por uma grelha de vigas fictícias cujas rigidezes à flexão e à torção são equivalentes às da laje contínua.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Propriedades dos Elementos de Grelha Equivalente</span>
+      <p style="margin:0; margin-bottom:0.5rem"><strong>Para laje maciça de espessura h, espaçamento entre nervuras fictícias = s:</strong></p>
+      <p style="margin:0"><strong>Rigidez à flexão:</strong> EI_eq = E·s·h³/12 (momento de inércia por faixa de largura s)</p>
+      <p style="margin:0"><strong>Rigidez à torção:</strong> GJ_eq = G·s·h³/6 (usando ν ≈ 0,2 para concreto)</p>
+      <p style="margin:0; margin-top:0.5rem">Espaçamento recomendado: s ≤ L/10 para boa precisão nos resultados de momentos</p>
+    </div>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Limitações da Analogia de Grelha</span>
+      <p style="margin:0">A analogia de grelha não captura com precisão os momentos torçores nos cantos da laje, a distribuição de tensões perto de apoios pontuais (pilares) e os efeitos de concentração de tensões em aberturas. Para essas situações, use análise por elementos finitos de placa (Módulo 6). Para pontos regulares, os erros são tipicamente inferiores a 5% em relação ao MEF — aceitável para projeto.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 2.6</span>
+    <h2 class="section-title">Modelagem Computacional Crítica</h2>
+
+    <h3 class="subsection-title">2.6.1 Boas Práticas que Todo Escritório Deveria Adotar</h3>
+
+    <p>Modelar uma estrutura em software é um ato de <em>engenharia</em>, não de operação de computador. Cada decisão de modelagem tem impacto nos resultados, e resultados errados geram projetos inseguros ou antieconômicos. As práticas abaixo são inegociáveis num escritório de projetos sério:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Verificação</th><th>O Que Checar</th><th>Indicador de Problema</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Equilíbrio global</strong></td><td>Soma das reações de apoio = cargas totais aplicadas</td><td>Diferença &gt; 0,01% indica erro de modelagem ou unidades</td></tr>
+        <tr><td><strong>Simetria</strong></td><td>Para estrutura e carga simétricas, resultados devem ser simétricos</td><td>Assimetria nos diagramas indica erro de geometria ou carga</td></tr>
+        <tr><td><strong>Ordem de grandeza</strong></td><td>Comparar com estimativa manual (ex: M ≈ qL²/8)</td><td>Divergência &gt; 20% merece investigação imediata</td></tr>
+        <tr><td><strong>Modos de vibração</strong></td><td>1º modo deve ser o de menor frequência e forma esperada</td><td>Modos espúrios com frequência zero: mecanismo no modelo</td></tr>
+        <tr><td><strong>Deslocamentos</strong></td><td>Direção e ordem de grandeza dos deslocamentos máximos</td><td>Deslocamento em direção errada: sinal de carga ou apoio incorreto</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">2.6.2 Erros Mais Comuns em Projetos Reais</h3>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Top 6 — Erros que Custaram Projetos (e vidas)</span>
+      <p style="margin:0">
+      <strong>1. Unidades inconsistentes:</strong> Misturar kN com tf, ou cm com m, sem conversão. O software não avisa.<br>
+      <strong>2. Apoios com GDL errados:</strong> Modelar rolete como pino gera rigidez artificial horizontal.<br>
+      <strong>3. Carga duplicada:</strong> Inserir o peso próprio manualmente E ativar o auto peso próprio do software.<br>
+      <strong>4. Excentricidade de viga:</strong> Não corrigir o offset entre o eixo da viga e o eixo do pilar em vigas de borda.<br>
+      <strong>5. Rigidez de laje:</strong> Modelar apenas as vigas sem a laje superestima flechas e subestima a rigidez lateral.<br>
+      <strong>6. Condições de vínculo de torção:</strong> Esquecer de liberar torção em ligações que fisicamente não transmitem esse esforço.
+      </p>
+    </div>
+
+    <h3 class="subsection-title">2.6.3 Modelos de Análise segundo a NBR 6118</h3>
+
+    <p>A NBR 6118:2023 define explicitamente os modelos de análise aceitos, com graus crescentes de sofisticação. A escolha do modelo correto é responsabilidade do engenheiro e impacta diretamente a segurança do projeto:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Modelo</th><th>Descrição</th><th>Quando Usar</th><th>Limitação</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Modelo I</strong></td><td>Análise linear elástica (rigidez de seção bruta)</td><td>Maioria dos edifícios usuais, α ≤ 0,6</td><td>Não considera fissuração, fluência ou não-linearidade</td></tr>
+        <tr><td><strong>Modelo II</strong></td><td>NL aproximada: coeficiente γz e rigidezes reduzidas</td><td>Edifícios com nós móveis (0,6 &lt; α ≤ 1,0 com γz ≤ 1,3)</td><td>Apenas para instabilidade global, não para pilares individuais</td></tr>
+        <tr><td><strong>Modelo III</strong></td><td>Análise não-linear física e geométrica rigorosa</td><td>Estruturas esbeltas, pontes, casos especiais</td><td>Requer software especializado e validação cuidadosa</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 2.7</span>
+    <h2 class="section-title">Análise de 2ª Ordem — Coeficiente γz e Parâmetro α</h2>
+
+    <h3 class="subsection-title">2.7.1 Por Que a Análise de 1ª Ordem é Insuficiente?</h3>
+
+    <p>A análise de 1ª ordem calcula os esforços na configuração <em>indeformada</em> da estrutura. Em edifícios esbeltos, as cargas verticais atuando na estrutura <em>deslocada lateralmente</em> geram momentos adicionais (efeito P-Δ) que podem ser significativos. Ignorar esse efeito é inconservador — a estrutura real é mais solicitada do que o modelo linear indica.</p>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 500 250" xmlns="http://www.w3.org/2000/svg">
+        <!-- Pilar 1ª ordem -->
+        <g transform="translate(60,20)">
+          <text x="20" y="15" font-family="JetBrains Mono" font-size="10" fill="#1a4a7a" font-weight="bold">1ª ORDEM</text>
+          <line x1="40" y1="30" x2="40" y2="190" stroke="#1a4a7a" stroke-width="3"/>
+          <rect x="28" y="190" width="24" height="14" fill="#ccc" stroke="#444" stroke-width="1"/>
+          <!-- Carga N -->
+          <line x1="40" y1="10" x2="40" y2="28" stroke="#8b3a2a" stroke-width="2" marker-end="url(#down1)"/>
+          <text x="45" y="20" font-family="JetBrains Mono" font-size="9" fill="#8b3a2a">N</text>
+          <!-- Força H -->
+          <line x1="0" y1="30" x2="36" y2="30" stroke="#c8953a" stroke-width="2" marker-end="url(#right1)"/>
+          <text x="0" y="22" font-family="JetBrains Mono" font-size="9" fill="#c8953a">H</text>
+          <!-- Diagrama M -->
+          <text x="65" y="100" font-family="JetBrains Mono" font-size="9" fill="#556070">M=H·h</text>
+          <line x1="60" y1="30" x2="80" y2="190" stroke="#2e7bbf" stroke-width="1.5"/>
+          <line x1="60" y1="30" x2="60" y2="190" stroke="#2e7bbf" stroke-width="0.5" stroke-dasharray="3,3"/>
+        </g>
+
+        <!-- Pilar 2ª ordem -->
+        <g transform="translate(220,20)">
+          <text x="10" y="15" font-family="JetBrains Mono" font-size="10" fill="#8b3a2a" font-weight="bold">2ª ORDEM (P-Δ)</text>
+          <!-- Pilar deslocado -->
+          <path d="M40,30 Q55,110 60,190" stroke="#8b3a2a" stroke-width="3" fill="none"/>
+          <rect x="48" y="190" width="24" height="14" fill="#ccc" stroke="#444" stroke-width="1"/>
+          <!-- Deslocamento Δ -->
+          <line x1="40" y1="30" x2="60" y2="30" stroke="#c8953a" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="42" y="26" font-family="JetBrains Mono" font-size="9" fill="#c8953a">Δ</text>
+          <!-- Carga N com excentricidade -->
+          <line x1="60" y1="8" x2="60" y2="28" stroke="#8b3a2a" stroke-width="2" marker-end="url(#down2)"/>
+          <text x="64" y="20" font-family="JetBrains Mono" font-size="9" fill="#8b3a2a">N</text>
+          <!-- Força H -->
+          <line x1="0" y1="30" x2="36" y2="30" stroke="#c8953a" stroke-width="2" marker-end="url(#right2)"/>
+          <text x="0" y="22" font-family="JetBrains Mono" font-size="9" fill="#c8953a">H</text>
+          <!-- Diagrama M ampliado -->
+          <text x="85" y="90" font-family="JetBrains Mono" font-size="9" fill="#8b3a2a">M=H·h</text>
+          <text x="85" y="105" font-family="JetBrains Mono" font-size="9" fill="#8b3a2a">+N·Δ</text>
+          <line x1="80" y1="30" x2="110" y2="190" stroke="#8b3a2a" stroke-width="2"/>
+          <line x1="80" y1="30" x2="80" y2="190" stroke="#8b3a2a" stroke-width="0.5" stroke-dasharray="3,3"/>
+        </g>
+
+        <defs>
+          <marker id="down1" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto"><path d="M0,0 L3,6 L6,0 Z" fill="#8b3a2a"/></marker>
+          <marker id="right1" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c8953a"/></marker>
+          <marker id="down2" markerWidth="6" markerHeight="6" refX="3" refY="6" orient="auto"><path d="M0,0 L3,6 L6,0 Z" fill="#8b3a2a"/></marker>
+          <marker id="right2" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#c8953a"/></marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 2.2 — Efeito P-Δ: o momento de 2ª ordem N·Δ amplifica os esforços de 1ª ordem H·h</p>
+    </div>
+
+    <h3 class="subsection-title">2.7.2 Parâmetro de Instabilidade α (NBR 6118)</h3>
+
+    <p>O parâmetro α classifica a estrutura quanto à sua sensibilidade aos efeitos de 2ª ordem globais. Ele compara a capacidade de carga vertical total com a rigidez lateral da estrutura:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Parâmetro α — NBR 6118:2023, Item 15.5.2</span>
+      <strong>α = (H_tot / N_tot) · √(N_tot · h_tot / EI_c)</strong>
+      <br>
+      <span class="comment">Forma prática para edifícios de múltiplos andares:</span>
+      <strong>α = √( Σ(Nk) · H_tot² / (E · ΣIc) )</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  Nk    = cargas verticais totais no nível k [kN]</span>
+      <span class="comment">  H_tot = altura total do edifício [m]</span>
+      <span class="comment">  E·ΣIc = rigidez lateral equivalente (produto EI dos pilares) [kN·m²]</span>
+      <br>
+      <span class="comment">Limites normativos:</span>
+      <strong>α ≤ 0,6 → Estrutura de nós fixos: ignorar efeitos globais de 2ª ordem</strong>
+      <strong>0,6 < α ≤ 1,0 → Nós móveis: usar γz ou análise P-Delta</strong>
+      <strong>α > 1,0 → INSTÁVEL: redesenhar o sistema estrutural</strong>
+    </div>
+
+    <h3 class="subsection-title">2.7.3 Coeficiente γz — Amplificação de Esforços de 1ª Ordem</h3>
+
+    <p>O coeficiente γz é o método simplificado da NBR 6118 para considerar os efeitos de 2ª ordem globais sem realizar uma análise não-linear completa. Fisicamente, γz representa o quanto os momentos de 1ª ordem devem ser ampliados para incorporar o efeito P-Δ global.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Coeficiente γz — Cálculo e Aplicação</span>
+      <span class="comment">CÁLCULO (análise de 1ª ordem sob combinação ELU):</span>
+      <strong>γz = 1 / (1 − ΔM_tot / M₁,tot)</strong>
+      <br>
+      <span class="comment">onde:</span>
+      <span class="comment">  M₁,tot = momento total de 1ª ordem em relação à base: M₁,tot = ΣHk·hk  [kN·m]</span>
+      <span class="comment">  ΔM_tot = incremento de momento de 2ª ordem = ΣNk·Δk  [kN·m]</span>
+      <span class="comment">  Nk     = carga vertical no nível k  [kN]</span>
+      <span class="comment">  Δk     = deslocamento lateral do nível k (da análise de 1ª ordem)  [m]</span>
+      <br>
+      <span class="comment">APLICAÇÃO dos esforços globais de 2ª ordem:</span>
+      <strong>M_2ª_ordem = γz · M_1ª_ordem</strong>
+      <span class="comment">  → Aplica-se somente às ações horizontais (vento, desaprumo)</span>
+      <span class="comment">  → Limite: γz ≤ 1,30 para uso do método simplificado</span>
+      <span class="comment">  → Se γz > 1,30: usar análise P-Delta direta no software</span>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 γz na Prática de Projetos</span>
+      <p style="margin:0">O cálculo do γz é uma verificação <em>obrigatória</em> em todo projeto de edifício em concreto armado. Na prática, calcula-se γz para as duas direções principais do edifício. Se γz > 1,10, já é sinal de alerta — a estrutura é sensível aos efeitos de 2ª ordem e as seções de pilares e/ou o sistema de contraventamento devem ser revistos. Edifícios muito esbeltos (H/B > 5) frequentemente apresentam γz entre 1,15 e 1,30.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 2</h2>
+    <span class="ex-subtitle">15 exercícios — do matricial ao computacional. Dominar estes exercícios significa dominar o que o SAP2000 faz por dentro.</span>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 01</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Montagem Manual da Matriz de Rigidez — Treliça de 3 Barras</h4>
+      <p>Uma treliça plana simples tem 4 nós e 3 barras: barra 1 (nós 1-2, horizontal, L=4m), barra 2 (nós 2-3, vertical, L=3m), barra 3 (nós 1-3, diagonal, L=5m). Todas com EA = 50.000 kN. Nó 1 tem pino (u₁=v₁=0), nó 4 tem rolete vertical (v₄=0). Uma força P = 80 kN é aplicada horizontalmente no nó 2.</p>
+      <p>Monte a matriz de rigidez global 6×6, aplique as condições de contorno e resolva para os deslocamentos dos nós livres.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Para barra horizontal (α=0°): c=1, s=0</span>
+          <strong>[K_e1] = (EA/L)·[1 0 -1 0; 0 0 0 0; -1 0 1 0; 0 0 0 0]</strong>
+          <span class="comment">Para barra vertical (α=90°): c=0, s=1</span>
+          <strong>[K_e2] = (EA/L)·[0 0 0 0; 0 1 0 -1; 0 0 0 0; 0 -1 0 1]</strong>
+          <span class="comment">Para barra diagonal (α=arctan(3/4)=36,87°): c=0,8, s=0,6</span>
+          <span class="comment">K_e3 = (EA/L)·[c² cs -c² -cs; cs s² -cs -s²; -c² -cs c² cs; -cs -s² cs s²]</span>
+          <strong>    = 10000·[0,64 0,48 -0,64 -0,48; 0,48 0,36 -0,48 -0,36; ...]</strong>
+          <span class="comment">Montagem: somar contribuições de cada barra nos GDL correspondentes</span>
+          <span class="comment">Resolver sistema com u₁=v₁=0 → sistema 4×4 nos nós livres</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 02</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Rigidez de Elementos — Identificação e Interpretação</h4>
+      <p>Para um elemento de viga de concreto armado com seção 30×60 cm, comprimento L = 5,0 m e E = 28.000 MPa: <strong>(a)</strong> Calcule todos os coeficientes da matriz de rigidez local 4×4; <strong>(b)</strong> Interprete fisicamente o significado de K₁₁, K₁₂, K₂₂ e K₂₄; <strong>(c)</strong> Compare K₂₂ e K₂₄ com os coeficientes de rigidez e transporte do Processo de Cross do Módulo 1.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>I = 0,30·0,60³/12 = 5,4×10⁻³ m⁴</strong>
+          <strong>EI = 28000·5,4×10⁻³ = 151,2 MN·m²  = 151.200 kN·m²</strong>
+          <strong>EI/L³ = 151200/125 = 1.209,6 kN/m</strong>
+          <br>
+          <strong>K₁₁ = K₃₃ = 12EI/L³ = 14.515 kN/m  (rigidez transversal)</strong>
+          <strong>K₁₂ = K₂₁ = 6EI/L²  = 36.288 kN    (acoplamento v-θ)</strong>
+          <strong>K₂₂ = K₄₄ = 4EI/L   = 120.960 kN·m (rigidez rotacional)</strong>
+          <strong>K₂₄ = K₄₂ = 2EI/L   = 60.480 kN·m  (acoplamento rotacional)</strong>
+          <br>
+          <span class="comment">Cross: K_ij = 4EI/L = 120.960 kN·m ✓ (mesmo valor!)</span>
+          <span class="comment">Carry-over = K₂₄/K₂₂ = 60.480/120.960 = 0,5 ✓ (fator de transporte!)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 03</span>
+        <span class="exercise-level level-basico">Básico</span>
+      </div>
+      <h4>Vetor de Cargas Equivalentes — Casos de Carregamento</h4>
+      <p>Para uma viga de pórtico com EI = 80.000 kN·m², L = 6,0 m, calcule os vetores de cargas nodais equivalentes {F_eq} para os três casos: <strong>(a)</strong> carga uniforme q = 25 kN/m; <strong>(b)</strong> carga concentrada P = 60 kN a 2,0 m do nó i; <strong>(c)</strong> temperatura diferencial ΔT = 20°C entre a fibra superior (mais fria) e inferior (mais quente), com h = 0,50 m e α_t = 10×10⁻⁶ /°C.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Carga uniforme q=25 kN/m:</span>
+          <strong>{F_eq} = {qL/2, +qL²/12, qL/2, −qL²/12}</strong>
+          <strong>       = {75, +75, 75, −75}  [kN e kN·m]</strong>
+          <br>
+          <span class="comment">(b) P=60 kN a a=2m de i (b=4m de j):</span>
+          <span class="comment">MEP_i = Pab²/L² = 60·2·16/36 = 53,3 kN·m</span>
+          <span class="comment">MEP_j = Pa²b/L² = 60·4·4/36 = 26,7 kN·m</span>
+          <strong>R_i = Pb²(3a+b)/L³ = 60·16·10/216 = 44,4 kN</strong>
+          <strong>R_j = Pa²(a+3b)/L³ = 60·4·14/216 = 15,6 kN</strong>
+          <strong>{F_eq} = {44,4; +53,3; 15,6; −26,7}</strong>
+          <br>
+          <span class="comment">(c) Gradiente térmico ΔT=20°C:</span>
+          <span class="comment">Curvatura térmica: κ_t = α_t·ΔT/h = 10⁻⁵·20/0,5 = 4×10⁻⁴ /m</span>
+          <span class="comment">MEP = EI·κ_t = 80000·4×10⁻⁴ = 32 kN·m (nos dois nós, sentido oposto)</span>
+          <strong>{F_eq} = {0; −32; 0; +32}  [kN e kN·m]</strong>
+          <span class="comment">(sem forças transversais pois a temperatura gera apenas curvatura)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 4 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 04</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Análise Matricial Completa de Pórtico Plano</h4>
+      <p>Um pórtico plano simétrico com pilares de 3,0 m (seção 30×60 cm, I_pilares) e viga de 6,0 m (seção 25×50 cm, I_viga), material E = 28.000 MPa, engastes na base. Carga uniforme q = 30 kN/m na viga. Usando o Método da Rigidez:</p>
+      <p><strong>(a)</strong> Monte a matriz de rigidez global (sem condições de contorno, mostrar estrutura 9×9); <strong>(b)</strong> Aplique as condições de contorno (engastes na base: u=v=θ=0 em cada base) e identifique os GDL livres; <strong>(c)</strong> Calcule os deslocamentos dos nós livres; <strong>(d)</strong> Recupere os momentos nas extremidades de cada elemento.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>I_pilares = 0,30·0,60³/12 = 5,4×10⁻³ m⁴ → EI_p = 151.200 kN·m²</strong>
+          <strong>I_viga    = 0,25·0,50³/12 = 2,604×10⁻³ m⁴ → EI_v = 72.900 kN·m²</strong>
+          <br>
+          <span class="comment">GDL livres (pórtico simétrico com carga simétrica): apenas θ_topo (=θ_topo_esq=−θ_topo_dir)</span>
+          <span class="comment">e v_topo = 0 (sem carga horizontal). Por simetria, sistema reduz a 1 GDL!</span>
+          <br>
+          <span class="comment">Rigidez equivalente no GDL θ_topo (por pilar + metade da viga):</span>
+          <strong>K_θθ = 4EI_p/L_p + 4EI_v/(L_v/2) ← não; correto: 4EI_p/L_p + 2·(2EI_v/L_v)</strong>
+          <span class="comment">Para simetria de carga uniforme: carga nodal equivalente M_eq = qL²/12 no nó</span>
+          <strong>θ_topo = M_eq / K_θθ → calcular numericamente</strong>
+          <br>
+          <span class="comment">Momentos recuperados:</span>
+          <strong>M_base_pilar = (4EI_p/L_p)·θ_topo/2 + (2EI_p/L_p)·θ_topo/2</strong>
+          <span class="comment">(resultado consistente com Cross: ≈ qL²/12 distribuído pelos pilares)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 5 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 05</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Cálculo do Coeficiente γz — Edifício de 6 Pavimentos</h4>
+      <p>Um edifício de concreto armado, 6 pavimentos com pé-direito de 3,0 m cada (H_tot = 18 m), seção plana 15×25 m, possui núcleo de concreto como sistema de contraventamento. Da análise de 1ª ordem sob combinação ELU (com carga de vento), os deslocamentos horizontais por nível são (em mm): 1,2 / 2,8 / 4,6 / 6,4 / 8,1 / 9,3 (do 1º ao 6º pavimento). As cargas verticais acumuladas por nível (em kN): 4.800 / 4.200 / 3.600 / 3.000 / 2.400 / 1.800 (do 1º ao 6º).</p>
+      <p>Calcule γz e verifique se a estrutura atende os requisitos da NBR 6118:2023. O momento de base de 1ª ordem é M₁ = 12.500 kN·m.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">ΔM_tot = Σ(Nk · Δk):</span>
+          <strong>= 4800·0,0012 + 4200·0,0028 + 3600·0,0046 + 3000·0,0064 + 2400·0,0081 + 1800·0,0093</strong>
+          <strong>= 5,76 + 11,76 + 16,56 + 19,20 + 19,44 + 16,74 = 89,46 kN·m</strong>
+          <br>
+          <strong>γz = 1/(1 − ΔM_tot/M₁,tot) = 1/(1 − 89,46/12500) = 1/(1 − 0,00716) = 1/(0,9928)</strong>
+          <strong>γz = 1,0072</strong>
+          <br>
+          <span class="comment">γz = 1,007 ≤ 1,10 → efeitos de 2ª ordem INSIGNIFICANTES (< 10%)</span>
+          <span class="comment">Estrutura de nós essencialmente fixos → Modelo I é adequado</span>
+          <span class="comment">NBR 6118: γz ≤ 1,30 para uso do método → OK com folga ampla</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 6 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 06</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Parâmetro α — Classificação da Estrutura quanto à Estabilidade Global</h4>
+      <p>Calcule o parâmetro de instabilidade α para um edifício de concreto de 10 pavimentos com os seguintes dados: pé-direito h = 3,2 m (H_tot = 32 m); cargas verticais totais ΣN = 48.000 kN; rigidez lateral equivalente (EΣIc) = 5,8×10⁶ kN·m² (pilares e paredes). Classifique a estrutura e indique a conduta de projeto apropriada segundo a NBR 6118.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>α = H_tot · √(N_tot / (EΣIc)) = 32 · √(48000 / 5,8×10⁶)</strong>
+          <strong>α = 32 · √(0,008276) = 32 · 0,09097 = 2,91</strong>
+          <br>
+          <span class="comment">α = 2,91 >> 1,0 → ESTRUTURA INSTÁVEL sem revisão!</span>
+          <span class="comment">Conduta: aumentar drasticamente EΣIc (paredes de contraventamento, núcleo central)</span>
+          <span class="comment">Para α ≤ 0,6: EΣIc ≥ N_tot·H_tot²/0,36 = 48000·1024/0,36 = 136,5×10⁶ kN·m²</span>
+          <span class="comment">Rigidez atual = 5,8×10⁶ → precisa aumentar ~24x → revisão estrutural completa</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 7 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 07</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Analogia de Grelha — Laje Maciça Bidirecional</h4>
+      <p>Uma laje maciça de concreto armado (h = 20 cm, E = 28.000 MPa, ν = 0,2) com dimensões 8×6 m, simplesmente apoiada nos 4 bordos, deve ser calculada por analogia de grelha. Defina: <strong>(a)</strong> as propriedades EI e GJ dos elementos de grelha para espaçamento s = 1,0 m; <strong>(b)</strong> o número de elementos e nós necessários; <strong>(c)</strong> como as cargas de área são convertidas em cargas nodais equivalentes nos elementos de grelha.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>I_eq = s·h³/12 = 1,0·0,20³/12 = 6,667×10⁻⁴ m⁴</strong>
+          <strong>EI = 28000·6,667×10⁻⁴ = 18,67 MN·m² = 18.667 kN·m²</strong>
+          <br>
+          <strong>G = E/(2(1+ν)) = 28000/(2·1,2) = 11.667 MPa</strong>
+          <strong>J_eq = s·h³/6 = 1,0·0,20³/6 = 1,333×10⁻³ m⁴</strong>
+          <strong>GJ = 11667·1,333×10⁻³ = 15,56 MN·m² = 15.556 kN·m²</strong>
+          <br>
+          <span class="comment">Malha 8×6m com s=1m: 9 nervuras na direção x (9 nós × 7 vãos)</span>
+          <span class="comment">           7 nervuras na direção y (7 nós × 9 vãos)</span>
+          <span class="comment">Total: ~63 nós e ~126 elementos (9×7+7×9=126)</span>
+          <br>
+          <span class="comment">Carga nodal: q distribuída → F_nó = q · (área tributária do nó)</span>
+          <span class="comment">Nó interior: F = q·s·s = q·1·1 kN (para q em kN/m²)</span>
+          <span class="comment">Nó de borda: F = q·s/2·s = q·0,5 kN</span>
+          <span class="comment">Nó de canto: F = q·s/2·s/2 = q·0,25 kN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 8 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 08</span>
+        <span class="exercise-level level-medio">Intermediário</span>
+      </div>
+      <h4>Identificação e Correção de Erros de Modelagem</h4>
+      <p>Um engenheiro modelou uma viga contínua de 3 vãos (4m+5m+4m) no SAP2000 e obteve resultados claramente errados: <strong>(a)</strong> momento máximo positivo no vão central = 142 kN·m (estimativa manual: ≈ 90 kN·m); <strong>(b)</strong> reação no apoio intermediário esquerdo = 0 kN; <strong>(c)</strong> deslocamento máximo positivo (para cima) no vão central sob carga q = 20 kN/m. Identifique os 3 erros de modelagem e explique o que deve ser corrigido.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p><strong>Erro (a) — Momento 60% maior que o esperado:</strong> O peso próprio foi contabilizado duas vezes: uma pelo auto-peso ativado no software (self weight multiplier = 1) e outra pela inserção manual de q adicional que já incluía o peso próprio. Solução: desativar self weight ou retirar a parcela de PP da carga manual.</p>
+        <p><strong>Erro (b) — Reação zero num apoio intermediário:</strong> O apoio foi modelado como "release" (liberação), ou seja, o software não está enxergando o apoio como suporte. Verificar que a condição de contorno do nó está com Fy restringido (Translation Z = Fixed). Pode também ser problema de connectivity — nó do apoio não coincide com o nó da viga (tolerância de snap).</p>
+        <p><strong>Erro (c) — Deslocamento positivo (para cima) sob carga gravitacional:</strong> A direção da gravidade está invertida no modelo (gravity = +Z em vez de −Z), ou as cargas foram inseridas com sinal positivo quando o eixo Y aponta para cima. Verificar sentido do sistema de eixos e da carga gravitacional no software.</p>
+      </div>
+    </div>
+
+    <!-- EX 9 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 09</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Rótulas Internas na Formulação Matricial</h4>
+      <p>Uma viga contínua bi-apoiada tem uma rótula interna no meio do vão. Modele esta condição na formulação matricial: <strong>(a)</strong> Como a matriz de rigidez de um elemento muda quando uma extremidade é articulada (end release)? Derive a matriz 3×3 resultante; <strong>(b)</strong> Qual é o significado físico do GDL θ que desaparece na interface articulada? <strong>(c)</strong> Aplique ao caso de viga de Gerber (2 vãos iguais L=5m, EI=50.000 kN·m², rótula no ponto intermediário) com carga q=15 kN/m.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Com rótula na extremidade j (θⱼ livre, Mⱼ=0):</span>
+          <span class="comment">Condensar estaticamente o GDL θⱼ → eliminar da matriz (static condensation)</span>
+          <span class="comment">Resultado: elemento de viga com extremidade articulada → matriz 3×3</span>
+          <strong>K_reduzida = (EI/L³) · [3  3L  -3; 3L  3L²  -3L; -3  -3L  3]</strong>
+          <span class="comment">→ K₂₂ = 3EI/L (rigidez rotacional com extremidade articulada — confirma o Cross!)</span>
+          <br>
+          <span class="comment">(b) θⱼ livre significa que o momento Mⱼ = 0 naquele ponto → condição de rótula</span>
+          <span class="comment">O GDL não "desaparece" — ele é condensado, seu efeito é absorvido na matriz reduzida</span>
+          <br>
+          <span class="comment">(c) Viga Gerber: cada vão comporta-se como isostático após introduzir a rótula</span>
+          <strong>R_A = qL/2 = 37,5 kN | M_max = qL²/8 = 46,9 kN·m (no meio de cada vão)</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 10 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 10</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Efeito do Offset de Viga de Borda — Excentricidade na Modelagem</h4>
+      <p>Uma viga de borda 25×50 cm conecta-se a um pilar 50×50 cm. O eixo da viga está excêntrico em relação ao eixo do pilar em 12,5 cm. Em um edifício com pé-direito de 3,0 m e vão de 6,0 m: <strong>(a)</strong> Calcule o momento adicional no pilar devido à excentricidade sob uma reação de viga de 120 kN; <strong>(b)</strong> Em que porcentagem esse momento adicional altera o diagrama de momentos do pilar em relação ao modelo sem excentricidade? <strong>(c)</strong> Discuta quando o offset é crítico e quando pode ser ignorado.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Momento adicional: ΔM = V · e = 120 · 0,125 = 15 kN·m</strong>
+          <span class="comment">Momento de 1ª ordem no pilar (vento típico): M₁ ≈ H·h/2 ≈ 15 kN·m (exemplo)</span>
+          <strong>Percentual de acréscimo: 15/M₁ × 100% → significativo quando M₁ é pequeno</strong>
+          <br>
+          <span class="comment">Para pilares de bordas com pequenas cargas laterais: offset pode dobrar o momento</span>
+          <span class="comment">Para pilares centrais com grande momento de carga horizontal: offset é secundário</span>
+          <br>
+          <span class="comment">Quando ignorar: e/h_pilar < 0,1 (excentricidade pequena em relação à altura do pilar)</span>
+          <span class="comment">Quando modelar: vigas de borda em edifícios sem viga de periferia, estruturas assimétricas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 11 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 11</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Matriz de Rigidez Geométrica — Conceito de P-Delta por Matrizes</h4>
+      <p>A análise de 2ª ordem exata incorpora a matriz de rigidez geométrica [Kg], que representa o efeito das cargas axiais na rigidez à flexão. Para um elemento de viga-coluna sob força axial N (compressão positiva), a rigidez geométrica modifica a rigidez transversal. Mostre que: <strong>(a)</strong> a rigidez lateral de uma coluna engastada-livre sob compressão N é k_ef = (3EI/L³)(1 − N/N_cr); <strong>(b)</strong> quando N → N_cr = π²EI/(2L)² (Euler para balanço), k_ef → 0; <strong>(c)</strong> interprete fisicamente o que significa k_ef = 0.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Rigidez lateral com efeito geométrico (1ª aproximação):</span>
+          <strong>k_ef = k_elástica − k_geométrica = 3EI/L³ − N/L</strong>
+          <strong>     = (3EI/L³)(1 − NL²/3EI) = (3EI/L³)(1 − N/N_cr)</strong>
+          <span class="comment">onde N_cr_balanço = 3EI/L² (Euler para K=2: N_cr = π²EI/4L²)</span>
+          <span class="comment">A expressão exata usa funções de estabilidade; a linear é boa para N < 0,4N_cr</span>
+          <br>
+          <span class="comment">(b) N → N_cr: k_ef → 0 → a coluna não tem mais rigidez lateral</span>
+          <br>
+          <span class="comment">(c) k_ef = 0 significa que a coluna se move lateralmente SEM que seja necessária</span>
+          <span class="comment">qualquer força horizontal → FLAMBAGEM: o equilíbrio lateral é neutro</span>
+          <span class="comment">A estrutura perdeu a capacidade de resistir a qualquer perturbação lateral → colapso</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 12 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 12</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Modelagem de Apoios Elásticos (Fundações sobre Solo)</h4>
+      <p>Uma viga de fundação (viga corrida sobre solo elástico) tem L = 12 m, EI = 200.000 kN·m², e o solo tem rigidez k_solo = 30.000 kN/m² (pressão por deslocamento unitário). Modele a viga como um elemento sobre apoios elásticos espaçados de 1,5 m. <strong>(a)</strong> Calcule a rigidez equivalente de cada mola de apoio; <strong>(b)</strong> Descreva como a mola entra na diagonal da matriz global; <strong>(c)</strong> Compare com o modelo de Winkler contínuo: comprimento de transferência λ = (EI/k)^0,25.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.wanted('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Largura da viga: b (ex: 0,5 m). k_mola = k_solo · b · s = 30000·0,5·1,5 = 22.500 kN/m</strong>
+          <span class="comment">Cada mola de apoio adiciona k_mola à diagonal principal K[v_i][v_i] da matriz global</span>
+          <br>
+          <span class="comment">Comprimento de transferência (Winkler):</span>
+          <strong>λ = (EI·b/k_solo)^0,25 = (200000·0,5/30000)^0,25 = (3,333)^0,25 = 1,35 m</strong>
+          <span class="comment">Para boa discretização: espaçamento s < λ/2 ≈ 0,67 m</span>
+          <span class="comment">Espaçamento de 1,5 m > λ → malha muito grosseira! Refinar para s ≤ 0,5 m</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 13 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 13</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Verificação Crítica de Modelo Computacional — Edifício Real</h4>
+      <p>Um modelo de edifício de 8 pavimentos em SAP2000 apresenta os seguintes resultados: soma das reações verticais = 28.400 kN; carga total calculada manualmente = 31.200 kN; deslocamento lateral máximo sob vento = 85 mm (H = 24 m, L_planta = 18 m); momento máximo na viga do 5º pavimento = 380 kN·m (q_total = 35 kN/m, L = 7m). Liste todas as verificações que devem ser realizadas, quantifique os desvios e indique quais correções são necessárias antes de prosseguir com o dimensionamento.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <p><strong>Verificação 1 — Equilíbrio vertical:</strong> Reação = 28.400 kN vs. carga = 31.200 kN → desvio = (31200-28400)/31200 = 9,0% → inaceitável (&gt;1%). Causa provável: lajes não incluídas no modelo ou área de carga incorreta. Corrigir o carregamento antes de qualquer dimensionamento.</p>
+        <p><strong>Verificação 2 — Deslocamento lateral:</strong> δ_max = 85 mm. Deriva H/δ = 24000/85 = 282. Limite habitual: H/500 = 48 mm → desvio grande, estrutura excessivamente flexível lateralmente. γz provavelmente &gt; 1,3. Revisar sistema de contraventamento.</p>
+        <div class="formula-block">
+          <strong>Verificação 3 — Momento de viga:</strong>
+          <span class="comment">Estimativa: M ≈ qL²/10 = 35·49/10 = 171,5 kN·m (viga contínua)</span>
+          <span class="comment">Modelo: 380 kN·m → razão = 380/171,5 = 2,2 → 120% maior!</span>
+          <span class="comment">Causa provável: viga modelada como bi-engastada (M=qL²/12·2 = 286 kN·m) + carga duplicada</span>
+          <span class="comment">Ou: unidades erradas (carga em tf/m em vez de kN/m com g=10 → 3,5x)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 14 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 14</span>
+        <span class="exercise-level level-avancado">Avançado</span>
+      </div>
+      <h4>Cálculo do γz com Redistribuição de Rigidez (NBR 6118 — Modelo II)</h4>
+      <p>Para considerar a não-linearidade física aproximada no cálculo do γz, a NBR 6118 recomenda reduzir as rigidezes dos elementos. Aplique as reduções para um edifício de 5 pavimentos com H=15m e recalcule o γz com e sem redução. Dados: pilares 30×60cm, vigas 25×50cm, lajes h=15cm, E=28.000 MPa. Carga horizontal total na base H=200kN. Deslocamento de 1ª ordem com rigidez bruta: δ_max = 12mm. Deslocamento com rigidez reduzida a determinar.</p>
+      <div class="exercise-data">
+        <p><strong>Fatores de redução NBR 6118 (Modelo II):</strong></p>
+        <p>Pilares: 0,80·EI_bruto | Vigas: 0,40·EI_bruto | Lajes: 0,30·EI_bruto</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">A rigidez lateral de um pórtico é dominada pelos pilares e vigas:</span>
+          <span class="comment">Redução média ponderada da rigidez lateral ≈ 0,6·EI_bruto (estimativa)</span>
+          <span class="comment">Deslocamento com rigidez reduzida: δ_red ≈ δ_bruto / 0,6 = 12/0,6 = 20 mm</span>
+          <br>
+          <span class="comment">ΔM_tot com rigidez reduzida (assumir N_tot = 12.000 kN como dado):</span>
+          <strong>ΔM = N_tot · δ_red = 12000 · 0,020 = 240 kN·m</strong>
+          <strong>M₁ = H · H_tot/2 = 200·15/2 = 1.500 kN·m (aproximado para carga triangular)</strong>
+          <strong>γz_red = 1/(1 − 240/1500) = 1/(0,84) = 1,190</strong>
+          <br>
+          <span class="comment">Comparação:</span>
+          <strong>γz_bruto = 1/(1 − N·δ_bruto/M₁) = 1/(1−12000·0,012/1500) = 1/(0,904) = 1,106</strong>
+          <span class="comment">A rigidez reduzida aumenta γz de 1,106 para 1,190 — resultado mais conservador e realista</span>
+          <span class="comment">Ambos ≤ 1,30 → método simplificado válido, mas estrutura requer atenção</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 15 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">EX 15</span>
+        <span class="exercise-level level-avancado">Avançado — Integrador</span>
+      </div>
+      <h4>Projeto Integrador — Análise Completa de Edifício de 8 Pavimentos</h4>
+      <p>Um edifício residencial de 8 pavimentos (pé-direito 3,0 m) com planta retangular 15×20 m possui: pilares nas bordas e centrais (seções entre 30×60 e 50×80 cm), vigas em duas direções e lajes maciças de 15 cm. O sistema de contraventamento é formado pelos próprios pórticos (sem paredes estruturais).</p>
+      <p>Com base nos dados fornecidos no exercício (modelo a ser construído no SAP2000 ou ETABS):</p>
+      <ul style="color:#8aaac8; margin-left:1.4rem; font-size:0.9rem;">
+        <li>Monte o modelo 3D completo com casos de carga: PP automático, sobrecarga residencial (NBR 6120: 1,5 kN/m²), vento nas 2 direções (NBR 6123 simplificado)</li>
+        <li>Calcule e apresente γz nas 2 direções principais</li>
+        <li>Calcule o parâmetro α nas 2 direções e classifique a estrutura</li>
+        <li>Extraia a envoltória de momentos no pavimento tipo</li>
+        <li>Identifique os 3 pilares mais solicitados e apresente N, Mx, My sob combinação ELU normal</li>
+        <li>Produza relatório de verificação do modelo (equilíbrio, simetria, ordem de grandeza)</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro de Solução</button>
+      <div class="gabarito-content">
+        <p><strong>Roteiro de entrega mínima:</strong></p>
+        <div class="formula-block">
+          <span class="comment">1. VERIFICAÇÃO DO MODELO:</span>
+          <strong>   ΣR_vert = N_pp + N_sc = γ_conc·V_total + q_sc·A_total·n_pav</strong>
+          <span class="comment">   Tolerância: desvio &lt; 2%</span>
+          <br>
+          <span class="comment">2. PARÂMETRO α (direção X e Y):</span>
+          <strong>   α = H_tot·√(N_tot / EΣIc_direção)</strong>
+          <span class="comment">   EΣIc = soma dos EI de todos os pilares na direção analisada</span>
+          <br>
+          <span class="comment">3. γz (direção X e Y) — combinação ELU com vento principal:</span>
+          <strong>   Tabular: nível k | N_k (kN) | Δ_k (mm) | N_k·Δ_k (kN·m)</strong>
+          <strong>   ΔM_tot = ΣN_k·Δ_k | M₁ = cálculo pelo modelo</strong>
+          <strong>   γz = 1/(1 − ΔM_tot/M₁) — verificar ≤ 1,30</strong>
+          <br>
+          <span class="comment">4. PILARES CRÍTICOS: pilar de canto (menor carga N, maior M biaxial)</span>
+          <span class="comment">                   pilar de bordo (carga intermediária, M uniaxial grande)</span>
+          <span class="comment">                   pilar central (maior N, menor excentricidade)</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- fim exercises -->
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 2</h3>
+    <div class="bib-entry"><strong>MARTHA, L.F.</strong> — <em>Análise de Estruturas: Método das Rigidezes</em>, Elsevier, 2017. [Caps. 9–14]</div>
+    <div class="bib-entry"><strong>SORIANO, H.L.</strong> — <em>Método de Elementos Finitos em Análise de Estruturas</em>, EDUSP, 2003. [Caps. 1–5]</div>
+    <div class="bib-entry"><strong>KASSIMALI, A.</strong> — <em>Matrix Analysis of Structures</em>, 2ª ed., Cengage, 2012. [Caps. 1–8]</div>
+    <div class="bib-entry"><strong>PRZEMIENIECKI, J.S.</strong> — <em>Theory of Matrix Structural Analysis</em>, Dover, 1985.</div>
+    <div class="bib-entry"><strong>FRANCO, M.; VASCONCELOS, A.C.</strong> — <em>Practical Assessment of Second Order Effects in Tall Buildings</em>, IABSE Colloquium, 1991.</div>
+    <div class="bib-entry"><strong>ABNT NBR 6118:2023</strong> — Cap. 15: Análise estrutural. Rio de Janeiro: ABNT.</div>
+    <div class="bib-entry"><strong>COMPUTERS & STRUCTURES INC.</strong> — <em>SAP2000 v25 Analysis Reference Manual</em>, CSI, 2023.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center; color:var(--muted); font-size:0.82rem; font-style:italic">Módulo 2 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 3 — Dimensionamento em Concreto Armado (NBR 6118:2023)</p>
+
+</div>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>

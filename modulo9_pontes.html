@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 9 — Projeto de Pontes e Estruturas Especiais</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#101418;--paper:#f0f4f8;--cream:#e0e8f0;--accent:#1a3a5c;--accent2:#2e6a9a;
+    --gold:#c8953a;--rust:#8a3010;--muted:#3a5068;--border:#90b0c8;--highlight:#e0f0ff;
+    --green:#1a4a1a;--brown:#5a3010;--code-bg:#080c12;--code-text:#b8d8f8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:1.8;}
+  .course-header{background:linear-gradient(150deg,#080e18 0%,#1a3a5c 55%,#0c1c30 100%);color:var(--paper);padding:3rem 4rem 2.5rem;position:relative;overflow:hidden;}
+  .course-header::before{content:'⌇';position:absolute;right:3rem;top:50%;transform:translateY(-50%);font-size:18rem;color:rgba(255,255,255,0.03);font-family:'JetBrains Mono',monospace;}
+  .header-tag{font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;position:relative;}
+  .course-header h1{font-family:'Playfair Display',serif;font-size:2.8rem;font-weight:900;color:#fff;line-height:1.15;margin-bottom:0.4rem;position:relative;}
+  .course-header h2{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:400;font-style:italic;color:#80a8c8;margin-bottom:2rem;position:relative;}
+  .header-meta{display:flex;gap:2.5rem;flex-wrap:wrap;position:relative;}
+  .meta-item{display:flex;flex-direction:column;gap:0.2rem;}
+  .meta-label{font-family:'JetBrains Mono',monospace;font-size:0.64rem;letter-spacing:0.15em;color:#507898;text-transform:uppercase;}
+  .meta-value{font-size:0.95rem;color:var(--gold);font-weight:600;}
+  .page-wrap{max-width:900px;margin:0 auto;padding:3rem 2rem 5rem;}
+  .progress-bar{height:4px;background:var(--border);margin-bottom:3rem;border-radius:2px;overflow:hidden;}
+  .progress-fill{height:100%;width:90%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;}
+  .toc{background:var(--cream);border:1px solid var(--border);border-left:4px solid var(--accent);padding:2rem 2.5rem;margin-bottom:3.5rem;border-radius:2px;}
+  .toc h3{font-family:'Playfair Display',serif;font-size:1rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:1.2rem;}
+  .toc ol{list-style:none;counter-reset:toc-c;}
+  .toc li{counter-increment:toc-c;display:flex;align-items:baseline;gap:0.5rem;padding:0.25rem 0;font-size:0.93rem;}
+  .toc li::before{content:counter(toc-c,decimal-leading-zero);font-family:'JetBrains Mono',monospace;font-size:0.68rem;color:var(--accent2);min-width:2rem;}
+  .toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);transition:color 0.2s;}
+  .toc a:hover{color:var(--accent);}
+  .module-section{margin-bottom:4rem;}
+  .section-number{font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;color:var(--accent2);text-transform:uppercase;display:block;margin-bottom:0.4rem;}
+  h2.section-title{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--ink);border-bottom:2px solid var(--accent);padding-bottom:0.5rem;margin-bottom:1.8rem;line-height:1.25;}
+  h3.subsection-title{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;color:var(--accent);margin:2.2rem 0 0.9rem;padding-left:0.8rem;border-left:3px solid var(--accent2);}
+  h4.topic-title{font-size:0.87rem;font-weight:600;color:var(--rust);margin:1.6rem 0 0.6rem;text-transform:uppercase;letter-spacing:0.06em;}
+  p{margin-bottom:1.1rem;color:#141c24;}
+  p+p{text-indent:1.5rem;}
+  .callout{padding:1.3rem 1.6rem;margin:1.8rem 0;border-radius:2px;}
+  .callout-label{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;display:block;}
+  .callout.definition{background:#e0eaf8;border-left:4px solid var(--accent);}
+  .callout.definition .callout-label{color:var(--accent);}
+  .callout.important{background:#fef8ec;border-left:4px solid var(--gold);}
+  .callout.important .callout-label{color:#8a6010;}
+  .callout.warning{background:#fdf0e8;border-left:4px solid var(--rust);}
+  .callout.warning .callout-label{color:var(--rust);}
+  .callout.insight{background:#e8f4ea;border-left:4px solid var(--green);}
+  .callout.insight .callout-label{color:var(--green);}
+  .formula-block{background:var(--code-bg);color:var(--code-text);font-family:'JetBrains Mono',monospace;font-size:0.91rem;padding:1.4rem 2rem;margin:1.6rem 0;border-radius:3px;overflow-x:auto;line-height:2;border-left:3px solid var(--accent2);}
+  .formula-block .formula-label{font-size:0.64rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--accent2);display:block;margin-bottom:0.5rem;}
+  .formula-block .comment{color:#3a5a78;font-size:0.82rem;}
+  .formula-block strong{color:#80c0f8;}
+  .formula-block em{color:var(--gold);font-style:normal;}
+  .data-table{width:100%;border-collapse:collapse;margin:1.8rem 0;font-size:0.9rem;}
+  .data-table th{background:var(--accent);color:#fff;padding:0.7rem 1rem;text-align:left;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;}
+  .data-table td{padding:0.6rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+  .data-table tr:nth-child(even) td{background:var(--cream);}
+  .data-table tr:hover td{background:var(--highlight);}
+  .diagram-wrap{background:#fff;border:1px solid var(--border);padding:1.5rem;margin:2rem 0;text-align:center;border-radius:2px;}
+  .diagram-caption{font-size:0.82rem;color:var(--muted);margin-top:0.8rem;font-style:italic;}
+  /* BRIDGE TYPE CARDS */
+  .bridge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.8rem;margin:1.5rem 0;}
+  .bridge-card{background:var(--cream);border:1px solid var(--border);border-top:3px solid;padding:1rem;border-radius:2px;}
+  .bc1{border-top-color:var(--accent2);}
+  .bc2{border-top-color:var(--gold);}
+  .bc3{border-top-color:var(--green);}
+  .bc4{border-top-color:var(--rust);}
+  .bc5{border-top-color:#6a1a6a;}
+  .bc6{border-top-color:#1a5a5a;}
+  .bridge-name{font-family:'JetBrains Mono',monospace;font-size:0.72rem;font-weight:600;text-transform:uppercase;margin-bottom:0.4rem;color:var(--accent);}
+  .bridge-desc{font-size:0.79rem;color:var(--muted);line-height:1.4;}
+  ul.content-list,ol.content-list{margin:1rem 0 1.2rem 1.5rem;}
+  ul.content-list li,ol.content-list li{margin-bottom:0.5rem;line-height:1.7;}
+  ul.content-list li::marker{color:var(--accent2);}
+  /* EXERCISES */
+  .exercises-section{background:var(--ink);color:var(--paper);padding:3rem 3.5rem;margin-top:4rem;border-radius:2px;}
+  .exercises-section h2{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--gold);margin-bottom:0.4rem;}
+  .exercises-section .ex-subtitle{font-size:0.85rem;color:#3a5878;font-style:italic;margin-bottom:2.5rem;display:block;}
+  .exercise{border:1px solid #1a2838;border-left:4px solid var(--accent2);padding:1.5rem 1.8rem;margin-bottom:2rem;background:#060c14;border-radius:1px;}
+  .exercise-header{display:flex;align-items:center;gap:1rem;margin-bottom:1rem;}
+  .exercise-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;background:var(--accent2);color:#fff;padding:0.2rem 0.6rem;border-radius:2px;letter-spacing:0.1em;font-weight:600;}
+  .exercise-level{font-family:'JetBrains Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;padding:0.2rem 0.6rem;border-radius:2px;text-transform:uppercase;}
+  .level-basico{background:#081408;color:#4ad050;border:1px solid #183820;}
+  .level-medio{background:#181408;color:#e0a838;border:1px solid#382c10;}
+  .level-avancado{background:#180808;color:#e06040;border:1px solid #381010;}
+  .exercise h4{font-family:'Playfair Display',serif;font-size:1.1rem;color:#a8c8e8;margin-bottom:0.8rem;}
+  .exercise p{color:#607888;font-size:0.93rem;line-height:1.7;margin-bottom:0.7rem;}
+  .exercise p+p{text-indent:0;}
+  .exercise .formula-block{font-size:0.84rem;padding:1rem 1.4rem;background:#040810;border-color:var(--accent);}
+  .exercise-data{background:#040810;border:1px solid #1a2838;padding:1rem 1.4rem;margin:1rem 0;border-radius:2px;}
+  .exercise-data p{color:#2a4058;font-size:0.85rem;margin-bottom:0.3rem;}
+  .exercise-data strong{color:var(--gold);}
+  .gabarito-toggle{background:none;border:1px solid #1a3858;color:var(--accent2);padding:0.5rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;margin-top:1rem;border-radius:2px;transition:all 0.2s;}
+  .gabarito-toggle:hover{background:#0a1828;border-color:var(--accent2);}
+  .gabarito-content{display:none;margin-top:1rem;padding:1rem 1.4rem;background:#030810;border:1px solid #1a3858;border-radius:2px;}
+  .gabarito-content.visible{display:block;}
+  .gabarito-content p{color:#507090;font-size:0.88rem;}
+  .gabarito-content .formula-block{background:#020608;border-color:#1a4878;font-size:0.80rem;}
+  .bibliography{background:var(--cream);border:1px solid var(--border);padding:2rem 2.5rem;margin-top:3rem;}
+  .bibliography h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:0.06em;}
+  .bib-entry{padding:0.5rem 0;border-bottom:1px dotted var(--border);font-size:0.88rem;color:var(--muted);}
+  .bib-entry strong{color:var(--ink);}
+  .sep{border:none;border-top:1px solid var(--border);margin:3rem 0;}
+  .ornament{text-align:center;color:var(--border);font-size:1.2rem;margin:2rem 0;letter-spacing:1rem;}
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}.course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}.exercises-section{padding:2rem 1.5rem;}
+    .bridge-grid{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 9</h1>
+  <h2>Projeto de Pontes e Estruturas Especiais — NBR 7187 · NBR 7188 · DNIT</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">30 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Avançado</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulos 3, 5 e 8</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">09 / 10</span></div>
+  </div>
+</header>
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Classificação e Concepção de Pontes</a></li>
+      <li><a href="#sec2">Ações em Pontes — NBR 7187 e NBR 7188</a></li>
+      <li><a href="#sec3">Trem-Tipo TB-450 — Posicionamento e Linha de Influência</a></li>
+      <li><a href="#sec4">Superestrutura — Tabuleiro e Vigas Principais</a></li>
+      <li><a href="#sec5">Aparelhos de Apoio e Juntas de Dilatação</a></li>
+      <li><a href="#sec6">Mesoestrutura e Infraestrutura</a></li>
+      <li><a href="#sec7">Inspeção, Patologia e Normas DNIT</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">🌉 Mensagem do Módulo</span>
+      <p style="margin:0">Uma ponte é a estrutura mais honesta da engenharia: ela existe para vencer um obstáculo de forma direta, visível e permanente. Não há paredes para esconder seus erros. Cada decisão de projeto — sistema estrutural, material, seção transversal, aparelho de apoio — é exposta ao julgamento do tempo, do tráfego e das intempéries. Este módulo ensina a fazer essas decisões com a fundamentação técnica, normativa e econômica que o projeto de OAE exige.</p>
+    </div>
+  </div>
+
+  <!-- SEC 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 9.1</span>
+    <h2 class="section-title">Classificação e Concepção de Pontes</h2>
+
+    <h3 class="subsection-title">9.1.1 Terminologia Essencial</h3>
+    <p>Obras de Arte Especiais (OAE) é o termo técnico-normativo brasileiro para pontes, viadutos, passarelas e pontilhões. A distinção entre eles é determinada pelo tipo de obstáculo transposto: pontes cruzam cursos d'água; viadutos cruzam vias de transporte ou vales secos; passarelas são exclusivas para pedestres; pontilhões têm vão inferior a 10m.</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Elementos Constituintes de uma OAE</span>
+      <p style="margin:0"><strong>Superestrutura:</strong> tabuleiro, vigas principais, transversinas, longarinas — a parte que recebe diretamente as cargas de tráfego e as distribui para a mesoestrutura.<br>
+      <strong>Mesoestrutura:</strong> pilares, encontros, alas — transmitem as cargas da superestrutura para a infraestrutura.<br>
+      <strong>Infraestrutura:</strong> fundações (diretas, profundas) — transmitem todas as cargas ao solo.</p>
+    </div>
+
+    <h3 class="subsection-title">9.1.2 Sistemas Estruturais — Critérios de Seleção por Vão</h3>
+    <div class="bridge-grid">
+      <div class="bridge-card bc1">
+        <div class="bridge-name">Viga simples</div>
+        <div class="bridge-desc">L = 10–40m. Simples, econômica. Concreto armado ou protendido. Pré-moldadas em série. Mais usada no Brasil.</div>
+      </div>
+      <div class="bridge-card bc2">
+        <div class="bridge-name">Viga contínua</div>
+        <div class="bridge-desc">L = 30–100m. Menor altura construtiva que vigas simples. Sensível a recalques. Pontes urbanas e viadutos.</div>
+      </div>
+      <div class="bridge-card bc3">
+        <div class="bridge-name">Pórtico</div>
+        <div class="bridge-desc">L = 10–50m. Pilares e vigas monolíticos. Elimina aparelhos de apoio. Obras de arte correntes em auto-estradas.</div>
+      </div>
+      <div class="bridge-card bc4">
+        <div class="bridge-name">Arco</div>
+        <div class="bridge-desc">L = 40–400m. Altamente eficiente para vãos médios. Necessita resistência horizontal nos apoios. Estética marcante.</div>
+      </div>
+      <div class="bridge-card bc5">
+        <div class="bridge-name">Estaiada</div>
+        <div class="bridge-desc">L = 150–1.000m. Torres + estais de aço. Esteticamente impactante. Rio–Niterói, Octávio Frias (SP).</div>
+      </div>
+      <div class="bridge-card bc6">
+        <div class="bridge-name">Pênsil (suspensa)</div>
+        <div class="bridge-desc">L = 400–2.000m. Cabo principal parabólico + suspensores. Golden Gate. Pouco usada no Brasil.</div>
+      </div>
+    </div>
+
+    <h3 class="subsection-title">9.1.3 Seções Transversais Típicas de Superestruturas</h3>
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Seção T -->
+        <g transform="translate(20,20)">
+          <text x="50" y="12" font-family="JetBrains Mono" font-size="9" fill="#1a3a5c" font-weight="bold">SEÇÃO T</text>
+          <rect x="10" y="20" width="100" height="15" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <rect x="45" y="35" width="30" height="60" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <text x="20" y="115" font-family="JetBrains Mono" font-size="8" fill="#3a5068">L = 10–30m</text>
+          <text x="15" y="127" font-family="JetBrains Mono" font-size="8" fill="#3a5068">Pré-moldada</text>
+        </g>
+        <!-- Seção duplo T -->
+        <g transform="translate(165,20)">
+          <text x="30" y="12" font-family="JetBrains Mono" font-size="9" fill="#1a3a5c" font-weight="bold">DUPLO T</text>
+          <rect x="0" y="20" width="110" height="12" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <rect x="10" y="32" width="22" height="55" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <rect x="78" y="32" width="22" height="55" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <text x="15" y="105" font-family="JetBrains Mono" font-size="8" fill="#3a5068">L = 20–40m</text>
+        </g>
+        <!-- Seção caixão -->
+        <g transform="translate(310,20)">
+          <text x="25" y="12" font-family="JetBrains Mono" font-size="9" fill="#1a3a5c" font-weight="bold">CAIXÃO</text>
+          <path d="M0,20 L120,20 L120,90 L90,90 L90,40 L30,40 L30,90 L0,90 Z" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <text x="10" y="105" font-family="JetBrains Mono" font-size="8" fill="#3a5068">L = 40–200m</text>
+          <text x="8" y="117" font-family="JetBrains Mono" font-size="8" fill="#3a5068">Alta rigidez torção</text>
+        </g>
+        <!-- Seção mista aço-concreto -->
+        <g transform="translate(470,20)">
+          <text x="10" y="12" font-family="JetBrains Mono" font-size="9" fill="#1a3a5c" font-weight="bold">MISTA AÇO-CA</text>
+          <rect x="0" y="20" width="120" height="15" fill="#c0d8f0" stroke="#1a3a5c" stroke-width="1.5"/>
+          <path d="M50,35 L50,90 M70,35 L70,90 M30,70 L90,70" stroke="#8a3010" stroke-width="3" fill="none"/>
+          <line x1="30" y1="90" x2="90" y2="90" stroke="#8a3010" stroke-width="2"/>
+          <text x="5" y="105" font-family="JetBrains Mono" font-size="8" fill="#3a5068">L = 30–100m</text>
+          <text x="5" y="117" font-family="JetBrains Mono" font-size="8" fill="#8a3010">Perfil metálico</text>
+        </g>
+      </svg>
+      <p class="diagram-caption">Figura 9.1 — Seções transversais típicas de superestruturas de pontes e faixas de vão correspondentes</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 9.2</span>
+    <h2 class="section-title">Ações em Pontes — NBR 7187 e NBR 7188</h2>
+
+    <h3 class="subsection-title">9.2.1 Classificação das Ações em Pontes (NBR 7187:2003)</h3>
+    <table class="data-table">
+      <thead><tr><th>Classe</th><th>Ação</th><th>Coef. γf</th><th>Observação</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="5"><strong>Permanentes</strong></td><td>Peso próprio da estrutura</td><td>1,4 / 1,0</td><td>Desfavorável / Favorável</td></tr>
+        <tr><td>Peso do pavimento e guarda-rodas</td><td>1,4</td><td>Alta variabilidade — γg grande</td></tr>
+        <tr><td>Empuxo de terra e pressão d'água</td><td>1,4</td><td>Nos encontros e muros</td></tr>
+        <tr><td>Protensão (efeito hiperstático)</td><td>1,0 a 1,2</td><td>Ação favorável na maioria dos casos</td></tr>
+        <tr><td>Recalques e deformações impostas</td><td>1,2</td><td>Pontes hiperestáticas — crítico</td></tr>
+        <tr><td rowspan="5"><strong>Variáveis</strong></td><td>Carga móvel rodoviária (TB-450)</td><td>1,4</td><td>NBR 7188 — ação principal</td></tr>
+        <tr><td>Força de frenagem e aceleração</td><td>1,4</td><td>= 5% do peso total do veículo</td></tr>
+        <tr><td>Força centrífuga</td><td>1,4</td><td>Raio R &lt; 1.000m — pontes em curva</td></tr>
+        <tr><td>Pressão de vento</td><td>1,4</td><td>NBR 6123 — sobre tabuleiro e vigas</td></tr>
+        <tr><td>Variação de temperatura</td><td>1,2</td><td>±15°C ou ±10°C (interior)</td></tr>
+        <tr><td><strong>Excepcional</strong></td><td>Impacto de veículo, embarcação</td><td>1,0</td><td>Verificação especial ELU excepcional</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">9.2.2 Coeficientes de Impacto — NBR 7188:2013</h3>
+    <p>O coeficiente de impacto φ amplifica a carga estática do trem-tipo para considerar os efeitos dinâmicos da passagem do veículo em velocidade. Na NBR 7188:2013, o coeficiente de impacto vertical (CIV) é calculado em função do vão da ponte:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Coeficientes da NBR 7188:2013</span>
+      <span class="comment">COEFICIENTE DE IMPACTO VERTICAL (CIV):</span>
+      <strong>CIV = 1 + (1,4/√L)  para pontes de concreto (L em metros)</strong>
+      <strong>CIV = 1 + (1,0/√L)  para pontes de aço ou mistas</strong>
+      <span class="comment">  L = vão teórico (para viga simples) ou vão equivalente (viga contínua)</span>
+      <span class="comment">  Para L ≥ 200m: CIV = 1,0 (efeito dinâmico desprezível — vão longo)</span>
+      <br>
+      <span class="comment">COEFICIENTE DE NÚMERO DE FAIXAS (CNF):</span>
+      <strong>CNF = 1,00  (1 faixa carregada)</strong>
+      <strong>CNF = 0,95  (2 faixas)</strong>
+      <strong>CNF = 0,90  (3 faixas)</strong>
+      <strong>CNF = 0,85  (4 ou mais faixas)</strong>
+      <span class="comment">Redução: improvável que todas as faixas estejam sobrecarregadas ao máximo</span>
+      <br>
+      <span class="comment">CARGA TOTAL PONDERADA:</span>
+      <strong>F_total = F_trem-tipo · CIV · CNF</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 9.3</span>
+    <h2 class="section-title">Trem-Tipo TB-450 — Posicionamento e Linha de Influência</h2>
+
+    <h3 class="subsection-title">9.3.1 Definição do Trem-Tipo Rodoviário TB-450</h3>
+    <p>O trem-tipo TB-450 (NBR 7188:2013) é o modelo de carga rodoviária padrão para pontes brasileiras. Representa um veículo pesado típico das rodovias nacionais, composto por um veículo-tipo (caminhão) de 450 kN (45 tf) acrescido de uma sobrecarga distribuída uniformemente nas faixas de tráfego.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Trem-Tipo TB-450 — Composição (NBR 7188:2013)</span>
+      <span class="comment">VEÍCULO-TIPO (carga concentrada representando o caminhão):</span>
+      <strong>Carga total: 450 kN (45 tf)</strong>
+      <strong>Distribuição nos eixos:</strong>
+      <strong>  Eixo dianteiro (1 eixo simples):  75 kN</strong>
+      <strong>  Eixos traseiros (2 eixos tandem): 2×187,5 kN = 375 kN</strong>
+      <strong>  Distância eixo dianteiro—traseiro: 1,50m</strong>
+      <strong>  Distância entre eixos tandem:      1,20m</strong>
+      <strong>  Largura da faixa de tráfego:       3,0m</strong>
+      <br>
+      <span class="comment">SOBRECARGA DISTRIBUÍDA (fora do veículo-tipo):</span>
+      <strong>p = 5 kN/m²  (em todas as faixas, simultânea com o veículo)</strong>
+      <br>
+      <span class="comment">POSICIONAMENTO LONGITUDINAL:</span>
+      <span class="comment">→ Posicionar o veículo-tipo na posição que maximiza o efeito de interesse</span>
+      <span class="comment">→ Usar linha de influência para determinar a posição crítica</span>
+      <span class="comment">→ Distribuída: posicionar em toda a extensão onde LI é positiva</span>
+    </div>
+
+    <h3 class="subsection-title">9.3.2 Linha de Influência — Conceito e Aplicação</h3>
+    <p>A linha de influência (LI) de um efeito estrutural (reação, esforço interno, deslocamento) em uma seção é o diagrama que mostra o valor desse efeito quando uma carga unitária percorre a estrutura. É a ferramenta essencial para posicionar cargas móveis de forma a maximizar o efeito de projeto.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Cálculo de Esforços pela Linha de Influência</span>
+      <span class="comment">PARA CARGA CONCENTRADA P:</span>
+      <strong>Efeito = P · η(x_crit)  onde η(x) = ordenada da LI em x</strong>
+      <br>
+      <span class="comment">PARA CARGA DISTRIBUÍDA q:</span>
+      <strong>Efeito = q · ∫η(x)dx = q · Ω⁺  (integral das ordenadas positivas)</strong>
+      <span class="comment">  Ω⁺ = área positiva sob a linha de influência</span>
+      <br>
+      <span class="comment">PARA O TREM-TIPO TB-450 (viga simplesmente apoiada, vão L):</span>
+      <span class="comment">Momento máximo no meio do vão (seção x=L/2):</span>
+      <strong>LI_M(x=L/2) é triangular com η_max = L/4 em x=L/2</strong>
+      <strong>Contribuição do veículo: M_veíc = F_eixo1·η(x1) + F_eixo2·η(x2) + F_eixo3·η(x3)</strong>
+      <strong>Contribuição distribuída: M_dist = p · Ω⁺ = p · L²/8</strong>
+      <strong>M_total = CIV · CNF · (M_veíc + M_dist)</strong>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 O Teorema de Müller-Breslau na Prática de Pontes</span>
+      <p style="margin:0">O Teorema de Müller-Breslau afirma que a linha de influência de qualquer reação, esforço ou deslocamento é proporcional à linha elástica da estrutura quando se introduz uma deformação unitária compatível naquela grandeza. Na prática: a LI da reação em um apoio é a linha elástica da viga com um recalque unitário naquele apoio. Para pontes contínuas, as LI têm partes positivas e negativas — o carregamento deve cobrir apenas as áreas positivas para maximizar o efeito.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 9.4</span>
+    <h2 class="section-title">Superestrutura — Tabuleiro, Vigas e Transversinas</h2>
+
+    <h3 class="subsection-title">9.4.1 Laje do Tabuleiro — Dimensionamento Transversal</h3>
+    <p>A laje do tabuleiro funciona como uma laje bidirecional carregada transversalmente pelas rodas do veículo-tipo. O dimensionamento transversal é frequentemente mais crítico do que o longitudinal, pois as cargas de roda são muito concentradas.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Laje do Tabuleiro — Distribuição Transversal de Cargas de Roda</span>
+      <span class="comment">CARGA DE RODA DO TB-450 (eixo tandem):</span>
+      <strong>P_roda = 187,5/2 = 93,75 kN por roda (2 rodas por eixo tandem)</strong>
+      <span class="comment">Área de contato da roda (NBR 7188): 0,20m × 0,50m = 0,10m²</span>
+      <strong>p_contato = 93,75/0,10 = 937,5 kN/m²</strong>
+      <br>
+      <span class="comment">DISTRIBUIÇÃO NO TABULEIRO (método da laje equivalente):</span>
+      <span class="comment">A carga de roda se distribui diagonalmente através da espessura h da laje</span>
+      <strong>Área de distribuição: (a + h) × (b + h)  onde a×b = área de contato</strong>
+      <strong>→ Com h=20cm: área = (0,20+0,20)×(0,50+0,20) = 0,40×0,70 = 0,28m²</strong>
+      <strong>p_distribuída = 93,75/0,28 = 334,8 kN/m²</strong>
+      <br>
+      <span class="comment">MOMENTO NA LAJE (por método de placa ou tabelas de Pucher):</span>
+      <strong>M_transv_max ≈ β · P_roda · l_transv  (coeficiente β da tabela de Pucher)</strong>
+    </div>
+
+    <h3 class="subsection-title">9.4.2 Vigas Principais — Dimensionamento Longitudinal</h3>
+    <p>As vigas principais são o elemento estrutural central da superestrutura. Para pontes rodoviárias de vão médio (15–40m), as vigas T ou I de concreto protendido pré-moldadas são a solução mais comum no Brasil, pelo baixo custo e facilidade de execução em série.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Fluxo de Dimensionamento das Vigas Principais</span>
+      <span class="comment">1. CÁLCULO DAS AÇÕES:</span>
+      <strong>g_PP = γ_conc · (A_viga + A_laje tributária) [kN/m]</strong>
+      <strong>g_SDL = peso do pavimento + guarda-rodas + guarda-corpo [kN/m]</strong>
+      <strong>q_tráfego = carga TB-450 por viga (distribuição transversal)</strong>
+      <br>
+      <span class="comment">2. DISTRIBUIÇÃO TRANSVERSAL DO TREM-TIPO NAS VIGAS:</span>
+      <span class="comment">Método das reações de apoio (para 2 a 4 vigas):</span>
+      <strong>R_i = P · (d_j/s)  onde s = espaçamento entre vigas, d_j = distância à viga j</strong>
+      <span class="comment">Método de Courbon (para tráfego excêntrico): considera a rigidez de torção do tabuleiro</span>
+      <br>
+      <span class="comment">3. LINHA DE INFLUÊNCIA PARA MOMENTO NAS VIGAS:</span>
+      <strong>Posição do veículo para M_max (vão L): veículo a L/2 − d_resultante/2 do apoio</strong>
+      <strong>M_max = R_A · L/2 − Σ(F_eixos_à_esquerda · distâncias)</strong>
+      <br>
+      <span class="comment">4. VERIFICAÇÕES:</span>
+      <span class="comment">ELU: Md ≤ MRd (dimensionamento à flexão — Módulo 8)</span>
+      <span class="comment">ELS-D: σ ≥ 0 (descompressão para protendido — Nível 2 para rodovias)</span>
+      <span class="comment">ELS-DEF: flecha ≤ L/700 (pontes — mais restritivo que edifícios)</span>
+    </div>
+
+    <h3 class="subsection-title">9.4.3 Largura Colaborante em Pontes</h3>
+    <p>A laje do tabuleiro e as vigas principais trabalham em conjunto como uma seção T. A largura colaborante efetiva b_ef da mesa (laje) é limitada para garantir que a distribuição de tensões seja suficientemente uniforme na mesa:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Largura Colaborante — Vigas de Pontes (NBR 6118 + NBR 7187)</span>
+      <span class="comment">Para pontes com laje monolítica sobre vigas (seção T composta):</span>
+      <strong>b_ef = b_w + 0,1·l₀  por lado  (NBR 6118 Item 14.6.2)</strong>
+      <span class="comment">  l₀ = distância entre pontos de momento nulo (≈ 0,85L para vão simples)</span>
+      <span class="comment">  Adicionar limitação pelo espaçamento entre vigas (usar o menor valor)</span>
+      <br>
+      <span class="comment">Para seção T composta (viga pré-moldada + laje in loco):</span>
+      <span class="comment">Verificar a interface de cisalhamento entre laje e viga (força de ligação horizontal)</span>
+      <strong>V_Ed = F_c / z  (força horizontal por unidade de comprimento)</strong>
+      <strong>  F_c = fcd · b_ef · h_f  (força de compressão na mesa comprimida)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 9.5</span>
+    <h2 class="section-title">Aparelhos de Apoio e Juntas de Dilatação</h2>
+
+    <h3 class="subsection-title">9.5.1 Aparelhos de Apoio — Função e Tipos</h3>
+    <p>Os aparelhos de apoio transmitem as forças verticais (reações de apoio) e horizontais da superestrutura para a mesoestrutura, ao mesmo tempo que permitem as movimentações relativas necessárias: rotações por flexão da viga, translações por variação de temperatura e retração, recalques diferencias de fundação.</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo</th><th>Movimentos Permitidos</th><th>Capacidade de Carga</th><th>Aplicação Típica</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Neoprene fretado</strong></td><td>Rotação + translação (limitada pela deformação por cisalhamento: γ ≤ 0,7)</td><td>Até ~3.000 kN</td><td>Vigas de médio vão — mais comum no Brasil</td></tr>
+        <tr><td><strong>Pot bearing</strong></td><td>Rotação livre (pistão em elastômero confinado)</td><td>Até ~50.000 kN</td><td>Pontes de grande porte, pilares de altura crítica</td></tr>
+        <tr><td><strong>Esférico (spherical)</strong></td><td>Rotação em qualquer direção</td><td>Até ~30.000 kN</td><td>Pontes curvas ou com carregamento excêntrico</td></tr>
+        <tr><td><strong>PTFE deslizante</strong></td><td>Translação longitudinal livre (atrito μ ≈ 0,03)</td><td>Combinado com outros tipos</td><td>Extremidade de translação livre em longas pontes</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">9.5.2 Dimensionamento de Neoprene Fretado (EN 1337-3)</h3>
+    <div class="formula-block">
+      <span class="formula-label">Neoprene Fretado — Verificações Principais (EN 1337-3)</span>
+      <span class="comment">COMPRESSÃO — tensão média máxima:</span>
+      <strong>σm = N_Ed / A  ≤  σm,lim = (G·S) / ε_c,u</strong>
+      <span class="comment">  G = módulo de cisalhamento do elastômero (0,9 MPa típico)</span>
+      <span class="comment">  S = fator de forma S = A/(u·t_i)  (área/perímetro×espessura da chapa)</span>
+      <span class="comment">  ε_c,u = deformação de compressão de colapso ≈ 2,5 (fixado por norma)</span>
+      <br>
+      <span class="comment">CISALHAMENTO — deformação total máxima:</span>
+      <strong>ε_c + ε_q + ε_α ≤ 5,0  (soma de deformações normalizadas)</strong>
+      <span class="comment">  ε_c = deformação por compressão axial</span>
+      <span class="comment">  ε_q = deformação por cisalhamento horizontal (translação): δ/T_total</span>
+      <span class="comment">  ε_α = deformação por rotação: α·b²/(2·T_total·t_i)</span>
+      <br>
+      <span class="comment">VERIFICAÇÃO AO DESLIZAMENTO (estabilidade ao tombamento):</span>
+      <strong>T_total ≤ a/5  (espessura total de elastômero ≤ 1/5 da menor dimensão em planta)</strong>
+    </div>
+
+    <h3 class="subsection-title">9.5.3 Juntas de Dilatação</h3>
+    <p>As juntas de dilatação permitem o movimento relativo entre a superestrutura e os encontros (ou entre tramos adjacentes) sem transmitir forças indesejadas. O dimensionamento determina o deslocamento máximo que a junta deve acomodar:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Amplitude do Movimento nas Juntas de Dilatação</span>
+      <strong>δ_total = δ_temp + δ_ret + δ_flu + δ_elás</strong>
+      <br>
+      <span class="comment">VARIAÇÃO TÉRMICA (componente dominante em pontes longas):</span>
+      <strong>δ_temp = α_t · ΔT · L = 10⁻⁵ · ΔT · L</strong>
+      <span class="comment">  ΔT = ±15°C (pontes interiores) | ΔT = ±20°C (regiões extremas)</span>
+      <span class="comment">  Exemplo: L=60m, ΔT=30°C: δ_temp = 10⁻⁵·30·60 = 18mm</span>
+      <br>
+      <span class="comment">RETRAÇÃO (concreto protendido):</span>
+      <strong>δ_ret = εcs · L  (εcs ≈ 0,25‰ para concreto maduro)</strong>
+      <span class="comment">  Exemplo: L=60m: δ_ret = 0,00025·60 = 15mm</span>
+      <br>
+      <span class="comment">JUNTA MÍNIMA (folga de segurança):</span>
+      <strong>folga = δ_total + 20mm (tolerância construtiva)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 9.6</span>
+    <h2 class="section-title">Mesoestrutura e Infraestrutura</h2>
+
+    <h3 class="subsection-title">9.6.1 Pilares de Pontes — Dimensionamento</h3>
+    <p>Os pilares de pontes são elementos de flexo-compressão sujeitos a cargas verticais (peso da superestrutura + tráfego) e horizontais (vento, frenagem, força centrífuga, impacto). Em pontes sobre rios, devem ainda resistir ao empuxo hidráulico e a possíveis impactos de embarcações.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Ações nos Pilares de Pontes</span>
+      <span class="comment">AÇÕES VERTICAIS:</span>
+      <strong>Nd = 1,4·(Gk_superestrutura + Gk_pilar) + 1,4·Qk_tráfego·CIV·CNF</strong>
+      <br>
+      <span class="comment">AÇÕES HORIZONTAIS (combinação crítica):</span>
+      <strong>Frenagem: Hf = 0,05·Qtráfego (5% do peso total da carga móvel)</strong>
+      <strong>Vento: Hw = q_vento·A_exposição·Ce</strong>
+      <strong>Empuxo d'água: Fe = (γ_água·v²/2g)·A_pilar (impacto hidrodinâmico)</strong>
+      <br>
+      <span class="comment">COMPRIMENTO DE FLAMBAGEM (NBR 6118 — pilar de ponte):</span>
+      <strong>le = 2·H (pilar em balanço — engaste na base, livre no topo) → K=2</strong>
+      <span class="comment">  Para pilares altos (H &gt; 10m): verificar λ e efeitos de 2ª ordem rigorosamente</span>
+    </div>
+
+    <h3 class="subsection-title">9.6.2 Fundações de Pontes — Escour</h3>
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Escour — A Principal Causa de Colapso de Pontes</span>
+      <p style="margin:0">O escour (erosão localizada ao redor das fundações de pontes em rios) é responsável por mais de 50% dos colapsos de pontes no mundo. Durante enchentes, o fluxo de água em alta velocidade ao redor dos pilares erode o leito do rio, aprofundando a cava de erosão (scour hole) e reduzindo o comprimento efetivo das estacas ou sapatas. A verificação do escour é obrigatória em todas as OAEs sobre cursos d'água e deve usar a velocidade de enchente com período de retorno de 100 a 500 anos, dependendo da importância da obra.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEC 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 9.7</span>
+    <h2 class="section-title">Inspeção, Patologia e Normas DNIT</h2>
+
+    <h3 class="subsection-title">9.7.1 Sistema de Inspeção — NBR 9452:2019</h3>
+    <p>A NBR 9452:2019 estabelece as diretrizes para inspeção de pontes, viadutos e passarelas de concreto. A inspeção sistemática é a única maneira de detectar precocemente patologias que, se não tratadas, evoluem para o colapso estrutural.</p>
+
+    <table class="data-table">
+      <thead><tr><th>Tipo de Inspeção</th><th>Periodicidade</th><th>Escopo</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Rotineira</strong></td><td>A cada 6 meses</td><td>Limpeza e verificação visual rápida — detectar danos óbvios e obstruções na drenagem</td></tr>
+        <tr><td><strong>Cadastral</strong></td><td>Na inauguração</td><td>Levantamento completo de todos os elementos — base para inspeções futuras</td></tr>
+        <tr><td><strong>Especial</strong></td><td>A cada 5 anos (no mínimo)</td><td>Inspeção detalhada com acesso especial, ensaios e avaliação estrutural completa</td></tr>
+        <tr><td><strong>Extraordinária</strong></td><td>Após evento crítico</td><td>Após enchentes, sismos, impactos ou quando defeitos graves são detectados</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">9.7.2 Índice de Condição Estrutural (ICE)</h3>
+    <div class="formula-block">
+      <span class="formula-label">Nota de Condição — Sistema DNIT (Manual de Inspeção de OAEs)</span>
+      <span class="comment">NOTAS POR ELEMENTO (0 a 5):</span>
+      <strong>5 = Excelente: sem danos visíveis</strong>
+      <strong>4 = Bom: pequenos danos sem comprometimento estrutural</strong>
+      <strong>3 = Regular: danos moderados — manutenção preventiva necessária</strong>
+      <strong>2 = Mau: danos sérios — intervenção corretiva urgente</strong>
+      <strong>1 = Crítico: comprometimento estrutural — interdição recomendada</strong>
+      <strong>0 = Péssimo: colapso iminente — interdição imediata</strong>
+      <br>
+      <span class="comment">ICE (média ponderada pelas importâncias dos elementos):</span>
+      <strong>ICE = Σ(Wi · Ni) / ΣWi</strong>
+      <span class="comment">  Wi = peso do elemento i (vigas principais têm maior peso que corrimões)</span>
+      <span class="comment">  Ni = nota do elemento i</span>
+      <br>
+      <span class="comment">Critérios de intervenção:</span>
+      <strong>ICE ≥ 4: sem intervenção | ICE 3–4: manutenção preventiva</strong>
+      <strong>ICE 2–3: intervenção corretiva | ICE &lt; 2: emergência</strong>
+    </div>
+
+    <h3 class="subsection-title">9.7.3 Patologias Típicas de Pontes de Concreto</h3>
+    <table class="data-table">
+      <thead><tr><th>Patologia</th><th>Mecanismo</th><th>Inspeção</th><th>Intervenção</th></tr></thead>
+      <tbody>
+        <tr><td>Corrosão de armaduras</td><td>Carbonatação ou cloretos atingem o aço → expansão das ferragens → spalling do concreto</td><td>Pachômetro, potencial de corrosão, fenolftaleína</td><td>Remoção do concreto carbonatado, tratamento do aço, recomposição</td></tr>
+        <tr><td>Fissuras por flexão</td><td>Sobrecarga ou subdimensionamento — fissuras perpendiculares ao eixo da viga</td><td>Mapeamento com lupas, medição de abertura</td><td>Injeção de epóxi, reforço com CFRP</td></tr>
+        <tr><td>Fissuras diagonais (cisalhamento)</td><td>Cisalhamento excessivo — fissuras a 45° na alma</td><td>Crítico — verificar urgência</td><td>Reforço com chapa de aço ou CFRP em U</td></tr>
+        <tr><td>Deterioração da junta de dilatação</td><td>Envelhecimento do selante, acúmulo de detritos</td><td>Visual</td><td>Limpeza ou substituição do selante</td></tr>
+        <tr><td>Escour das fundações</td><td>Erosão do leito do rio — perda de capacidade das fundações</td><td>Batimetria periódica durante e após enchentes</td><td>Enrocamento de proteção, prolongamento de estacas</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 9</h2>
+    <span class="ex-subtitle">12 exercícios — da concepção ao projeto completo de ponte rodoviária de concreto.</span>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Coeficiente de Impacto — TB-450 em Vão de 25m</h4>
+      <p>Uma ponte de concreto armado tem vão L=25m, 2 faixas de tráfego. Calcule: <strong>(a)</strong> CIV pelo método da NBR 7188:2013; <strong>(b)</strong> CNF para 2 faixas; <strong>(c)</strong> a carga total ponderada para o veículo-tipo de 450 kN; <strong>(d)</strong> compare com a carga estática simples (CIV=CNF=1,0) e calcule o acréscimo percentual.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>(a) CIV = 1 + 1,4/√25 = 1 + 1,4/5 = 1 + 0,28 = 1,28</strong>
+          <strong>(b) CNF = 0,95 (2 faixas)</strong>
+          <strong>(c) F_total = 450 · 1,28 · 0,95 = 546,6 kN</strong>
+          <strong>(d) Acréscimo = (546,6−450)/450 × 100 = 21,5%</strong>
+          <span class="comment">→ Os coeficientes dinâmicos aumentam a carga em 21,5% — não desprezível!</span>
+          <span class="comment">→ Para vão curto L=10m: CIV = 1+1,4/√10 = 1,443 → acréscimo de 37%!</span>
+          <span class="comment">→ Para vão longo L=100m: CIV = 1+1,4/√100 = 1,14 → acréscimo de 8%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Linha de Influência — Momento e Reação em Viga Simples</h4>
+      <p>Uma viga simplesmente apoiada, vão L=20m, suporta o trem-tipo TB-450. Construa a linha de influência do momento na seção do meio do vão e da reação no apoio esquerdo. Determine: <strong>(a)</strong> posição crítica do veículo-tipo para maximizar M(L/2); <strong>(b)</strong> momento máximo considerando apenas o veículo (sem distribuída); <strong>(c)</strong> contribuição da carga distribuída de 5kN/m² em faixa de 3m de largura.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) LI_M(L/2) é triangular: ordenada máxima = L/4 = 5m em x=L/2</span>
+          <span class="comment">Para maximizar M(L/2): posicionar o eixo tandem (2×187,5=375kN) no máximo da LI</span>
+          <span class="comment">Eixo dianteiro (75kN) a 1,5m do eixo traseiro anterior</span>
+          <span class="comment">Posição do eixo tandem A: x=10m (máximo da LI)</span>
+          <span class="comment">Eixo tandem B: x=10−1,2=8,8m | Eixo dianteiro: x=10+1,5=11,5m (ou 8,5m)</span>
+          <br>
+          <span class="comment">(b) Ordenadas da LI nos eixos:</span>
+          <strong>η_tandemA(x=10) = L/4 = 5,0m</strong>
+          <strong>η_tandemB(x=8,8) = R_A·8,8 − ... = (20-8,8)/20·8,8 = 0,56·8,8 = 4,93m</strong>
+          <strong>η_dianteiro(x=11,5) = (20-11,5)/20·11,5 = 0,425·11,5 = 4,89m</strong>
+          <strong>M_veíc = 187,5·5,0 + 187,5·4,93 + 75·4,89 = 937,5+924+366,8 = 2228 kN·m</strong>
+          <br>
+          <span class="comment">(c) Distribuída p=5kN/m²×3m=15kN/m coberto toda a viga (L inteiro):</span>
+          <strong>Área da LI = L²/8 = 400/8 = 50m²</strong>
+          <strong>M_dist = 15·50 = 750 kN·m</strong>
+          <strong>M_total = 2228 + 750 = 2978 kN·m (antes de CIV e CNF)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Distribuição Transversal — Carga nas Vigas por Reações de Apoio</h4>
+      <p>Uma ponte de 2 faixas com 3 vigas igualmente espaçadas (s=3,5m, largura total=10,5m) suporta o trem-tipo com veículo posicionado na faixa direita (excentricidade e=1,0m em relação ao eixo central). Para o veículo concentrado de 450 kN: <strong>(a)</strong> calcule a reação em cada viga pelo método das reações de apoio; <strong>(b)</strong> identifique a viga mais carregada; <strong>(c)</strong> calcule o fator de distribuição de cada viga.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Sistema de 3 vigas simétricas: Viga A (esquerda), B (centro), C (direita)</span>
+          <span class="comment">Posições das vigas: xA=−3,5m, xB=0, xC=+3,5m (em relação ao eixo)</span>
+          <span class="comment">Carga P=450kN aplicada em x_P=+1,0m (faixa direita)</span>
+          <br>
+          <span class="comment">Método: distribuição linear (engradamento rígido ou laje infinitamente rígida transversalmente)</span>
+          <strong>R_i = P/n + P·e·d_i / Σd_i²</strong>
+          <span class="comment">  n=3 (número de vigas) | e=1,0m (excentricidade)</span>
+          <span class="comment">  d_i = distância da viga i ao centróide</span>
+          <strong>Σd_i² = (−3,5)²+0²+(3,5)² = 12,25+0+12,25 = 24,5m²</strong>
+          <br>
+          <strong>R_A = 450/3 + 450·1,0·(−3,5)/24,5 = 150 − 64,3 = 85,7 kN</strong>
+          <strong>R_B = 450/3 + 450·1,0·0/24,5   = 150 + 0   = 150,0 kN</strong>
+          <strong>R_C = 450/3 + 450·1,0·(3,5)/24,5 = 150 + 64,3 = 214,3 kN ← mais carregada</strong>
+          <strong>Verificação: 85,7+150+214,3 = 450 kN ✓</strong>
+          <br>
+          <strong>Fatores de distribuição: fA=85,7/450=0,190 | fB=0,333 | fC=0,477</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Neoprene Fretado — Verificação Completa</h4>
+      <p>Um aparelho de apoio de neoprene fretado com dimensões 400×500mm, 4 chapas de elastômero de t_i=12mm (T_total=48mm), recebe: N=1.800 kN, rotação α=0,005 rad, translação δ=15mm. G=0,9 MPa, S=fator de forma=7,5. Verifique as três condições do EN 1337-3.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>A = 400·500 = 200.000 mm² | T_total = 48mm</strong>
+          <br>
+          <span class="comment">VERIFICAÇÃO 1 — Compressão:</span>
+          <strong>σm = N/A = 1800000/200000 = 9,0 MPa</strong>
+          <strong>σm,lim = G·S·ε_c,u... (usando limite prático: σm ≤ 10 MPa para G=0,9)</strong>
+          <span class="comment">Verificação simplificada: σm = 9,0 MPa ≤ 10 MPa ✓</span>
+          <br>
+          <span class="comment">VERIFICAÇÃO 2 — Deformação total (ε_c + ε_q + ε_α ≤ 5):</span>
+          <strong>ε_c = 1,5·σm/(G·S²) = 1,5·9,0/(0,9·56,25) = 13,5/50,625 = 0,267</strong>
+          <strong>ε_q = δ/T_total = 15/48 = 0,313</strong>
+          <strong>ε_α = α·b²/(2·T_total·t_i) = 0,005·400²/(2·48·12) = 0,005·160000/1152 = 0,694</strong>
+          <strong>Σε = 0,267 + 0,313 + 0,694 = 1,274 ≤ 5,0 ✓ (com ampla folga)</strong>
+          <br>
+          <span class="comment">VERIFICAÇÃO 3 — Estabilidade (T_total ≤ a/5):</span>
+          <strong>a/5 = 400/5 = 80mm | T_total = 48mm ≤ 80mm ✓</strong>
+          <strong>→ NEOPRENE APROVADO em todas as verificações</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Cálculo das Ações numa Viga Principal de Ponte</h4>
+      <p>Uma ponte de 2 faixas, L=30m, 3 vigas igualmente espaçadas (s=3,5m). Viga mais carregada (fator de distribuição fc=0,48). Seção T composta (viga pré-moldada + laje): A_viga=0,35m², h_laje=0,20m, s=3,5m. γ_conc=25kN/m³. Pavimento=2,0 kN/m². Calcule as ações totais na viga mais carregada (permanente e variável do trem-tipo).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">AÇÕES PERMANENTES (por metro de viga):</span>
+          <strong>PP viga = 25·0,35 = 8,75 kN/m</strong>
+          <strong>PP laje tributária = 25·0,20·3,5 = 17,5 kN/m</strong>
+          <strong>Pavimento = 2,0·3,5 = 7,0 kN/m</strong>
+          <strong>Guarda-rodas + guarda-corpo ≈ 3,0 kN/m (estimativa)</strong>
+          <strong>g_total = 8,75+17,5+7,0+3,0 = 36,25 kN/m</strong>
+          <br>
+          <span class="comment">AÇÕES VARIÁVEIS (trem-tipo na viga mais carregada):</span>
+          <strong>CIV = 1+1,4/√30 = 1+0,256 = 1,256 | CNF=0,95 (2 faixas)</strong>
+          <span class="comment">Distribuída p=5kN/m²×3,5m×fc = 5·3,5·0,48 = 8,4 kN/m</span>
+          <span class="comment">Veículo (concentrado): R_veíc = fc·450·CIV·CNF = 0,48·450·1,256·0,95 = 256 kN (total no vão)</span>
+          <br>
+          <span class="comment">PARA CÁLCULO DO MOMENTO (vão simples L=30m):</span>
+          <strong>M_perm = g·L²/8 = 36,25·900/8 = 4078 kN·m</strong>
+          <strong>M_var_dist = 8,4·900/8 = 945 kN·m</strong>
+          <strong>M_var_veíc ≈ 256·L/4 = 256·7,5 = 1920 kN·m (carga central estimada)</strong>
+          <strong>M_total_ELU = 1,4·4078 + 1,4·(945+1920) = 5709 + 4011 = 9720 kN·m</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Amplitude de Junta de Dilatação — Ponte de 60m</h4>
+      <p>Uma ponte de concreto protendido, L=60m, está em Manaus/AM (ΔT_máx=±20°C). Retração final estimada: εcs=0,20‰. Fluência: 15% do encurtamento elástico por protensão. Encurtamento elástico: σcp=5MPa, E=35GPa. Calcula: <strong>(a)</strong> δ_temp; <strong>(b)</strong> δ_retração; <strong>(c)</strong> δ_fluência; <strong>(d)</strong> amplitude total da junta com folga de 20mm.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>(a) δ_temp = α_t·ΔT·L = 10⁻⁵·40·60 = 24 mm (ΔT total = 40°C)</strong>
+          <br>
+          <strong>(b) δ_retração = εcs·L = 0,00020·60 = 12 mm (unilateral — só encurta)</strong>
+          <br>
+          <span class="comment">(c) Encurtamento elástico por protensão:</span>
+          <strong>δ_elás = σcp/E·L = (5000/35000000)·60 = 0,00857 m = 8,6 mm</strong>
+          <strong>δ_fluência = 0,15·8,6 = 1,3 mm</strong>
+          <br>
+          <span class="comment">(d) AMPLITUDE TOTAL (o pior caso combina expansão térmica máx. na abertura positiva):</span>
+          <strong>Abertura máxima: δ_temp/2 + δ_ret + δ_flu = 12+12+1,3 = 25,3 mm</strong>
+          <strong>Fechamento máx: δ_temp/2 = 12 mm</strong>
+          <strong>Amplitude total = 25,3+12 = 37,3 mm → junta com curso de 40mm + folga 20mm</strong>
+          <strong>Junta comercial: 60mm de curso → adotar junta de 60mm</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Largura Colaborante — Viga T de Ponte</h4>
+      <p>Uma viga T pré-moldada de ponte, vão L=25m, espaçamento entre vigas s=2,8m, bw=0,30m. Laje h_f=0,18m. <strong>(a)</strong> Calcule a largura colaborante b_ef pela NBR 6118; <strong>(b)</strong> Calcule o momento de inércia da seção T composta para o ELS (seção homogênea); <strong>(c)</strong> Compare com o I da viga isolada (sem laje).</p>
+      <div class="exercise-data">
+        <p><strong>Viga pré-moldada:</strong> b_w=0,30m | h_viga=1,20m | I_viga=0,10m⁴ | A_viga=0,35m²</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Largura colaborante (por lado, a distância ao eixo = s/2=1,4m):</span>
+          <strong>l₀ = 0,85·L = 0,85·25 = 21,25m</strong>
+          <strong>b_ef_lado = min{0,1·l₀ ; s/2} = min{0,1·21,25 ; 1,40} = min{2,125 ; 1,40} = 1,40m</strong>
+          <strong>b_ef_total = b_w + 2·b_ef_lado = 0,30 + 2·1,40 = 3,10m</strong>
+          <span class="comment">→ Toda a laje entre vigas é colaborante (b_ef = s = 2,8m &lt; 3,1m) → usar s=2,8m</span>
+          <strong>b_ef = 2,80m</strong>
+          <br>
+          <span class="comment">(b) Seção T composta (viga + laje), usando seção equivalente:</span>
+          <strong>A_laje = 2,80·0,18 = 0,504m²</strong>
+          <strong>A_total = 0,35+0,504 = 0,854m²</strong>
+          <span class="comment">Centroide (tomado da base da viga):</span>
+          <strong>ȳ = (0,35·0,60 + 0,504·(1,20+0,09))/(0,854) = (0,21+0,650)/0,854 = 1,007m</strong>
+          <strong>I_composta = 0,10 + 0,35·(1,007−0,60)² + (2,80·0,18³/12) + 0,504·(1,29−1,007)²</strong>
+          <strong>           = 0,10 + 0,35·0,166 + 0,00137 + 0,504·0,0801</strong>
+          <strong>           = 0,10+0,0580+0,00137+0,0404 = 0,200 m⁴</strong>
+          <br>
+          <strong>(c) Comparação: I_composta/I_viga = 0,200/0,10 = 2,0×</strong>
+          <span class="comment">→ A laje colaborante DOBRA a rigidez à flexão da viga — fundamental para ELS (flecha)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Pilar de Ponte — Esbeltez e 2ª Ordem</h4>
+      <p>Um pilar de ponte sobre rio, seção circular D=1,5m, altura livre H=12m, concreto C35. Esforços no topo: N=8.500kN, H_frenagem=180kN, H_vento=120kN. A base é engastada (fundação por estacas) e o topo é livre (apoio de rolamento). <strong>(a)</strong> Calcule λ do pilar; <strong>(b)</strong> Classifique (curto/médio/esbelto); <strong>(c)</strong> Calcule e₁ e e₂ pelo método do pilar-padrão; <strong>(d)</strong> Determine Md,tot.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Seção circular D=1,5m: A = π·1,5²/4 = 1,767m² | I = π·1,5⁴/64 = 0,2485m⁴</strong>
+          <strong>i = √(I/A) = √(0,2485/1,767) = √0,1406 = 0,375m</strong>
+          <strong>le = 2·H = 2·12 = 24m (engaste-livre, K=2)</strong>
+          <strong>λ = le/i = 24/0,375 = 64</strong>
+          <strong>→ 35 &lt; λ=64 &lt; 90 → Pilar medianamente esbelto → método pilar-padrão</strong>
+          <br>
+          <span class="comment">Esforços de cálculo:</span>
+          <strong>Nd = 1,4·8500 = 11.900 kN</strong>
+          <strong>M₁ = (H_frenagem+H_vento)·H = (180+120)·12 = 3.600 kN·m (1ª ordem)</strong>
+          <strong>e₁ = M₁/Nd = 3600/11900 = 0,302m</strong>
+          <br>
+          <span class="comment">Excentricidade de 2ª ordem (pilar-padrão):</span>
+          <strong>e₂ = (fyd/(Es·0,9·D))·le²/10 = (435/(210000·0,9·1,5))·24²/10</strong>
+          <strong>   = (435/283500)·57,6 = 0,001535·57,6 = 0,0884m = 8,84cm</strong>
+          <br>
+          <strong>ea = le/300 = 24000/300 = 80mm = 8,0cm</strong>
+          <strong>Md,tot = Nd·(e₁+e₂+ea) = 11900·(0,302+0,0884+0,080) = 11900·0,470 = 5593 kN·m</strong>
+          <span class="comment">→ Comparação: M₁=3600 vs. Md,tot=5593 → efeitos de 2ª ordem = +55%!</span>
+          <span class="comment">→ Em pilares altos de ponte: 2ª ordem é crítica — nunca negligenciar</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Inspeção e ICE — Avaliação de Ponte Existente</h4>
+      <p>Uma inspeção especial em uma ponte de concreto armado de 30 anos obteve as seguintes notas por elemento (escala DNIT 0–5): Vigas principais: 2,5 (fissuras diagonais e corrosão exposta); Laje: 3,0 (fissuras de flexão, impermeabilização danificada); Pilares: 3,5 (manchas de corrosão sem exposição de armadura); Encontros: 3,5; Aparelhos de apoio: 2,0 (deformados e com craqueamento); Juntas: 1,5 (selante destruído, armadura oxidada). <strong>(a)</strong> Calcule o ICE com pesos: vigas=30%, laje=20%, pilares=20%, encontros=10%, apoios=10%, juntas=10%; <strong>(b)</strong> Classifique a condição e indique as prioridades de intervenção.</strong></p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>ICE = Σ(Wi·Ni)/ΣWi = (0,30·2,5+0,20·3,0+0,20·3,5+0,10·3,5+0,10·2,0+0,10·1,5)/1,0</strong>
+          <strong>    = (0,75+0,60+0,70+0,35+0,20+0,15) = 2,75</strong>
+          <br>
+          <span class="comment">ICE = 2,75 → Intervalo 2–3 → MANUTENÇÃO CORRETIVA URGENTE</span>
+          <br>
+          <span class="comment">PRIORIDADES DE INTERVENÇÃO (por nota e criticidade):</span>
+          <strong>1ª PRIORIDADE — JUNTAS (nota 1,5): substituição imediata</strong>
+          <span class="comment">   → Selante destruído permite infiltração → acelera corrosão das vigas</span>
+          <strong>2ª PRIORIDADE — APOIOS (nota 2,0): inspeção detalhada + substituição</strong>
+          <span class="comment">   → Apoios deformados alteram a distribuição de reações</span>
+          <strong>3ª PRIORIDADE — VIGAS (nota 2,5): injeção de fissuras + reforço ao cisalhamento</strong>
+          <span class="comment">   → Fissuras diagonais com corrosão = risco estrutural — prioridade máxima de segurança</span>
+          <strong>4ª — LAJE: impermeabilização + injeção das fissuras de flexão</strong>
+          <span class="comment">→ Recomendação: limitar tráfego pesado até conclusão da intervenção nas vigas</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Laje do Tabuleiro — Dimensionamento Transversal</h4>
+      <p>Uma laje de tabuleiro de concreto C30, h=20cm, biapoiada transversalmente com vão transversal l_t=3,0m entre vigas. Roda do eixo tandem: P_roda=93,75 kN, área de contato 200×500mm. <strong>(a)</strong> Calcule a área de distribuição na superfície inferior da laje; <strong>(b)</strong> Momento transversal máximo na laje por placa equivalente (usar M = β·P·l_t com β=0,3 para laje biapoiada); <strong>(c)</strong> Dimensione a armadura transversal (CA-50, C30, c_nom=4cm).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) Área de distribuição na face inferior:</span>
+          <strong>a_dist = 200+2·200 = 600mm (no sentido transversal — distribuição 45°)</strong>
+          <strong>b_dist = 500+2·200 = 900mm (no sentido longitudinal)</strong>
+          <strong>A_dist = 0,60·0,90 = 0,54m²</strong>
+          <br>
+          <span class="comment">(b) Momento transversal (carga ponderada: P_d = 1,4·CIV·P_roda):</span>
+          <strong>CIV = 1+1,4/√3 = 1+0,808 = 1,808  (l_t=3m como vão)</strong>
+          <strong>P_d = 1,4·1,808·93,75 = 237,4 kN</strong>
+          <strong>M_transv = 0,3·P_d·l_t = 0,3·237,4·3,0 = 213,7 kN·m/m × (1/b_dist)</strong>
+          <span class="comment">M por faixa de 1m: M = 0,3·P_d·l_t / b_dist = 213,7/0,60 = 356 kN·m por faixa de 1m?</span>
+          <span class="comment">Correto: M_total na faixa crítica / largura tributária da faixa</span>
+          <strong>M_transv_m = β·P·l_t = 0,30·237,4·3,0 = 213,7 kN·m (total na faixa de 0,6m)</strong>
+          <strong>M_transv_m' = 213,7/0,60 = 356 kN·m/m</strong>
+          <br>
+          <span class="comment">(c) Dimensionamento (d=200−40−6=154mm, fcd=18,21MPa, fyd=434,8MPa):</span>
+          <strong>μd = 356e6/(1000·154²·18,21) = 356e6/431,8e6 = 0,824 &gt; μd,lim → revisar!</strong>
+          <span class="comment">→ μd &gt; 0,295 → seção insuficiente! Aumentar h para 25cm ou usar C40</span>
+          <strong>Com h=25cm: d=196mm → μd = 356e6/(1000·196²·18,21) = 0,509 → ainda alto</strong>
+          <strong>Com h=30cm: d=246mm → μd = 356e6/(1000·246²·18,21) = 0,323 → domínio 2 marginal</strong>
+          <span class="comment">→ Para tabuleiros com lajes transversais biapoiadas: h mínima ≈ L/15 a L/12</span>
+          <span class="comment">   l_t/15 = 300/15 = 20cm → usar h≥25cm para folga de segurança</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Concepção Comparativa — Sistemas Estruturais para Vão de 60m</h4>
+      <p>Para uma travessia de 60m de vão livre sobre um rio urbano (largura de tabuleiro: 12m, 2 faixas), compare tecnicamente três sistemas estruturais: <strong>(a)</strong> viga contínua de concreto protendido (2 tramos de 30m cada); <strong>(b)</strong> viga-caixão protendida de vão único 60m; <strong>(c)</strong> arco de concreto em 60m. Para cada sistema, estime: peso próprio da superestrutura, número de aparelhos de apoio, principais vantagens e limitações, e custo relativo. Justifique a recomendação técnica.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) VIGA CONTÍNUA 2×30m (vigas T protendidas pré-moldadas):</span>
+          <strong>h_viga ≈ L/20 = 30/20 = 1,5m | A_seção ≈ 0,8m²/viga | n_vigas=3</strong>
+          <strong>PP ≈ 25·3·0,8·60 + 25·0,20·12·60 = 3600+3600 = 7200 kN</strong>
+          <strong>Apoios: 4 apoios no pilar central + 4 nos encontros = 8 aparelhos</strong>
+          <span class="comment">Vantagem: industrializado, rápido, custo baixo, pilar no rio = desvantagem</span>
+          <span class="comment">Custo relativo: 1,0 (referência)</span>
+          <br>
+          <span class="comment">(b) VIGA-CAIXÃO 60m (pós-tração, moldada in loco ou avanços sucessivos):</span>
+          <strong>h_caixão ≈ L/25 = 2,4m | PP_caixão ≈ 25·2,5·60 = 3750 kN (seção mais leve)</strong>
+          <strong>Apoios: 2 nos encontros (apoio fixo + móvel) = apenas 2 aparelhos</strong>
+          <span class="comment">Vantagem: sem pilar no rio (livre para navegação), aspecto elegante</span>
+          <span class="comment">Desvantagem: prazo maior, equipamentos especiais, custo mais alto</span>
+          <span class="comment">Custo relativo: 1,5–2,0</span>
+          <br>
+          <span class="comment">(c) ARCO DE CONCRETO 60m:</span>
+          <strong>Requer resistência horizontal nos apoios (impulso horizontal H = V·L/(8f) ≈ grande)</strong>
+          <strong>Para f=8m (flecha/vão=1/7,5): H = V·60/(8·8) → calcular com V da carga total</strong>
+          <span class="comment">Vantagem: estética marcante, durável, adequado para rochas nos apoios</span>
+          <span class="comment">Desvantagem: solo precisa resistir a impulso horizontal → fundação cara em solo mole</span>
+          <span class="comment">Custo relativo: 1,8–3,0 (depende muito das fundações)</span>
+          <br>
+          <strong>RECOMENDAÇÃO: Para rio urbano navegável → viga-caixão 60m (elimina pilar)</strong>
+          <strong>Para rio não navegável → viga contínua 2×30m (menor custo, execução rápida)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado — Integrador</span></div>
+      <h4>Projeto Completo da Superestrutura de Ponte Rodoviária — 25m</h4>
+      <p>Projete a superestrutura de uma ponte rodoviária pista simples (2 faixas de 3,6m + acostamentos de 1,2m = largura total 11,0m), vão L=25m, concreto C35/CA-50. Sistema: 3 vigas T pré-moldadas protendidas, espaçamento s=3,5m, laje in loco h=20cm. Carregamento: TB-450 (2 faixas, CIV calculado).</p>
+      <ul style="color:#607888;margin-left:1.4rem;font-size:0.9rem;margin-top:0.5rem;">
+        <li>Calcule todas as ações (PP, pavimento, guarda-rodas, trem-tipo com CIV e CNF)</li>
+        <li>Distribua transversalmente o trem-tipo pelas 3 vigas</li>
+        <li>Calcule Md e Vd para a viga mais solicitada</li>
+        <li>Pré-dimensione a seção T composta e a força de protensão pelo load balancing</li>
+        <li>Verifique ELS-D (Nível 2) e flecha (L/700 para pontes)</li>
+        <li>Selecione o aparelho de apoio (neoprene fretado) e especifique suas dimensões</li>
+        <li>Calcule a amplitude da junta de dilatação</li>
+      </ul>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro de Solução</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">AÇÕES (por metro de viga mais solicitada, fc=0,47):</span>
+          <strong>CIV = 1+1,4/√25 = 1,28 | CNF=0,95</strong>
+          <strong>g_PP = 25·A_viga + 25·0,20·3,5 = 25·0,50+17,5 = 30,0 kN/m (estimando A_viga)</strong>
+          <strong>g_SDL = (pavimento 2,0+guarda 3,0)·3,5/3 = 5,83 kN/m</strong>
+          <strong>q_dist = 5·3,5·0,47·1,28·0,95 = 10,0 kN/m</strong>
+          <strong>Veículo na viga mais carregada: R = 0,47·450·1,28·0,95 = 257 kN</strong>
+          <br>
+          <span class="comment">ESFORÇOS:</span>
+          <strong>M_perm = (30,0+5,83)·625/8 = 35,83·78,1 = 2798 kN·m</strong>
+          <strong>M_var = 10,0·625/8 + 257·25/4 = 781+1606 = 2387 kN·m</strong>
+          <strong>Md = 1,4·(2798+2387) = 1,4·5185 = 7259 kN·m</strong>
+          <strong>Vd = 1,4·(35,83+10)·12,5 + 1,4·257/2 = 1,4·573+180 = 802+180 = 982 kN</strong>
+          <br>
+          <span class="comment">PRÉ-DIM. SEÇÃO (h_viga=L/20=1,25m, seção T com b_ef≈3,5m):</span>
+          <strong>Load balancing PP: P = g·L²/(8·e) = 35,83·625/(8·0,90) = 3118 kN</strong>
+          <strong>Protensão: n_cordoalhas = 3118/(1395·150/1000) ≈ 15 cordoalhas</strong>
+          <br>
+          <span class="comment">NEOPRENE FRETADO (reação por apoio ≈ 982/2=491kN mais vão):</span>
+          <strong>N_apoio ≈ (g+q)·L/2 = (35,83+10+q_veíc_reação)·12,5 ≈ 600-800 kN</strong>
+          <strong>Adotar neoprene 300×400mm (verificar EN 1337-3 — ver EX04)</strong>
+          <br>
+          <span class="comment">JUNTA DE DILATAÇÃO:</span>
+          <strong>δ_temp = 10⁻⁵·30·25 = 7,5mm | δ_ret = 0,00025·25 = 6,25mm</strong>
+          <strong>Amplitude ≈ 14+20 = 34mm → junta de 40mm</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 9</h3>
+    <div class="bib-entry"><strong>PFEIL, W.</strong> — <em>Pontes em Concreto Armado</em>, Vols. 1 e 2, LTC, 1990.</div>
+    <div class="bib-entry"><strong>PFEIL, W.</strong> — <em>Pontes em Vigas de Concreto Protendido</em>, LTC, 1985.</div>
+    <div class="bib-entry"><strong>LEONHARDT, F.; MÖNNIG, E.</strong> — <em>Construções de Concreto Vol. 6: Princípios Básicos da Construção de Pontes de Concreto</em>, Interciência, 1982.</div>
+    <div class="bib-entry"><strong>HAMBLY, E.C.</strong> — <em>Bridge Deck Behaviour</em>, 2ª ed., E&amp;FN Spon, 1991. [Distribuição transversal de cargas]</div>
+    <div class="bib-entry"><strong>ABNT NBR 7187:2003</strong> — <em>Projeto de pontes de concreto armado e protendido</em>. ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 7188:2013</strong> — <em>Carga móvel rodoviária e de pedestres em pontes</em>. ABNT.</div>
+    <div class="bib-entry"><strong>ABNT NBR 9452:2019</strong> — <em>Inspeção de pontes, viadutos e passarelas de concreto</em>. ABNT.</div>
+    <div class="bib-entry"><strong>DNIT</strong> — <em>Manual de Projeto de Obras-de-Arte Especiais</em>, IPR/DNIT, 1996.</div>
+    <div class="bib-entry"><strong>EN 1337-3:2005</strong> — <em>Structural bearings — Elastomeric bearings</em>. CEN, Brussels.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center;color:var(--muted);font-size:0.82rem;font-style:italic">Módulo 9 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo e último: Módulo 10 — Patologia, Reforço Estrutural e Gestão de Projetos</p>
+</div>
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});
+  });
+</script>
+</body>
+</html>

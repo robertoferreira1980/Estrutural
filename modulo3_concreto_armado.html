@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Módulo 3 — Dimensionamento em Concreto Armado</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1c1410;
+    --paper: #faf6f0;
+    --cream: #f0e8d8;
+    --accent: #5a2d0c;
+    --accent2: #8b4513;
+    --gold: #c8953a;
+    --steel: #3a5a6a;
+    --steel2: #5a8a9a;
+    --muted: #6a5a4a;
+    --border: #c8a878;
+    --highlight: #fef3e0;
+    --green: #2a5a2a;
+    --red: #7a1a1a;
+    --code-bg: #1a1208;
+    --code-text: #e8d8b8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--paper); color:var(--ink); font-family:'Source Serif 4',Georgia,serif; font-size:17px; line-height:1.8; }
+
+  .course-header {
+    background: var(--accent);
+    background-image: linear-gradient(160deg, #3a1a06 0%, #6a2a0e 50%, #4a1e08 100%);
+    color:var(--paper);
+    padding:3rem 4rem 2.5rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .course-header::before {
+    content:'';
+    position:absolute; top:0; right:0; bottom:0; left:0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 30px,
+      rgba(255,220,150,0.03) 30px, rgba(255,220,150,0.03) 31px
+    );
+  }
+  .header-tag { font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; margin-bottom:1rem; position:relative; }
+  .course-header h1 { font-family:'Playfair Display',serif; font-size:2.8rem; font-weight:900; color:#fff; line-height:1.15; margin-bottom:0.4rem; position:relative; }
+  .course-header h2 { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:400; font-style:italic; color:#d4a870; margin-bottom:2rem; position:relative; }
+  .header-meta { display:flex; gap:2.5rem; flex-wrap:wrap; position:relative; }
+  .meta-item { display:flex; flex-direction:column; gap:0.2rem; }
+  .meta-label { font-family:'JetBrains Mono',monospace; font-size:0.64rem; letter-spacing:0.15em; color:#a07848; text-transform:uppercase; }
+  .meta-value { font-size:0.95rem; color:var(--gold); font-weight:600; }
+
+  .page-wrap { max-width:900px; margin:0 auto; padding:3rem 2rem 5rem; }
+  .progress-bar { height:4px; background:var(--border); margin-bottom:3rem; border-radius:2px; overflow:hidden; }
+  .progress-fill { height:100%; width:30%; background:linear-gradient(90deg,var(--accent),var(--gold)); border-radius:2px; }
+
+  .toc { background:var(--cream); border:1px solid var(--border); border-left:4px solid var(--accent); padding:2rem 2.5rem; margin-bottom:3.5rem; border-radius:2px; }
+  .toc h3 { font-family:'Playfair Display',serif; font-size:1rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin-bottom:1.2rem; }
+  .toc ol { list-style:none; counter-reset:toc-c; }
+  .toc li { counter-increment:toc-c; display:flex; align-items:baseline; gap:0.5rem; padding:0.25rem 0; font-size:0.93rem; }
+  .toc li::before { content:counter(toc-c,decimal-leading-zero); font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:var(--accent2); min-width:2rem; }
+  .toc a { color:var(--ink); text-decoration:none; border-bottom:1px dotted var(--border); transition:color 0.2s; }
+  .toc a:hover { color:var(--accent); }
+
+  .module-section { margin-bottom:4rem; }
+  .section-number { font-family:'JetBrains Mono',monospace; font-size:0.7rem; letter-spacing:0.2em; color:var(--accent2); text-transform:uppercase; display:block; margin-bottom:0.4rem; }
+  h2.section-title { font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); border-bottom:2px solid var(--accent); padding-bottom:0.5rem; margin-bottom:1.8rem; line-height:1.25; }
+  h3.subsection-title { font-family:'Playfair Display',serif; font-size:1.22rem; font-weight:700; color:var(--accent); margin:2.2rem 0 0.9rem; padding-left:0.8rem; border-left:3px solid var(--accent2); }
+  h4.topic-title { font-size:0.87rem; font-weight:600; color:var(--steel); margin:1.6rem 0 0.6rem; text-transform:uppercase; letter-spacing:0.06em; }
+
+  p { margin-bottom:1.1rem; color:#2a1e12; }
+  p+p { text-indent:1.5rem; }
+
+  .callout { padding:1.3rem 1.6rem; margin:1.8rem 0; border-radius:2px; }
+  .callout-label { font-family:'JetBrains Mono',monospace; font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:0.5rem; display:block; }
+  .callout.definition { background:#eef2f8; border-left:4px solid var(--steel); }
+  .callout.definition .callout-label { color:var(--steel); }
+  .callout.important { background:var(--highlight); border-left:4px solid var(--gold); }
+  .callout.important .callout-label { color:#8a6010; }
+  .callout.warning { background:#fdf0e8; border-left:4px solid var(--accent2); }
+  .callout.warning .callout-label { color:var(--accent2); }
+  .callout.insight { background:#eaf2ea; border-left:4px solid var(--green); }
+  .callout.insight .callout-label { color:var(--green); }
+  .callout.norma { background:#f8f0e0; border-left:4px solid #8a6010; }
+  .callout.norma .callout-label { color:#6a4808; }
+
+  .formula-block { background:var(--code-bg); color:var(--code-text); font-family:'JetBrains Mono',monospace; font-size:0.92rem; padding:1.4rem 2rem; margin:1.6rem 0; border-radius:3px; overflow-x:auto; line-height:2; border-left:3px solid var(--gold); }
+  .formula-block .formula-label { font-size:0.64rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:0.5rem; }
+  .formula-block .comment { color:#7a6040; font-size:0.82rem; }
+  .formula-block strong { color:#f0c060; }
+  .formula-block em { color:#80d0a0; font-style:normal; }
+
+  .data-table { width:100%; border-collapse:collapse; margin:1.8rem 0; font-size:0.9rem; }
+  .data-table th { background:var(--accent); color:#fff; padding:0.7rem 1rem; text-align:left; font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; }
+  .data-table td { padding:0.6rem 1rem; border-bottom:1px solid var(--border); vertical-align:top; }
+  .data-table tr:nth-child(even) td { background:var(--cream); }
+  .data-table tr:hover td { background:var(--highlight); }
+
+  .diagram-wrap { background:#fff; border:1px solid var(--border); padding:1.5rem; margin:2rem 0; text-align:center; border-radius:2px; }
+  .diagram-caption { font-size:0.82rem; color:var(--muted); margin-top:0.8rem; font-style:italic; }
+
+  ul.content-list,ol.content-list { margin:1rem 0 1.2rem 1.5rem; }
+  ul.content-list li,ol.content-list li { margin-bottom:0.5rem; line-height:1.7; }
+  ul.content-list li::marker { color:var(--accent2); }
+
+  /* DOMÍNIOS VISUAL */
+  .dominios-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.5rem; margin:1.5rem 0; }
+  .dominio-card { background:var(--cream); border:1px solid var(--border); border-top:4px solid; padding:0.8rem; text-align:center; font-size:0.82rem; }
+  .dominio-card .dom-num { font-family:'JetBrains Mono',monospace; font-size:1.2rem; font-weight:700; margin-bottom:0.3rem; }
+  .dominio-card .dom-desc { color:var(--muted); font-size:0.75rem; line-height:1.4; }
+  .d1 { border-top-color:#2a7a2a; } .d1 .dom-num { color:#2a7a2a; }
+  .d2 { border-top-color:#4a9a4a; } .d2 .dom-num { color:#4a9a4a; }
+  .d3 { border-top-color:#c8953a; } .d3 .dom-num { color:#c8953a; }
+  .d4 { border-top-color:#c84a1a; } .d4 .dom-num { color:#c84a1a; }
+  .d5 { border-top-color:#8a1a1a; } .d5 .dom-num { color:#8a1a1a; }
+
+  /* EXERCISES */
+  .exercises-section { background:var(--ink); color:var(--paper); padding:3rem 3.5rem; margin-top:4rem; border-radius:2px; }
+  .exercises-section h2 { font-family:'Playfair Display',serif; font-size:1.6rem; color:var(--gold); margin-bottom:0.4rem; }
+  .exercises-section .ex-subtitle { font-size:0.85rem; color:#8a7a6a; font-style:italic; margin-bottom:2.5rem; display:block; }
+  .exercise { border:1px solid #2a1e12; border-left:4px solid var(--gold); padding:1.5rem 1.8rem; margin-bottom:2rem; background:#0e0a06; border-radius:1px; }
+  .exercise-header { display:flex; align-items:center; gap:1rem; margin-bottom:1rem; }
+  .exercise-num { font-family:'JetBrains Mono',monospace; font-size:0.7rem; background:var(--gold); color:var(--ink); padding:0.2rem 0.6rem; border-radius:2px; letter-spacing:0.1em; font-weight:600; }
+  .exercise-level { font-family:'JetBrains Mono',monospace; font-size:0.65rem; letter-spacing:0.1em; padding:0.2rem 0.6rem; border-radius:2px; text-transform:uppercase; }
+  .level-basico { background:#0e2a14; color:#5ad070; border:1px solid #1e4a24; }
+  .level-medio { background:#2a1e08; color:#e0a840; border:1px solid #4a3010; }
+  .level-avancado { background:#2a0e0e; color:#e07070; border:1px solid #4a1818; }
+  .exercise h4 { font-family:'Playfair Display',serif; font-size:1.1rem; color:#e8d4b8; margin-bottom:0.8rem; }
+  .exercise p { color:#9a8a7a; font-size:0.93rem; line-height:1.7; margin-bottom:0.7rem; }
+  .exercise p+p { text-indent:0; }
+  .exercise .formula-block { font-size:0.84rem; padding:1rem 1.4rem; background:#080604; border-color:#6a4a1a; }
+  .exercise-data { background:#080604; border:1px solid #2a1e12; padding:1rem 1.4rem; margin:1rem 0; border-radius:2px; }
+  .exercise-data p { color:#6a5a4a; font-size:0.85rem; margin-bottom:0.3rem; }
+  .exercise-data strong { color:var(--gold); }
+  .gabarito-toggle { background:none; border:1px solid #4a3a1a; color:var(--gold); padding:0.5rem 1.2rem; font-family:'JetBrains Mono',monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; cursor:pointer; margin-top:1rem; border-radius:2px; transition:all 0.2s; }
+  .gabarito-toggle:hover { background:#1a1208; border-color:var(--gold); }
+  .gabarito-content { display:none; margin-top:1rem; padding:1rem 1.4rem; background:#0a0806; border:1px solid #3a2a0e; border-radius:2px; }
+  .gabarito-content.visible { display:block; }
+  .gabarito-content p { color:#8a7a5a; font-size:0.88rem; }
+  .gabarito-content .formula-block { background:#060402; border-color:#4a3a1a; font-size:0.80rem; }
+
+  .bibliography { background:var(--cream); border:1px solid var(--border); padding:2rem 2.5rem; margin-top:3rem; }
+  .bibliography h3 { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--accent); margin-bottom:1.2rem; text-transform:uppercase; letter-spacing:0.06em; }
+  .bib-entry { padding:0.5rem 0; border-bottom:1px dotted var(--border); font-size:0.88rem; color:var(--muted); }
+  .bib-entry strong { color:var(--ink); }
+
+  .sep { border:none; border-top:1px solid var(--border); margin:3rem 0; }
+  .ornament { text-align:center; color:var(--border); font-size:1.2rem; margin:2rem 0; letter-spacing:1rem; }
+
+  @media(max-width:640px){
+    .course-header{padding:2rem 1.5rem;}
+    .course-header h1{font-size:1.9rem;}
+    .page-wrap{padding:2rem 1rem 4rem;}
+    .exercises-section{padding:2rem 1.5rem;}
+    .dominios-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<header class="course-header">
+  <div class="header-tag">Engenharia Estrutural: Do Básico ao Avançado</div>
+  <h1>Módulo 3</h1>
+  <h2>Dimensionamento em Concreto Armado — NBR 6118:2023</h2>
+  <div class="header-meta">
+    <div class="meta-item"><span class="meta-label">Carga Horária</span><span class="meta-value">50 horas</span></div>
+    <div class="meta-item"><span class="meta-label">Nível</span><span class="meta-value">Intermediário</span></div>
+    <div class="meta-item"><span class="meta-label">Pré-requisito</span><span class="meta-value">Módulos 1 e 2</span></div>
+    <div class="meta-item"><span class="meta-label">Módulo</span><span class="meta-value">03 / 10</span></div>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <div class="progress-bar"><div class="progress-fill"></div></div>
+
+  <nav class="toc">
+    <h3>Sumário do Módulo</h3>
+    <ol>
+      <li><a href="#sec1">Materiais: Concreto e Aço — Propriedades e Modelos</a></li>
+      <li><a href="#sec2">Filosofia do Projeto: Estados Limites e Segurança</a></li>
+      <li><a href="#sec3">Dimensionamento de Vigas à Flexão</a></li>
+      <li><a href="#sec4">Dimensionamento de Vigas ao Cisalhamento</a></li>
+      <li><a href="#sec5">Torção em Vigas de Concreto</a></li>
+      <li><a href="#sec6">Estados Limites de Serviço em Vigas</a></li>
+      <li><a href="#sec7">Dimensionamento de Pilares</a></li>
+      <li><a href="#sec8">Dimensionamento de Lajes</a></li>
+      <li><a href="#sec9">Detalhamento e Construtibilidade</a></li>
+      <li><a href="#exercicios">Exercícios do Módulo</a></li>
+    </ol>
+  </nav>
+
+  <div class="module-section">
+    <div class="callout insight">
+      <span class="callout-label">🏗️ Mensagem do Módulo</span>
+      <p style="margin:0">Dimensionar em concreto armado é, fundamentalmente, um diálogo entre dois materiais opostos: o concreto que resiste bem à compressão mas fracassa à tração, e o aço que resiste igualmente a ambos. A arte do dimensionamento é posicionar o aço exatamente onde o concreto precisaria resistir à tração — e fazê-lo de forma que os dois materiais trabalhem juntos como se fossem um só. Este módulo ensina esse diálogo com a profundidade que a NBR 6118:2023 exige.</p>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 1 -->
+  <div class="module-section" id="sec1">
+    <span class="section-number">Seção 3.1</span>
+    <h2 class="section-title">Materiais: Concreto e Aço — Propriedades e Modelos</h2>
+
+    <h3 class="subsection-title">3.1.1 Concreto: Do Material ao Modelo de Cálculo</h3>
+
+    <p>O concreto é um material heterogêneo e não-linear desde as primeiras cargas. Sua resistência à compressão (fck) é a propriedade fundamental, medida em corpos-de-prova cilíndricos (15×30 cm) aos 28 dias. Mas o que o engenheiro de projetos usa é sempre o <em>valor de cálculo</em>, reduzido pelos coeficientes de segurança do material e pelas hipóteses sobre a resistência real da estrutura.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Resistências do Concreto — NBR 6118:2023</span>
+      <strong>fcd = αc · fck / γc</strong>
+      <span class="comment">onde: αc = 0,85 (fator de redução por efeitos de longa duração e não-uniformidade)</span>
+      <span class="comment">       γc = 1,4 (coeficiente parcial do concreto — combinação normal)</span>
+      <span class="comment">Portanto: fcd = 0,85·fck/1,4 = 0,607·fck</span>
+      <br>
+      <strong>fctm  = 0,30·fck^(2/3)  [MPa]    (resistência média à tração — C20 a C50)</strong>
+      <strong>fctm  = 2,12·ln(1+fcm/10)         (C55 a C90)</strong>
+      <strong>fctk,inf = 0,7·fctm               (fratura direta)</strong>
+      <strong>fctk,sup = 1,3·fctm               (fratura por compressão)</strong>
+      <br>
+      <strong>Eci = αE·5600·√fck   [MPa]        (módulo tangente inicial)</strong>
+      <strong>Ecs = αi·Eci                       (módulo secante — para flechas e ELS)</strong>
+      <span class="comment">αE depende do tipo de agregado: 1,2 (basalto) → 1,0 (granito) → 0,9 (calcário)</span>
+    </div>
+
+    <table class="data-table">
+      <thead><tr><th>Classe</th><th>fck (MPa)</th><th>fcd (MPa)</th><th>fctm (MPa)</th><th>Eci (GPa)</th><th>Uso Típico</th></tr></thead>
+      <tbody>
+        <tr><td>C20</td><td>20</td><td>12,1</td><td>2,21</td><td>25,0</td><td>Elementos não estruturais</td></tr>
+        <tr><td>C25</td><td>25</td><td>15,2</td><td>2,56</td><td>28,0</td><td>Estruturas usuais (mín. cl. II)</td></tr>
+        <tr><td>C30</td><td>30</td><td>18,2</td><td>2,90</td><td>30,7</td><td>Estruturas usuais e pontes</td></tr>
+        <tr><td>C40</td><td>40</td><td>24,3</td><td>3,51</td><td>35,4</td><td>Pilares esbeltos, protendido</td></tr>
+        <tr><td>C50</td><td>50</td><td>30,4</td><td>4,07</td><td>39,6</td><td>Concreto de alto desempenho</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="subsection-title">3.1.2 Diagrama Tensão-Deformação do Concreto</h3>
+
+    <p>A NBR 6118 aceita dois modelos de diagrama tensão-deformação para o cálculo em ELU:</p>
+
+    <div class="callout definition">
+      <span class="callout-label">📖 Diagrama Parábola-Retângulo (Modelo Padrão NBR 6118)</span>
+      <p style="margin:0">Para ε ≤ ε_c2 = 2,0‰: σ_c = fcd·[1−(1−ε/ε_c2)ⁿ] (parábola de 2ª grau para C ≤ C50)</p>
+      <p style="margin:0.4rem 0 0">Para ε_c2 ≤ ε ≤ ε_cu: σ_c = fcd (retângulo — tensão constante)</p>
+      <p style="margin:0.4rem 0 0">Deformação última: ε_cu = 3,5‰ para C ≤ C50 | reduz para concretos de alta resistência</p>
+    </div>
+
+    <p>Para simplificação dos cálculos, utiliza-se o <strong>bloco retangular equivalente de Whitney</strong>: a distribuição parábola-retângulo é substituída por um retângulo de altura a = 0,8x e tensão uniforme fcd, que produz a mesma força de compressão resultante e aproximadamente o mesmo ponto de aplicação.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Bloco Retangular de Whitney — Simplificação de Cálculo</span>
+      <strong>Altura do bloco:    a = 0,80·x  (para fck ≤ 50 MPa)</strong>
+      <strong>Tensão no bloco:    σ = fcd = 0,85·fck/γc</strong>
+      <strong>Força de compressão: Fc = fcd·a·bw = fcd·0,80·x·bw</strong>
+      <span class="comment">O bloco equivalente introduz um erro &lt;2% em relação ao diagrama real para C20-C50</span>
+      <span class="comment">Para fck &gt; 50 MPa: a = (0,80 − (fck−50)/400)·x — bloco menor</span>
+    </div>
+
+    <h3 class="subsection-title">3.1.3 Aço de Armadura — Propriedades e Ductilidade</h3>
+
+    <div class="formula-block">
+      <span class="formula-label">Aços de Armadura — NBR 7480:2007</span>
+      <strong>CA-25: fyk = 250 MPa → fyd = 250/1,15 = 217 MPa</strong>
+      <strong>CA-50: fyk = 500 MPa → fyd = 500/1,15 = 435 MPa  ← mais usado no Brasil</strong>
+      <strong>CA-60: fyk = 600 MPa → fyd = 600/1,15 = 522 MPa  (telas, estribos ≤ 10mm)</strong>
+      <br>
+      <strong>Es = 210.000 MPa  (todos os aços — NBR 6118 Item 8.3.5)</strong>
+      <strong>ε_yd = fyd/Es = 435/210000 = 2,07‰  (deformação de escoamento — CA-50)</strong>
+      <br>
+      <span class="comment">Ductilidade (essencial para redistribuição de momentos):</span>
+      <span class="comment">CA-25: alta ductilidade | CA-50: normal (A) ou alta (B) | CA-60: baixa</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 2 -->
+  <div class="module-section" id="sec2">
+    <span class="section-number">Seção 3.2</span>
+    <h2 class="section-title">Filosofia do Projeto: Estados Limites e Segurança</h2>
+
+    <h3 class="subsection-title">3.2.1 O Método dos Estados Limites</h3>
+
+    <p>O projeto estrutural moderno é fundamentado no método dos estados limites, que define explicitamente as situações de falha (estados limites) e exige que a probabilidade de atingi-los seja suficientemente pequena. Existem dois grupos principais:</p>
+
+    <table class="data-table">
+      <thead><tr><th>Estado Limite</th><th>Abrev.</th><th>Definição</th><th>Consequência</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Último — Resistência</strong></td><td>ELU-R</td><td>Esgotamento da capacidade resistente (ruptura, escoamento, flambagem)</td><td>Colapso — irreversível</td></tr>
+        <tr><td><strong>Último — Instabilidade</strong></td><td>ELU-I</td><td>Perda de equilíbrio estático ou flambagem global</td><td>Colapso — irreversível</td></tr>
+        <tr><td><strong>Serviço — Fissuras</strong></td><td>ELS-W</td><td>Abertura de fissuras acima do limite (w_k)</td><td>Corrosão, estética — reversível parcialmente</td></tr>
+        <tr><td><strong>Serviço — Deformação</strong></td><td>ELS-DEF</td><td>Flechas excessivas comprometendo funcionalidade</td><td>Dano a vedações, desconforto — reversível</td></tr>
+        <tr><td><strong>Serviço — Vibração</strong></td><td>ELS-VIB</td><td>Vibrações causando desconforto aos usuários</td><td>Desconforto — reversível</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout norma">
+      <span class="callout-label">📋 Cobrimento Nominal (NBR 6118:2023 — Tabela 7.2)</span>
+      <p style="margin:0">O cobrimento nominal (c_nom = c_min + Δc) protege a armadura contra a corrosão e é definido pela classe de agressividade ambiental:</p>
+      <p style="margin:0.5rem 0 0"><strong>CAA I (rural, seco):</strong> c_nom = 25 mm (vigas/pilares) | 20 mm (lajes)<br>
+      <strong>CAA II (urbano):</strong> c_nom = 30 mm (vigas/pilares) | 25 mm (lajes)<br>
+      <strong>CAA III (marinho/industrial):</strong> c_nom = 40 mm (vigas/pilares) | 35 mm (lajes)<br>
+      <strong>CAA IV (agressivo):</strong> c_nom = 50 mm (vigas/pilares) | 45 mm (lajes)</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 3 -->
+  <div class="module-section" id="sec3">
+    <span class="section-number">Seção 3.3</span>
+    <h2 class="section-title">Dimensionamento de Vigas à Flexão</h2>
+
+    <h3 class="subsection-title">3.3.1 Os Domínios de Deformação — A Física da Ruptura</h3>
+
+    <p>O concreto armado pode romper de formas diferentes dependendo da quantidade de armadura. Os domínios de deformação classificam o estado de deformação da seção no momento da ruptura, definindo qual material atinge sua deformação limite primeiro.</p>
+
+    <div class="dominios-grid">
+      <div class="dominio-card d1">
+        <div class="dom-num">D1</div>
+        <div class="dom-desc">Tração pura ou flexão com pequena compressão. ε_s ≥ 10‰. Armadura rompeu.</div>
+      </div>
+      <div class="dominio-card d2">
+        <div class="dom-num">D2</div>
+        <div class="dom-desc">Flexão com tração. 2,07‰ ≤ ε_s ≤ 10‰. Aço escoou antes do concreto. IDEAL.</div>
+      </div>
+      <div class="dominio-card d3">
+        <div class="dom-num">D3</div>
+        <div class="dom-desc">Flexão equilibrada. ε_s = 2,07‰ e ε_c = 3,5‰. Ambos no limite simultâneo.</div>
+      </div>
+      <div class="dominio-card d4">
+        <div class="dom-num">D4</div>
+        <div class="dom-desc">Flexão com muita armadura. ε_s &lt; 2,07‰. Concreto esmagou, aço não escoou. PROIBIDO.</div>
+      </div>
+      <div class="dominio-card d5">
+        <div class="dom-num">D5</div>
+        <div class="dom-desc">Compressão com pequena excentricidade. Toda a seção comprimida. Pilares curtos.</div>
+      </div>
+    </div>
+
+    <div class="callout important">
+      <span class="callout-label">💡 Por Que o Domínio 2 é o Ideal?</span>
+      <p style="margin:0">No Domínio 2, o aço escoa antes que o concreto esmague. Isso é fundamental por duas razões: <strong>(1) Segurança:</strong> o escoamento do aço causa grandes deformações visíveis (flechas excessivas, abertura de fissuras) antes do colapso — a estrutura "avisa" que está em perigo. <strong>(2) Economia:</strong> toda a capacidade do aço é utilizada (σ_s = fyd). No Domínio 4, parte do aço fica sub-utilizada enquanto o concreto já esmagou — desperdício e ruptura frágil.</p>
+    </div>
+
+    <h3 class="subsection-title">3.3.2 Equações de Dimensionamento à Flexão Simples</h3>
+
+    <p>O dimensionamento de uma seção retangular à flexão simples utiliza o equilíbrio de forças (ΣFx = 0) e de momentos (ΣM = 0) com o bloco equivalente de Whitney:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Flexão Simples — Seção Retangular — Processo de Cálculo Completo</span>
+      <span class="comment">DADOS: Md (momento de cálculo), bw (largura), d (altura útil = h − c_nom − φ_estr − φ/2)</span>
+      <br>
+      <span class="comment">PASSO 1 — Momento reduzido adimensional:</span>
+      <strong>μd = Md / (bw · d² · fcd)</strong>
+      <span class="comment">  Se μd ≤ μd,lim → Domínio 2 (seção simplesmente armada)</span>
+      <span class="comment">  Se μd &gt; μd,lim → Domínio 4 → aumentar seção ou usar armadura dupla</span>
+      <br>
+      <span class="comment">LIMITE: μd,lim = 0,295 (CA-50, x/d ≤ 0,45 — NBR 6118 Item 14.6.4)</span>
+      <span class="comment">  x/d ≤ 0,45 para CA-50 (domínio 2 garantido com margem)</span>
+      <span class="comment">  x/d ≤ 0,35 para CA-50 quando se deseja redistribuição de momentos</span>
+      <br>
+      <span class="comment">PASSO 2 — Posição da linha neutra (via fórmula quadrática):</span>
+      <strong>ξ = x/d = (1 − √(1 − 2μd)) / 0,8   [para bloco retangular com a=0,8x]</strong>
+      <br>
+      <span class="comment">PASSO 3 — Altura do bloco comprimido:</span>
+      <strong>a = 0,80·x = 0,80·ξ·d</strong>
+      <br>
+      <span class="comment">PASSO 4 — Área de aço necessária:</span>
+      <strong>As = Md / (fyd · (d − a/2))</strong>
+      <br>
+      <span class="comment">VERIFICAÇÕES OBRIGATÓRIAS:</span>
+      <strong>As,min = 0,15%·bw·h  (CA-50)  ← NBR 6118 Tabela 17.3</strong>
+      <strong>As,max = 8%·bw·h             ← limite construtivo</strong>
+    </div>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Seção retangular -->
+        <rect x="80" y="30" width="100" height="200" fill="none" stroke="#5a2d0c" stroke-width="2"/>
+        <!-- Bloco comprimido -->
+        <rect x="80" y="30" width="100" height="80" fill="#c8953a" opacity="0.3"/>
+        <text x="88" y="75" font-family="JetBrains Mono" font-size="10" fill="#8b4513">a=0,8x</text>
+        <!-- Armadura -->
+        <circle cx="100" cy="215" r="8" fill="#1a4a7a"/>
+        <circle cx="120" cy="215" r="8" fill="#1a4a7a"/>
+        <circle cx="140" cy="215" r="8" fill="#1a4a7a"/>
+        <text x="85" y="240" font-family="JetBrains Mono" font-size="10" fill="#1a4a7a">As</text>
+        <!-- Dimensões -->
+        <line x1="60" y1="30" x2="60" y2="230" stroke="#556070" stroke-width="1"/>
+        <text x="30" y="135" font-family="JetBrains Mono" font-size="10" fill="#556070" transform="rotate(-90,42,135)">h</text>
+        <line x1="80" y1="255" x2="180" y2="255" stroke="#556070" stroke-width="1"/>
+        <text x="118" y="270" font-family="JetBrains Mono" font-size="10" fill="#556070">bw</text>
+        <!-- d -->
+        <line x1="200" y1="30" x2="200" y2="215" stroke="#2a7a2a" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="205" y="130" font-family="JetBrains Mono" font-size="10" fill="#2a7a2a">d</text>
+
+        <!-- Diagramas de deformação -->
+        <g transform="translate(280,30)">
+          <text x="0" y="−5" font-family="JetBrains Mono" font-size="10" fill="#556070" font-weight="bold">DEFORMAÇÕES</text>
+          <line x1="0" y1="0" x2="0" y2="200" stroke="#1a1410" stroke-width="1.5"/>
+          <line x1="−10" y1="0" x2="80" y2="200" stroke="#c8953a" stroke-width="2"/>
+          <text x="85" y="5" font-family="JetBrains Mono" font-size="9" fill="#c8953a">εcu=3,5‰</text>
+          <text x="85" y="200" font-family="JetBrains Mono" font-size="9" fill="#1a4a7a">εs≥2,07‰</text>
+          <text x="−30" y="80" font-family="JetBrains Mono" font-size="9" fill="#8b4513">x</text>
+          <line x1="−15" y1="80" x2="85" y2="80" stroke="#8b4513" stroke-width="0.5" stroke-dasharray="3,3"/>
+        </g>
+
+        <!-- Diagrama de forças -->
+        <g transform="translate(450,30)">
+          <text x="0" y="−5" font-family="JetBrains Mono" font-size="10" fill="#556070" font-weight="bold">FORÇAS</text>
+          <line x1="0" y1="0" x2="0" y2="200" stroke="#1a1410" stroke-width="1.5"/>
+          <!-- Fc -->
+          <rect x="0" y="0" width="60" height="64" fill="#c8953a" opacity="0.5"/>
+          <text x="62" y="35" font-family="JetBrains Mono" font-size="9" fill="#c8953a">Fc=fcd·a·bw</text>
+          <!-- Fs -->
+          <line x1="30" y1="180" x2="60" y2="180" stroke="#1a4a7a" stroke-width="2" marker-end="url(#arr3)"/>
+          <text x="62" y="185" font-family="JetBrains Mono" font-size="9" fill="#1a4a7a">Fs=As·fyd</text>
+          <!-- Braço -->
+          <line x1="−10" y1="32" x2="−10" y2="180" stroke="#2a7a2a" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="−40" y="110" font-family="JetBrains Mono" font-size="9" fill="#2a7a2a">z=d−a/2</text>
+        </g>
+        <defs>
+          <marker id="arr3" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1a4a7a"/></marker>
+        </defs>
+      </svg>
+      <p class="diagram-caption">Figura 3.1 — Diagrama de deformações e forças na seção retangular em ELU de flexão (bloco de Whitney)</p>
+    </div>
+
+    <h3 class="subsection-title">3.3.3 Flexão em Seção T — Largura Colaborante</h3>
+
+    <p>Vigas de edifícios com laje colaborante formam naturalmente uma seção T. A laje comprimida aumenta significativamente a capacidade resistente à flexão positiva. A largura colaborante (b_ef) é limitada para garantir que a tensão de compressão seja suficientemente uniforme na mesa.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Largura Efetiva da Mesa — NBR 6118:2023 Item 14.6.2</span>
+      <strong>b_ef = b_w + 0,1·a_0  (cada lado)  ← método geral simplificado</strong>
+      <span class="comment">onde a_0 = distância entre pontos de momento nulo (0,85L para vão interno)</span>
+      <br>
+      <span class="comment">Verificação se LN está na mesa (caso mais comum):</span>
+      <strong>Se Fc = fcd·b_ef·h_f ≥ Fs_max = As·fyd → LN na mesa → calcular como retangular com b=b_ef</strong>
+      <span class="comment">Se Fc &lt; Fs_max → LN na alma → equacionamento com mesa e alma</span>
+      <br>
+      <span class="comment">Para LN na alma (raro em edifícios usuais):</span>
+      <strong>Md = Fc_mesa·z_mesa + Fc_alma·z_alma = As·fyd·d − Fc_mesa·(d−h_f/2) − Fc_alma·(d−h_f−a_alma/2)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 4 -->
+  <div class="module-section" id="sec4">
+    <span class="section-number">Seção 3.4</span>
+    <h2 class="section-title">Dimensionamento de Vigas ao Cisalhamento</h2>
+
+    <h3 class="subsection-title">3.4.1 O Modelo de Bielas e Tirantes — Física do Cisalhamento</h3>
+
+    <p>Após a fissuração diagonal do concreto, a viga não se comporta mais como um sólido contínuo. Ela passa a funcionar como uma <strong>treliça imaginária</strong>: as bielas inclinadas de concreto resistem à compressão diagonal, os estribos verticais (ou inclinados) resistem à tração, e os banzos (longitudinal superior e inferior) resistem à flexão. Este é o modelo de Ritter-Mörsch, formalizado na NBR 6118 como modelo de bielas e tirantes.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Modelo de Cálculo ao Cisalhamento — NBR 6118 Item 17.4</span>
+      <span class="comment">A resistência ao cisalhamento é dividida em duas parcelas:</span>
+      <strong>VRd = VRd,c + VRd,s</strong>
+      <br>
+      <span class="comment">VRd,c = parcela do concreto (mecanismos complementares: engrenamento dos agregados,</span>
+      <span class="comment">         efeito de pino da armadura longitudinal, zona comprimida)</span>
+      <strong>VRd,c = [0,6·fctd + 40·ρ_l]·bw·d  (Modelo I — θ=45°)</strong>
+      <span class="comment">  ρ_l = As/(bw·d) ≤ 0,02 (taxa de armadura longitudinal)</span>
+      <br>
+      <span class="comment">VRd,s = parcela dos estribos:</span>
+      <strong>VRd,s = (Asw/s)·fyd·(sin α + cos α)·d  (estribos inclinados de ângulo α)</strong>
+      <strong>VRd,s = (Asw/s)·fyd·d                  (estribos verticais: α=90°)</strong>
+      <br>
+      <span class="comment">VRd,2 = limite da biela de concreto (esmagamento):</span>
+      <strong>VRd,2 = 0,27·αv2·fcd·bw·d     (Modelo I)</strong>
+      <strong>αv2  = 1 − fck/250           (redução por fissuração)</strong>
+      <br>
+      <span class="comment">VERIFICAÇÃO: VSd ≤ VRd,2 (sempre) e VSd ≤ VRd,c + VRd,s</span>
+    </div>
+
+    <h3 class="subsection-title">3.4.2 Modelo II — Ângulo Variável (θ entre 30° e 45°)</h3>
+
+    <p>O Modelo II permite que o ângulo de inclinação das bielas de concreto varie entre 30° e 45°, em vez de ser fixado em 45°. Isso é economicamente significativo: com θ = 30°, a parcela VRd,s é maior, reduzindo a área de aço nos estribos. A "economia" vem do equilíbrio: bielas mais inclinadas "empurram" mais força para os estribos, mas cada estribo funciona em um comprimento maior.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Modelo II — Ângulo de Biela Variável</span>
+      <strong>VRd,s = (Asw/s)·fyd·d·cotg(θ)   (estribos verticais)</strong>
+      <strong>VRd,2 = αv2·fcd·bw·d·sinθ·cosθ  = αv2·fcd·bw·d·(sin2θ)/2</strong>
+      <br>
+      <span class="comment">Otimização: VRd,s = VRd,2 → determina θ ótimo para mínimo de aço</span>
+      <span class="comment">Exemplo numérico (fck=30MPa, bw=25cm, d=45cm, VSd=200kN, CA-50):</span>
+      <strong>θ=30°: (Asw/s)·fyd = VSd/(d·cotg30°) = 200/(0,45·1,732) = 256,6 kN/m</strong>
+      <strong>θ=45°: (Asw/s)·fyd = 200/(0,45·1,0)  = 444,4 kN/m</strong>
+      <span class="comment">→ Economia de 42% no aço de cisalhamento com θ=30°!</span>
+      <span class="comment">Verificar VRd,2 com θ=30°: αv2·fcd·bw·d·sin60°/2 = (1−30/250)·18,2·0,25·0,45·0,433</span>
+    </div>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Espaçamento Máximo de Estribos — NBR 6118 Item 17.4.2</span>
+      <p style="margin:0">Independentemente do cálculo, a NBR 6118 impõe limites de espaçamento que visam garantir que qualquer fissura diagonal seja cruzada por pelo menos um estribo:<br>
+      <strong>s_max = 0,6d ≤ 300 mm</strong> quando VSd ≤ 0,67VRd,2<br>
+      <strong>s_max = 0,3d ≤ 200 mm</strong> quando VSd &gt; 0,67VRd,2<br>
+      <strong>Área mínima:</strong> Asw/s ≥ 0,2·fctm·bw/fywk</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 5 -->
+  <div class="module-section" id="sec5">
+    <span class="section-number">Seção 3.5</span>
+    <h2 class="section-title">Torção em Vigas de Concreto Armado</h2>
+
+    <h3 class="subsection-title">3.5.1 Modelo da Treliça Espacial de Paredes Delgadas</h3>
+
+    <p>A NBR 6118 adota o modelo de treliça espacial de Bredt para o cálculo da torção. A viga real (qualquer seção) é substituída por um tubo de parede delgada de espessura equivalente, e o momento torçor é equilibrado pelo fluxo de cisalhamento circulante nas paredes.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Dimensionamento à Torção — NBR 6118 Item 17.5</span>
+      <span class="comment">Seção efetiva equivalente ao tubo:</span>
+      <strong>A_e = área delimitada pela linha média da seção efetiva</strong>
+      <strong>u_e = perímetro da linha média</strong>
+      <strong>t_ef = A/u_e  (espessura efetiva da parede — valor mínimo: b_w/6)</strong>
+      <br>
+      <span class="comment">Tensão de cisalhamento por torção:</span>
+      <strong>τ_td = TSd / (2·A_e·t_ef)</strong>
+      <br>
+      <span class="comment">Resistência da biela de torção (esmagamento):</span>
+      <strong>TRd,2 = 2·αv2·fcd·A_e·t_ef·sinθ·cosθ</strong>
+      <span class="comment">→ Verificar TSd ≤ TRd,2</span>
+      <br>
+      <span class="comment">Armadura transversal de torção (estribos):</span>
+      <strong>Asw_t/s = TSd / (2·A_e·fyd·cotg θ)</strong>
+      <br>
+      <span class="comment">Armadura longitudinal de torção:</span>
+      <strong>Al = TSd·u_e·cotg θ / (2·A_e·fyd)</strong>
+      <span class="comment">Distribuída uniformemente ao longo do perímetro (mínimo 4 barras, cantos)</span>
+    </div>
+
+    <h3 class="subsection-title">3.5.2 Interação Torção-Cisalhamento</h3>
+
+    <p>Quando torção e cisalhamento ocorrem simultaneamente (caso geral), as tensões se somam em uma face e se subtraem na oposta. A NBR 6118 exige verificação da interação:</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Diagrama de Interação Torção-Cisalhamento</span>
+      <strong>(VSd/VRd,2)² + (TSd/TRd,2)² ≤ 1,0   ← biela de compressão (esmagamento)</strong>
+      <br>
+      <span class="comment">Para armaduras: somar as contribuições (não há interação — independentes)</span>
+      <strong>Asw_total/s = Asw_V/s + Asw_T/s</strong>
+      <span class="comment">Al_total = Al_T (adicionar à armadura longitudinal de flexão existente)</span>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 6 -->
+  <div class="module-section" id="sec6">
+    <span class="section-number">Seção 3.6</span>
+    <h2 class="section-title">Estados Limites de Serviço em Vigas</h2>
+
+    <h3 class="subsection-title">3.6.1 Controle de Fissuração (ELS-W)</h3>
+
+    <p>Fissuras em estruturas de concreto armado são inevitáveis — o concreto tem resistência à tração muito baixa e a armadura não pode impedir a formação de fissuras. O objetivo do ELS-W é limitar a <em>abertura</em> das fissuras a valores que não comprometam a durabilidade (proteção das armaduras) nem a estética.</p>
+
+    <div class="callout norma">
+      <span class="callout-label">📋 Limites de Abertura de Fissura — NBR 6118:2023 Tabela 13.4</span>
+      <p style="margin:0"><strong>CAA I e II (ambiente não agressivo):</strong> w_k ≤ 0,4 mm<br>
+      <strong>CAA III (marinho/industrial):</strong> w_k ≤ 0,3 mm<br>
+      <strong>CAA IV (muito agressivo):</strong> w_k ≤ 0,2 mm<br>
+      <strong>Armadura CA-25 (baixo fck):</strong> w_k ≤ 0,3 mm (restrição adicional)</p>
+    </div>
+
+    <div class="formula-block">
+      <span class="formula-label">Abertura de Fissura — Método Semiprobabilístico NBR 6118</span>
+      <strong>w_k = φ/λ · (σ_s/Es) · [3 + 75·φ/(100·ρ_ef·d_cs)]</strong>
+      <span class="comment">Fórmula simplificada — ver NBR 6118 Item 17.3.3.2 para expressão completa</span>
+      <br>
+      <span class="comment">Método alternativo (verificação simplificada por tabelamento):</span>
+      <span class="comment">Limitar σ_s sob combinação frequente (ψ₁·Qk) a valores tabelados:</span>
+      <strong>σ_s ≤ 0,4·fyk    para w_k = 0,4mm  (barra φ≤32mm)</strong>
+      <strong>σ_s ≤ 0,3·fyk    para w_k = 0,3mm</strong>
+      <span class="comment">σ_s calculado na seção fissurada: σ_s = M_ser / (As·z)   (z ≈ 0,9d)</span>
+    </div>
+
+    <h3 class="subsection-title">3.6.2 Controle de Flechas (ELS-DEF)</h3>
+
+    <p>A flecha de uma viga de concreto armado é muito maior do que a calculada com a rigidez elástica da seção bruta. Isso ocorre porque: <strong>(a)</strong> a fissuração reduz dramaticamente a rigidez da seção tracionada; <strong>(b)</strong> a fluência do concreto amplifica as deformações de longa duração. O método de Branson (adaptado para a NBR 6118) captura esses efeitos.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Flecha em Vigas de Concreto Armado — Momento de Inércia Efetivo</span>
+      <span class="comment">RIGIDEZ EFETIVA (Branson adaptado):</span>
+      <strong>Ie = Icr + (Ics − Icr)·(Mcr/Ma)³   ≤  Ics</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  Icr = momento de inércia da seção fissurada (transf. homogênea, só área abaixo da LN)</span>
+      <span class="comment">  Ics = momento de inércia da seção bruta (sem fissuração)</span>
+      <span class="comment">  Mcr = momento de fissuração = fctk,inf · W_bruto (resistência característica inferior)</span>
+      <span class="comment">  Ma  = momento máximo de serviço na seção considerada</span>
+      <br>
+      <span class="comment">FLECHA IMEDIATA (combinação quase permanente):</span>
+      <strong>δ_imediata = K · Md_ser · L² / (Ecs · Ie)</strong>
+      <span class="comment">K = 5/48 (carga unif., bi-apoiada) | K = 1/48 (carga central) | ...</span>
+      <br>
+      <span class="comment">FLECHA DIFERIDA (fluência):</span>
+      <strong>δ_diferida = δ_imediata · φ_∞ · ξ    (ξ ≈ 1/(1+50·ρ') — NBR 6118)</strong>
+      <span class="comment">φ_∞ = coeficiente de fluência final (Anexo A da NBR 6118 — 2,0 a 3,5 típico)</span>
+      <strong>δ_total = δ_imediata + δ_diferida</strong>
+      <br>
+      <span class="comment">LIMITES (NBR 6118 Tabela 13.3):</span>
+      <strong>δ_total ≤ L/250         (flecha total — não cause dano)</strong>
+      <strong>δ_diferida ≤ L/350     (flecha pós-construção — vedações e acabamentos)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 7 -->
+  <div class="module-section" id="sec7">
+    <span class="section-number">Seção 3.7</span>
+    <h2 class="section-title">Dimensionamento de Pilares</h2>
+
+    <h3 class="subsection-title">3.7.1 Esbeltez e Comprimento Equivalente</h3>
+
+    <p>Pilares são elementos comprimidos com flexão. Sua análise é mais complexa do que a de vigas porque os efeitos de 2ª ordem (flambagem local) podem amplificar significativamente os momentos de 1ª ordem. O índice de esbeltez λ é o parâmetro central dessa análise.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Esbeltez de Pilares — NBR 6118:2023 Item 15.4</span>
+      <strong>λ = le / i_min</strong>
+      <span class="comment">onde:</span>
+      <span class="comment">  le = comprimento equivalente de flambagem = α · l₀</span>
+      <span class="comment">  l₀ = altura livre do pilar entre pavimentos</span>
+      <span class="comment">  i_min = raio de giro mínimo da seção = √(I_min / A)</span>
+      <span class="comment">  Para retângulo b×h: i_min = b/√12 = 0,289·b (b = menor dimensão)</span>
+      <br>
+      <span class="comment">COEFICIENTE α (comprimento equivalente — NBR 6118 Tabela 13.2):</span>
+      <strong>α = 0,5 para pilar bi-engastado em estrutura de nós fixos</strong>
+      <strong>α = 0,8 para pilar engaste-articulação (nós fixos)</strong>
+      <strong>α = 1,0 para pilar bi-articulado</strong>
+      <strong>α = 1,2 para pilar em estrutura de nós móveis (engaste-articulação)</strong>
+      <strong>α = 2,0 para pilar em balanço (engaste-livre)</strong>
+      <br>
+      <span class="comment">LIMITES DE ESBELTEZ:</span>
+      <strong>λ ≤ 35   → pilar curto: efeitos de 2ª ordem desprezíveis (NBR 6118 Item 15.4.2)</strong>
+      <strong>35 &lt; λ ≤ 90  → pilar médio: método do pilar-padrão</strong>
+      <strong>λ &gt; 90   → análise rigorosa de 2ª ordem obrigatória</strong>
+    </div>
+
+    <h3 class="subsection-title">3.7.2 Método do Pilar-Padrão com Curvatura Aproximada</h3>
+
+    <p>O método do pilar-padrão é o procedimento simplificado da NBR 6118 para considerar os efeitos de 2ª ordem em pilares individuais (efeito P-δ). A excentricidade total de cálculo é a soma das excentricidades de 1ª e 2ª ordens.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Pilar-Padrão — NBR 6118:2023 Item 15.8.3</span>
+      <span class="comment">EXCENTRICIDADE DE 1ª ORDEM MÍNIMA:</span>
+      <strong>e₁_min = max{ h/30 + 2cm ;  2cm }  (NBR 6118 Item 15.8.1)</strong>
+      <br>
+      <span class="comment">EXCENTRICIDADE DE 2ª ORDEM (pilar-padrão com curvatura κ):</span>
+      <strong>e₂ = (1/r)·le²/10   (curvatura aproximada uniformemente distribuída)</strong>
+      <strong>1/r = M_d_tot / (Ecs,ef · I_c)</strong>
+      <span class="comment">Método simplificado NBR 6118: 1/r = fyd/(Es·d) × ψ₁ × ψ₂</span>
+      <strong>e₂ = (fyd/(Es·0,9·h)) · le² / 10  (para pilar com armadura simétrica)</strong>
+      <br>
+      <span class="comment">MOMENTO TOTAL DE CÁLCULO:</span>
+      <strong>Md,tot = Nd · (e₁ + e₂)  ≥  Nd · e₁_min</strong>
+      <br>
+      <span class="comment">EXCENTRICIDADE ACIDENTAL (excentricidade adicional por imperfeições):</span>
+      <strong>ea = le / 300  ≥  20 mm   (NBR 6118 Item 11.3.3.4)</strong>
+      <strong>Md,tot = Nd · (e₁ + e₂ + ea)</strong>
+    </div>
+
+    <h3 class="subsection-title">3.7.3 Diagrama de Interação N-M</h3>
+
+    <p>O dimensionamento de pilares resulta sempre em um problema de <em>flexão composta</em>: a seção está sujeita simultaneamente à força normal N e ao momento fletor M. A capacidade resistente da seção é expressa pelo <strong>diagrama de interação N-M</strong>, que delimita a região de combinações (N, M) que a seção pode resistir.</p>
+
+    <div class="callout insight">
+      <span class="callout-label">🔍 Construção do Diagrama de Interação</span>
+      <p style="margin:0">O diagrama N-M é construído variando a posição da linha neutra (ou o domínio de deformação) e calculando os pares (N, M) correspondentes. Os pontos notáveis são: <strong>Compressão pura</strong> (N_max, M=0) → domínio 5 pleno; <strong>Flexão equilibrada</strong> (N_bal, M_bal) → domínio 3; <strong>Flexão pura</strong> (N=0, M_max) → domínio 2; <strong>Tração pura</strong> (N_t, M=0) → apenas armadura tracionada. O ponto de projeto (N_d, M_d) deve estar dentro do diagrama.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 8 -->
+  <div class="module-section" id="sec8">
+    <span class="section-number">Seção 3.8</span>
+    <h2 class="section-title">Dimensionamento de Lajes</h2>
+
+    <h3 class="subsection-title">3.8.1 Lajes Maciças Bidirecionais — Método de Marcus</h3>
+
+    <p>Lajes com relação λ = l_y/l_x ≤ 2,0 são bidirecionais: a carga se distribui nas duas direções. O método de Marcus fornece coeficientes tabelados que distribuem os momentos fletores em função da relação de vãos e das condições de contorno (simplesmente apoiada, engastada, livre).</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Lajes Bidirecionais — Momentos pelo Método de Marcus</span>
+      <span class="comment">Momentos positivos nas faixas centrais:</span>
+      <strong>mx = αx · q · lx²   (no sentido do menor vão)</strong>
+      <strong>my = αy · q · lx²   (no sentido do maior vão)</strong>
+      <span class="comment">αx e αy são coeficientes tabelados (Tabelas de Marcus) em função de λ e condições de contorno</span>
+      <br>
+      <span class="comment">Momentos negativos nos apoios engastados:</span>
+      <strong>mx' = αx' · q · lx²   my' = αy' · q · lx²</strong>
+      <br>
+      <span class="comment">Armadura mínima por temperatura/retração (lajes):</span>
+      <strong>As_min = 0,15% · 100 · h   [cm²/m]  (CA-50)</strong>
+      <strong>         0,25% · 100 · h   [cm²/m]  (CA-25)</strong>
+      <span class="comment">Espaçamento máximo: s ≤ 2h ≤ 200 mm (armadura principal)</span>
+    </div>
+
+    <h3 class="subsection-title">3.8.2 Punção em Lajes — O Modo de Falha Mais Perigoso</h3>
+
+    <p>A ruptura por punção ocorre quando uma carga concentrada (pilar) "perfura" a laje, criando um cone de ruptura inclinado. É um modo de falha frágil e súbito — sem aviso. Por isso, a NBR 6118 é rigorosa e conservadora nessa verificação.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Verificação à Punção — NBR 6118:2023 Item 19.5</span>
+      <span class="comment">PERÍMETRO CRÍTICO:</span>
+      <strong>u₁ = perímetro a 2d da face do pilar (contorno convexo)</strong>
+      <span class="comment">Para pilar retangular c₁×c₂: u₁ = 2(c₁+c₂) + 4π·d</span>
+      <br>
+      <span class="comment">TENSÃO DE PUNÇÃO SOLICITANTE:</span>
+      <strong>τ_Sd = F_Sd / (u₁ · d)   (sem momento)</strong>
+      <strong>τ_Sd = β · F_Sd / (u₁ · d)  (com momento — β de excentricidade)</strong>
+      <span class="comment">β = 1,15 (pilar interno) | 1,40 (pilar de borda) | 1,50 (pilar de canto)</span>
+      <br>
+      <span class="comment">RESISTÊNCIA SEM ARMADURA:</span>
+      <strong>τ_Rd,c = [0,18/γc · k · (100·ρ_l·fck)^(1/3) + 0,10·σ_cd] ≥ τ_Rd,min</strong>
+      <strong>k = 1 + √(200/d) ≤ 2,0  (fator de escala, d em mm)</strong>
+      <strong>τ_Rd,min = 0,035·k^(3/2)·fck^(1/2)</strong>
+      <br>
+      <span class="comment">SE τ_Sd &gt; τ_Rd,c → ARMADURA DE PUNÇÃO OBRIGATÓRIA (studs ou estribos)</span>
+      <span class="comment">Resistência com armadura:</span>
+      <strong>τ_Rd = τ_Rd,c + (Asw·fyd·sinα) / (u₁·d)   ≤ τ_Rd,max = 0,6·αv2·fcd</strong>
+    </div>
+
+    <div class="callout warning">
+      <span class="callout-label">⚠️ Punção: A Causa de Colapsos Progressivos</span>
+      <p style="margin:0">A história da engenharia estrutural registra colapsos trágicos causados por ruptura de punção não verificada: Ronan Point (UK, 1968), colapso do edifício Skyline (USA, 2003) e casos no Brasil com lajes planas subdimensionadas. A punção é um modo de falha em cadeia: uma ruptura pode sobrecarregar os pilares adjacentes e causar colapso progressivo de toda a laje. Nunca negligencie essa verificação.</p>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- SEÇÃO 9 -->
+  <div class="module-section" id="sec9">
+    <span class="section-number">Seção 3.9</span>
+    <h2 class="section-title">Detalhamento e Construtibilidade</h2>
+
+    <h3 class="subsection-title">3.9.1 Comprimento de Ancoragem</h3>
+
+    <p>A aderência entre o aço e o concreto é o que permite ao concreto armado funcionar como material composto. Sem aderência, a armadura deslizaria livremente e não transmitiria forças ao concreto. O comprimento de ancoragem é o comprimento mínimo de barra necessário para transferir a força total de escoamento da barra ao concreto circundante por aderência.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Comprimento de Ancoragem — NBR 6118:2023 Item 9.4</span>
+      <span class="comment">COMPRIMENTO BÁSICO DE ANCORAGEM:</span>
+      <strong>lb = (φ/4) · (fyd / fbd)</strong>
+      <span class="comment">onde fbd = resistência de aderência de cálculo:</span>
+      <strong>fbd = η₁ · η₂ · η₃ · fctd</strong>
+      <span class="comment">  η₁ = 1,0 (barra com nervura) | η₁ = 0,7 (barra lisa)</span>
+      <span class="comment">  η₂ = 1,0 (posição boa) | η₂ = 0,7 (posição ruim: zona superior de concretagem)</span>
+      <span class="comment">  η₃ = 1,0 (φ ≤ 32mm) | η₃ = (132−φ)/100 para φ &gt; 32mm</span>
+      <br>
+      <span class="comment">COMPRIMENTO DE ANCORAGEM NECESSÁRIO:</span>
+      <strong>lb,nec = lb · (As,calc / As,ef)  ≥  lb,min</strong>
+      <strong>lb,min = max{ 0,3·lb ; 10·φ ; 100mm }</strong>
+      <br>
+      <span class="comment">COMPRIMENTO DE TRANSPASSE (emenda por traspasse):</span>
+      <strong>lt = α₁ · lb,nec  (α₁ = 1,0 a 1,4 dependendo da porcentagem emendada)</strong>
+    </div>
+
+    <h3 class="subsection-title">3.9.2 Corte de Barras — Diagrama de Momentos Deslocado</h3>
+
+    <p>As barras longitudinais de flexão podem ser cortadas onde o momento fletor se reduz abaixo da capacidade da armadura restante. O critério de corte é baseado no <em>diagrama de momentos deslocado</em>: o diagrama real é "deslocado" de uma distância (d + lb) para considerar o comprimento necessário para que a barra transmita sua força ao concreto antes do ponto de corte.</p>
+
+    <div class="formula-block">
+      <span class="formula-label">Critério de Corte de Barras — NBR 6118 Item 18.3.2</span>
+      <strong>Ponto de corte: x_corte = x_M0 + (d + lb)</strong>
+      <span class="comment">x_M0 = ponto onde o diagrama de M cruza o valor MRd da armadura restante</span>
+      <span class="comment">d     = altura útil da viga</span>
+      <span class="comment">lb    = comprimento de ancoragem da barra cortada</span>
+      <br>
+      <span class="comment">Alternativa: deslocar o diagrama de momentos de a_l = d (para ângulo 45°) e verificar</span>
+      <strong>a_l = d·(cotg θ − cotg α)/2   (Modelo II com ângulo θ)</strong>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- EXERCISES -->
+  <div class="exercises-section" id="exercicios">
+    <h2>Exercícios do Módulo 3</h2>
+    <span class="ex-subtitle">15 exercícios completos de dimensionamento em concreto armado — cada um simulando uma situação real de projeto.</span>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 01</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Propriedades do Concreto — Da especificação ao valor de cálculo</h4>
+      <p>Para um edifício residencial em zona urbana (CAA II), o engenheiro especificou concreto C30. Calcule: <strong>(a)</strong> fcd, fctm, fctk,inf e Eci; <strong>(b)</strong> o cobrimento nominal para vigas e para a laje de cobertura (exposta à chuva — CAA III); <strong>(c)</strong> a deformação de escoamento do aço CA-50 e compare com ε_cu do concreto — qual material atinge o limite primeiro em uma seção de Domínio 2?</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fcd = 0,85·30/1,4 = 18,21 MPa</strong>
+          <strong>fctm = 0,30·30^(2/3) = 0,30·9,655 = 2,90 MPa</strong>
+          <strong>fctk,inf = 0,7·2,90 = 2,03 MPa</strong>
+          <strong>Eci = 1,0·5600·√30 = 5600·5,477 = 30.672 MPa ≈ 30,7 GPa</strong>
+          <br>
+          <strong>Cobrimento vigas CAA II: c_nom = 30 mm</strong>
+          <strong>Cobrimento laje cobertura CAA III: c_nom = 35 mm</strong>
+          <br>
+          <strong>ε_yd (CA-50) = 435/210000 = 2,07‰</strong>
+          <strong>ε_cu (concreto) = 3,5‰</strong>
+          <span class="comment">No Domínio 2: o aço escoa (ε_s ≥ 2,07‰) antes de ε_c atingir 3,5‰</span>
+          <span class="comment">→ Ruptura iniciada pela deformação do aço → modo dúctil (desejável!)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 02</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Dimensionamento de Viga Retangular à Flexão Simples</h4>
+      <p>Dimensionar a armadura longitudinal de uma viga retangular de concreto armado com os seguintes dados. Verifique se a seção está no Domínio 2 e calcule a armadura com CA-50 e C30.</p>
+      <div class="exercise-data">
+        <p><strong>Md</strong> = 185 kN·m | <strong>bw</strong> = 25 cm | <strong>h</strong> = 60 cm | <strong>c_nom</strong> = 3,0 cm | <strong>φ_estr</strong> = 8 mm | <strong>φ_long</strong> = 20 mm (estimado)</p>
+      </div>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>d = h − c_nom − φ_estr − φ/2 = 600−30−8−10 = 552 mm = 55,2 cm</strong>
+          <strong>fcd = 0,85·30/1,4 = 18,21 MPa | fyd = 500/1,15 = 434,8 MPa</strong>
+          <br>
+          <strong>μd = Md/(bw·d²·fcd) = 185×10⁶/(250·552²·18,21) = 185e6/1.385e9 = 0,1336</strong>
+          <strong>μd,lim = 0,295  → μd &lt; μd,lim → Domínio 2 ✓ (seção simplesmente armada)</strong>
+          <br>
+          <strong>ξ = (1−√(1−2·0,1336))/0,8 = (1−√0,7328)/0,8 = (1−0,8560)/0,8 = 0,1800</strong>
+          <strong>x = ξ·d = 0,180·552 = 99,4 mm | a = 0,8·99,4 = 79,5 mm</strong>
+          <br>
+          <strong>As = Md/(fyd·(d−a/2)) = 185e6/(434,8·(552−39,7)) = 185e6/(434,8·512,3)</strong>
+          <strong>As = 185e6/222.742 = 830 mm² = 8,30 cm²</strong>
+          <br>
+          <strong>As,min = 0,15%·bw·h = 0,0015·250·600 = 225 mm² → As &gt; As,min ✓</strong>
+          <span class="comment">Adotar: 3φ20 → As,ef = 3·3,14 = 9,42 cm² &gt; 8,30 cm² ✓</span>
+          <span class="comment">Verificar colocação: 3φ20 com espaçamento (250−2·30−2·8−3·20)/2 = 17 mm &gt; 20mm? Não</span>
+          <span class="comment">→ adotar 2 camadas ou reduzir diâmetro: 5φ16 = 10,05 cm²</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 03</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Viga T — Verificação da Posição da Linha Neutra</h4>
+      <p>Uma viga T de pavimento tipo possui: bw = 20 cm, b_ef = 80 cm, h_f = 12 cm, d = 50 cm. Concreto C25, aço CA-50. O momento de cálculo é Md = 280 kN·m. Determine: <strong>(a)</strong> se a LN está na mesa ou na alma; <strong>(b)</strong> a área de aço necessária; <strong>(c)</strong> compare com a solução usando seção retangular de bw = 20 cm.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fcd = 0,85·25/1,4 = 15,18 MPa | fyd = 434,8 MPa</strong>
+          <br>
+          <span class="comment">Verificar se LN está na mesa (hipótese: seção retangular com b=b_ef):</span>
+          <strong>μd = 280e6/(800·500²·15,18) = 280e6/3.036e9 = 0,0922</strong>
+          <strong>ξ = (1−√(1−2·0,0922))/0,8 = (1−0,9055)/0,8 = 0,1181</strong>
+          <strong>a = 0,8·ξ·d = 0,8·0,1181·500 = 47,2 mm &lt; h_f = 120 mm → LN NA MESA ✓</strong>
+          <br>
+          <strong>As = 280e6/(434,8·(500−47,2/2)) = 280e6/(434,8·476,4) = 280e6/207.094</strong>
+          <strong>As = 1.352 mm² = 13,52 cm²  (seção T com b=80cm)</strong>
+          <br>
+          <span class="comment">Seção retangular bw=20cm:</span>
+          <strong>μd = 280e6/(200·500²·15,18) = 0,369 &gt; 0,295 → ULTRAPASSARIA Domínio 2!</strong>
+          <span class="comment">→ Necessitaria armadura dupla ou aumento de seção — 2,7x mais As!</span>
+          <span class="comment">Economia da seção T: a mesa colaborante permite reduzir As em ~50%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 4 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 04</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Dimensionamento ao Cisalhamento — Modelo I e Modelo II</h4>
+      <p>Uma viga de concreto C30, seção 25×60 cm (d = 54 cm), CA-50, está sujeita a VSd = 220 kN na seção crítica (a distância d do apoio). Dimensione os estribos verticais pelos Modelos I e II, compare as áreas resultantes e verifique a biela comprimida.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fcd = 18,21 MPa | αv2 = 1−30/250 = 0,88</strong>
+          <strong>VRd,2 = 0,27·0,88·18,21·0,25·0,54 = 581 kN &gt; 220 kN ✓ (biela OK)</strong>
+          <br>
+          <span class="comment">MODELO I (θ=45°):</span>
+          <strong>fctd = fctk,inf/γc = 2,03/1,4 = 1,45 MPa</strong>
+          <strong>VRd,c = (0,6·1,45 + 40·0,01)·250·540 = (0,87+0,40)·135000 = 171,4 kN</strong>
+          <span class="comment">ρ_l ≈ 0,01 (assumido para este cálculo; calcular com As efetivo após flexão)</span>
+          <strong>VRd,s = VSd − VRd,c = 220 − 171,4 = 48,6 kN</strong>
+          <strong>Asw/s = VRd,s/(fyd·d) = 48600/(434,8·540) = 0,207 cm²/cm = 2,07 cm²/m</strong>
+          <span class="comment">Estribos φ8 (2 pernas) = 2·0,503 = 1,006 cm² → s = 1,006/0,207 = 4,86 cm → s = 15 cm (arredondado)</span>
+          <br>
+          <span class="comment">MODELO II (θ=30°, VRd,c=0):</span>
+          <strong>Asw/s = VSd/(fyd·d·cotg30°) = 220000/(434,8·540·1,732) = 220000/406.617 = 0,541 cm²/m</strong>
+          <span class="comment">Economia enorme! Modelo II: ~4x menos aço nos estribos</span>
+          <span class="comment">Verificar VRd,2 (Mod.II θ=30°): αv2·fcd·bw·d·sin60°/2 = 0,88·18,21·0,25·0,54·0,433 = 938 kN &gt; 220 ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 5 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 05</span><span class="exercise-level level-basico">Básico</span></div>
+      <h4>Verificação de Flecha — ELS-DEF</h4>
+      <p>Uma viga de concreto C25, bw×h = 20×50 cm, vão L = 6,0 m, simplesmente apoiada, com As = 8,04 cm² (4φ16). Carga quase permanente: q = 18 kN/m. Verifique se a flecha imediata atende o limite de L/250. Dados: Ecs = 0,85·Eci, c_nom = 3 cm, φ_estr = 8mm, φ = 16mm.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>d = 500−30−8−8 = 454 mm | Eci = 28.000 MPa | Ecs = 0,85·28000 = 23.800 MPa</strong>
+          <strong>fctk,inf = 0,7·0,30·25^(2/3) = 0,7·2,56 = 1,79 MPa</strong>
+          <br>
+          <span class="comment">Seção bruta: Ics = bw·h³/12 = 200·500³/12 = 2.083×10⁶ mm⁴</span>
+          <span class="comment">Momento de fissuração: Mcr = fctk,inf·Ics/(h/2) = 1,79·2083e6/250 = 14.893 kN·mm = 14,9 kN·m</span>
+          <br>
+          <span class="comment">Seção fissurada (posição LN na seção transf.):</span>
+          <strong>αe = Es/Ecs = 210000/23800 = 8,82</strong>
+          <strong>bw·x²/2 = αe·As·(d−x) → 200x²/2 = 8,82·804·(454−x)</strong>
+          <strong>100x² + 7091x − 3.219.336 = 0 → x = 152 mm</strong>
+          <strong>Icr = bw·x³/3 + αe·As·(d−x)² = 200·152³/3 + 8,82·804·302² = 233,8e6+649,4e6 = 883e6 mm⁴</strong>
+          <br>
+          <strong>Ma = qL²/8 = 18·6²/8 = 81 kN·m</strong>
+          <strong>Ie = Icr+(Ics−Icr)·(Mcr/Ma)³ = 883e6+(2083−883)e6·(14,9/81)³ = 883e6+7,35e6 = 890e6 mm⁴</strong>
+          <br>
+          <strong>δ = 5qL⁴/(384·Ecs·Ie) = 5·18·6000⁴/(384·23800·890e6)</strong>
+          <strong>  = 5·18·1,296e15/(8,147e12) = 1,1664e17/8,147e12 = 14,3 mm</strong>
+          <strong>Limite: L/250 = 6000/250 = 24 mm → 14,3 mm &lt; 24 mm ✓ ATENDE</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 6 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 06</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Pilar Intermediário — Dimensionamento Completo com 2ª Ordem</h4>
+      <p>Dimensionar um pilar intermediário de edifício de 8 pavimentos: l₀ = 3,0 m, seção 30×60 cm, estrutura de nós fixos (α = 0,8), esforços de 1ª ordem: Nd = 1.800 kN, M₁x = 85 kN·m, M₁y = 0. Concreto C35, CA-50. Verifique esbeltez, calcule e₂ e determine o momento total de cálculo.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>le = α·l₀ = 0,8·3,0 = 2,4 m | i_min = 30/√12 = 8,66 cm</strong>
+          <strong>λ = le/i = 240/8,66 = 27,7 &lt; 35 → PILAR CURTO → 2ª ordem local desprezível!</strong>
+          <br>
+          <span class="comment">Como λ &lt; 35, o método do pilar-padrão não é necessário.</span>
+          <span class="comment">Apenas verificar excentricidade mínima:</span>
+          <strong>e₁_min = max{h/30+2 ; 2} = max{6/30+2=2,2 ; 2} = 2,2 cm = 22 mm</strong>
+          <strong>M_min = Nd·e₁_min = 1800·0,022 = 39,6 kN·m &lt; M₁x = 85 kN·m → M₁x governa</strong>
+          <br>
+          <strong>Md,tot = M₁x = 85 kN·m | Nd = 1.800 kN</strong>
+          <strong>e = Md/Nd = 85/1800 = 0,047 m = 4,7 cm &lt; h/6 = 10 cm → ponto dentro do núcleo</strong>
+          <br>
+          <span class="comment">Dimensionamento via diagrama N-M ou tabelas:</span>
+          <strong>Nd/(Ac·fcd) = 1800000/(300·600·(0,85·35/1,4)) = 1800000/(300·600·21,25) = 0,471</strong>
+          <strong>Md/(Ac·fcd·h) = 85e6/(300·600·21,25·600) = 85e6/2,295e9 = 0,037</strong>
+          <span class="comment">Ponto (ν=0,471; μ=0,037) → ρ_min = 0,4% → As,min = 0,004·180.000 = 720 mm² = 7,2 cm²</span>
+          <span class="comment">Adotar armadura mínima: 4φ16 (8,04 cm²) + 2φ12 nos lados → arranjo simétrico</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 7 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 07</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Pilar Esbelto — Método do Pilar-Padrão</h4>
+      <p>Um pilar de canto de edifício, estrutura de nós móveis (α = 1,2), l₀ = 4,2 m, seção 25×50 cm. Esforços de 1ª ordem: Nd = 650 kN, M₁ = 35 kN·m. Concreto C30, CA-50. <strong>(a)</strong> Verifique a esbeltez e classifique; <strong>(b)</strong> Calcule e₂ pelo pilar-padrão; <strong>(c)</strong> Determine o momento total de cálculo e o par (Nd, Md,tot).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>le = 1,2·4,2 = 5,04 m | i = 25/√12 = 7,22 cm | λ = 504/7,22 = 69,8</strong>
+          <strong>35 &lt; λ = 69,8 &lt; 90 → pilar medianamente esbelto → método do pilar-padrão</strong>
+          <br>
+          <strong>fyd = 434,8 MPa | d = 500−40 = 460 mm (estimando c_nom+φ_estr+φ/2=40mm)</strong>
+          <strong>e₂ = (fyd/(Es·0,9·h))·le²/10 = (434,8/(210000·0,9·0,50))·5,04²/10</strong>
+          <strong>   = (434,8/94500)·2,540 = 0,004601·2,540 = 0,01169 m = 1,17 cm</strong>
+          <br>
+          <strong>e₁_min = max{h/30+2 ; 2} = max{5/30+2=2,17 ; 2} = 2,17 cm</strong>
+          <strong>e₁ = M₁/Nd = 35/650 = 0,0538 m = 5,38 cm &gt; e₁_min ✓</strong>
+          <br>
+          <strong>ea = le/300 = 504/300 = 1,68 cm &gt; 2,0 cm → ea = 2,0 cm (mínimo)</strong>
+          <strong>Md,tot = Nd·(e₁+e₂+ea) = 650·(5,38+1,17+2,0)/100 = 650·0,0855 = 55,6 kN·m</strong>
+          <span class="comment">Comparação: M₁ = 35 kN·m → Md,tot = 55,6 kN·m → efeito de 2ª ordem = +59%!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 8 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 08</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Laje Maciça Bidirecional — Método de Marcus</h4>
+      <p>Calcular a armadura de uma laje maciça bidirecional de concreto C25, CA-50, h = 14 cm, lx = 4,0 m, ly = 5,5 m, simplesmente apoiada nos 4 bordos. Carga total de cálculo: qd = 12,5 kN/m² (incluindo PP). Usar coeficientes de Marcus: αx = 0,0459 e αy = 0,0140 (λ = 5,5/4,0 = 1,375, 4 bordos apoiados).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>mx = αx·qd·lx² = 0,0459·12,5·16 = 9,18 kN·m/m</strong>
+          <strong>my = αy·qd·lx² = 0,0140·12,5·16 = 2,80 kN·m/m</strong>
+          <br>
+          <strong>d = 140−25−6 = 109 mm (c_nom=25mm CAA I, φ=12mm/2=6mm, estr≈0)</strong>
+          <strong>fcd = 15,18 MPa | fyd = 434,8 MPa</strong>
+          <br>
+          <span class="comment">Armadura na direção x (por metro de largura):</span>
+          <strong>μdx = 9,18e6/(1000·109²·15,18) = 9,18e6/180,3e6 = 0,0509</strong>
+          <strong>ξx = (1−√(1−2·0,0509))/0,8 = (1−0,9475)/0,8 = 0,0656</strong>
+          <strong>ax = 0,8·0,0656·109 = 5,72 mm | Asx = 9,18e6/(434,8·(109−2,86)) = 9,18e6/46.133 = 199 mm²/m</strong>
+          <strong>As,min = 0,15%·1000·140 = 210 mm²/m → Asx = 210 mm²/m (governa mínimo)</strong>
+          <span class="comment">Adotar: φ8 a 23 cm = 219 mm²/m ✓</span>
+          <br>
+          <span class="comment">Armadura na direção y:</span>
+          <strong>μdy = 2,80e6/(1000·109²·15,18) = 0,01554 → Asy = 65 mm²/m &lt; As,min</strong>
+          <strong>→ Adotar As,min = 210 mm²/m → φ8 a 23 cm também</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 9 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 09</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Verificação de Punção — Laje Plana sobre Pilar Central</h4>
+      <p>Uma laje plana h = 22 cm, C30, CA-50, suporta um pilar interno de 40×40 cm. Carga de cálculo FSd = 800 kN. Espessura de cobrimento c = 2,5 cm, φ = 12 mm. Armadura de flexão ρ_l = 0,8% (em ambas as direções). Verifique se há necessidade de armadura de punção.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>d = 220−25−6 = 189 mm ≈ 190 mm</strong>
+          <strong>Perímetro crítico (2d do pilar): u₁ = 2(400+400)+4π·190 = 1600+2387 = 3987 mm</strong>
+          <strong>β = 1,15 (pilar interno)</strong>
+          <strong>τ_Sd = β·FSd/(u₁·d) = 1,15·800000/(3987·190) = 920000/757530 = 1,214 MPa</strong>
+          <br>
+          <strong>k = 1+√(200/190) = 1+1,026 = 2,0 (limitado)</strong>
+          <strong>τ_Rd,c = (0,18/1,4)·2,0·(100·0,008·30)^(1/3) = 0,1286·2,0·(24)^(1/3)</strong>
+          <strong>       = 0,1286·2,0·2,884 = 0,742 MPa</strong>
+          <strong>τ_Rd,min = 0,035·2,0^(3/2)·30^(1/2) = 0,035·2,828·5,477 = 0,542 MPa</strong>
+          <strong>τ_Rd,c = max{0,742 ; 0,542} = 0,742 MPa</strong>
+          <br>
+          <strong>τ_Sd = 1,214 MPa &gt; τ_Rd,c = 0,742 MPa → ARMADURA DE PUNÇÃO NECESSÁRIA!</strong>
+          <span class="comment">Dimensionar studs ou estribos de punção em anéis ao redor do pilar</span>
+          <span class="comment">Verificar também τ_Rd,max = 0,6·αv2·fcd = 0,6·0,88·18,21 = 9,63 MPa &gt; τ_Sd ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 10 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 10</span><span class="exercise-level level-medio">Intermediário</span></div>
+      <h4>Torção de Equilíbrio — Viga de Borda de Escada</h4>
+      <p>Uma viga de borda de concreto C30, 20×45 cm (d = 40 cm), recebe do lance de escada um momento torçor uniforme mt = 10 kN·m/m ao longo de um vão de 4,0 m. A viga também está sujeita a VSd = 60 kN e Md = 55 kN·m. Classifique a torção, dimensione os estribos considerando torção+cisalhamento e calcule a armadura longitudinal adicional de torção.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">Torção DE EQUILÍBRIO (escada mono-apoiada → viga não pode redistribuir)</span>
+          <strong>TSd,max = mt·L/2 = 10·4/2 = 20 kN·m</strong>
+          <br>
+          <span class="comment">Seção efetiva de torção (tubo equivalente):</span>
+          <strong>A_e = (200−40)·(450−40) = 160·410 = 65.600 mm²</strong>
+          <strong>u_e = 2·(160+410) = 1.140 mm</strong>
+          <strong>t_ef = A/u = (200·450)/1140 = 79 mm (mín: bw/6 = 200/6 = 33mm)</strong>
+          <br>
+          <span class="comment">Verificação da biela (interação T+V):</span>
+          <strong>TRd,2 = 2·0,88·18,21·65600·79·sin45°·cos45° = 2·0,88·18,21·65600·79·0,5 = 83,0 kN·m</strong>
+          <strong>VRd,2 = 0,27·0,88·18,21·200·400 = 346 kN</strong>
+          <strong>(TSd/TRd,2)²+(VSd/VRd,2)² = (20/83)²+(60/346)² = 0,058+0,030 = 0,088 ≤ 1,0 ✓</strong>
+          <br>
+          <span class="comment">Estribos (torção + cisalhamento):</span>
+          <strong>Asw_T/s = TSd/(2·Ae·fyd·cotg45°) = 20e6/(2·65600·434,8·1,0) = 0,351 mm²/mm</strong>
+          <strong>Asw_V/s = (VSd−VRd,c)/(fyd·d) ≈ 30000/(434,8·400) = 0,172 mm²/mm</strong>
+          <strong>Asw_total/s = 0,351+0,172 = 0,523 mm²/mm → s = 2·0,503/0,523 = 19 cm</strong>
+          <br>
+          <strong>Al = TSd·u_e·cotg45°/(2·Ae·fyd) = 20e6·1140/(2·65600·434,8) = 395 mm² = 3,95 cm²</strong>
+          <span class="comment">Distribuir Al pelo perímetro: 4 barras de ~1,0 cm² nos cantos + barras intermediárias</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 11 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 11</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Abertura de Fissura — Verificação ELS-W</h4>
+      <p>A viga do Exercício 2 (bw=25cm, h=60cm, As=9,42cm² — 3φ20, C30, CA-50) está em CAA III. Sob combinação frequente (M_ser = 120 kN·m), verifique se a abertura de fissura w_k atende o limite normativo. Use o método simplificado de limitação de tensão no aço.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>Limite CAA III: w_k ≤ 0,3 mm → σ_s ≤ 0,3·fyk = 0,3·500 = 150 MPa</strong>
+          <br>
+          <span class="comment">Tensão no aço sob carga de serviço (seção fissurada):</span>
+          <strong>d = 552 mm | αe = 210000/30672 = 6,85 (usando Eci de C30)</strong>
+          <strong>bw·x²/2 = αe·As·(d−x) → 250x²/2 = 6,85·942·(552−x)</strong>
+          <strong>125x² + 6451x − 3.560.904 = 0 → x = (−6451+√(6451²+4·125·3560904))/(250) = 143,5 mm</strong>
+          <strong>z = d−x/3 = 552−47,8 = 504 mm</strong>
+          <strong>σ_s = M_ser/(As·z) = 120e6/(942·504) = 252,6 MPa</strong>
+          <br>
+          <strong>σ_s = 252,6 MPa &gt; 150 MPa → NÃO ATENDE o ELS-W para CAA III!</strong>
+          <span class="comment">Solução: aumentar As para reduzir σ_s, ou aumentar seção</span>
+          <strong>As,min_ELS = M_ser/(150·z) = 120e6/(150·504) = 1587 mm² → As deve ser ≥ 15,9 cm²</strong>
+          <span class="comment">→ Aumentar de 3φ20 (9,42cm²) para 5φ20 (15,7cm²) ou 4φ22 (15,2cm²)</span>
+          <span class="comment">Este é um caso típico onde ELS governa o dimensionamento, não ELU!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 12 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 12</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Comprimento de Ancoragem e Corte de Barras</h4>
+      <p>Para a viga do Exercício 2 (3φ20, C30, CAA II), determine: <strong>(a)</strong> o comprimento básico de ancoragem lb para φ20 em posição boa de concretagem; <strong>(b)</strong> o comprimento necessário lb,nec considerando que As,ef = 9,42 cm² e As,calc = 8,30 cm²; <strong>(c)</strong> se 1 barra de 3 for cortada, determine a posição mínima de corte a partir do apoio (considerar M positivo e posição da barra cortada).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fctd = 2,03/1,4 = 1,45 MPa (fctk,inf do C30)</strong>
+          <strong>η₁=1,0 (nervurada) | η₂=1,0 (pos. boa) | η₃=1,0 (φ≤32mm)</strong>
+          <strong>fbd = η₁·η₂·η₃·fctd = 1,0·1,45 = 1,45 MPa</strong>
+          <strong>lb = (φ/4)·(fyd/fbd) = (20/4)·(434,8/1,45) = 5·299,9 = 1499 mm ≈ 150 cm</strong>
+          <br>
+          <strong>lb,nec = lb·(As,calc/As,ef) = 1499·(8,30/9,42) = 1321 mm ≈ 135 cm</strong>
+          <strong>lb,min = max{0,3·1499 ; 10·20 ; 100} = max{450 ; 200 ; 100} = 450 mm = 45 cm</strong>
+          <strong>→ lb,nec = 135 cm governa</strong>
+          <br>
+          <span class="comment">(c) Com 2φ20: MRd,2 = As,2·fyd·(d−a/2)</span>
+          <strong>As,2 = 2·3,14 = 6,28 cm² | a = 0,8·ξ·d (recalcular com 6,28cm²)</strong>
+          <strong>μd,2 = As·fyd/(bw·d·fcd) ≈ 6,28·434,8/(250·552·18,21) = 27.303/2.506.560 = 0,011</strong>
+          <strong>→ a_2 ≈ 0,8·0,014·552 = 6,1 mm | MRd,2 = 6,28e-4·434,8·(552−3,1) = 1,50e5 kN·mm = 150 kN·m</strong>
+          <span class="comment">Ponto x_M0 onde M = 150 kN·m no diagrama de M (dados do exercício original)</span>
+          <span class="comment">Posição de corte: x_corte = x_M0 + d + lb,nec = x_M0 + 552 + 1321 mm do apoio</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 13 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 13</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Dimensionamento de Viga de Transição — Projeto Real</h4>
+      <p>Uma viga de transição de concreto C35, seção 40×90 cm (d = 83 cm), recebe carga de dois pilares superiores equivalentes a P = 650 kN cada, posicionados nos terços do vão. A viga tem vão L = 7,5 m e está sobre pilares nos extremos. Esforços: Md = 820 kN·m, VSd = 590 kN. Dimensione: <strong>(a)</strong> armadura longitudinal de flexão; <strong>(b)</strong> armadura de cisalhamento; <strong>(c)</strong> discuta se o modelo de bielas e tirantes deve ser preferido ao modelo de Jourawski neste caso (a/d = ?).</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>fcd = 0,85·35/1,4 = 21,25 MPa | fyd = 434,8 MPa</strong>
+          <br>
+          <span class="comment">FLEXÃO:</span>
+          <strong>μd = 820e6/(400·830²·21,25) = 820e6/5,869e9 = 0,1397</strong>
+          <strong>ξ = (1−√(1−2·0,1397))/0,8 = (1−0,8497)/0,8 = 0,1879</strong>
+          <strong>a = 0,8·0,1879·830 = 124,7 mm</strong>
+          <strong>As = 820e6/(434,8·(830−62,4)) = 820e6/333.990 = 2.455 mm² = 24,6 cm²</strong>
+          <span class="comment">Adotar: 5φ25 = 24,5 cm² (verificar espaçamento mínimo no EX 2)</span>
+          <br>
+          <span class="comment">CISALHAMENTO: VRd,2 = 0,27·(1−35/250)·21,25·400·830 = 508 kN &lt; VSd = 590 kN!</span>
+          <strong>VRd,2 &lt; VSd → BIELA ESMAGANDO → aumentar seção ou usar C40+</strong>
+          <span class="comment">→ Aumentar bw para 50 cm: VRd,2 = 508·50/40 = 635 kN &gt; 590 ✓</span>
+          <br>
+          <span class="comment">VERIFICAÇÃO VIGA-PAREDE: a/d = (L/3)/d = 2500/830 = 3,0 &gt; 2 → viga normal</span>
+          <span class="comment">Mas a/d ≈ 3,0 está próximo do limite → recomendável usar strut-and-tie como verificação adicional</span>
+          <span class="comment">Se a/d &lt; 2: obrigatório modelo de bielas e tirantes (NBR 6118 — viga-parede)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 14 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 14</span><span class="exercise-level level-avancado">Avançado</span></div>
+      <h4>Flexão Composta Oblíqua — Pilar de Canto</h4>
+      <p>Um pilar de canto de edifício, seção 30×30 cm, C30, CA-50, está sujeito a: Nd = 480 kN, Mdx = 45 kN·m, Mdy = 32 kN·m (após 2ª ordem). <strong>(a)</strong> Calcule as excentricidades ex e ey; <strong>(b)</strong> Verifique se o ponto de aplicação está dentro do núcleo central; <strong>(c)</strong> Usando o método da excentricidade resultante, determine o momento resultante de cálculo e dimensione a armadura simétrica de 4 barras nos cantos.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Gabarito</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <strong>ex = Mdx/Nd = 45/480 = 0,09375 m = 9,375 cm</strong>
+          <strong>ey = Mdy/Nd = 32/480 = 0,06667 m = 6,667 cm</strong>
+          <br>
+          <span class="comment">Núcleo central: b/6 = 30/6 = 5,0 cm em ambas as direções (seção quadrada)</span>
+          <strong>ex = 9,375 &gt; 5,0 cm → FORA do núcleo → haverá zona tracionada</strong>
+          <strong>ey = 6,667 &gt; 5,0 cm → também fora!</strong>
+          <br>
+          <span class="comment">Excentricidade resultante:</span>
+          <strong>er = √(ex²+ey²) = √(87,9+44,4) = √132,3 = 11,5 cm</strong>
+          <strong>Md,res = Nd·er = 480·0,115 = 55,2 kN·m</strong>
+          <br>
+          <span class="comment">Dimensionamento com seção 30×30cm, Nd=480kN, Md=55,2kN·m:</span>
+          <strong>ν = Nd/(Ac·fcd) = 480000/(300²·18,21) = 480000/1.638.900 = 0,293</strong>
+          <strong>μ = Md/(Ac·fcd·h) = 55,2e6/(300²·18,21·300) = 55,2e6/491,7e6 = 0,112</strong>
+          <span class="comment">Via ábaco/tabela: ρ ≈ 1,5% → As = 0,015·90000 = 1350 mm² = 13,5 cm²</span>
+          <span class="comment">4 barras nos cantos: 4φ22 = 15,2 cm² ou 4φ20 = 12,6 cm² (verificar ábaco)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EX 15 -->
+    <div class="exercise">
+      <div class="exercise-header"><span class="exercise-num">EX 15</span><span class="exercise-level level-avancado">Avançado — Projeto Integrador</span></div>
+      <h4>Projeto Completo do Pavimento Tipo — Viga Contínua + Laje + Pilares</h4>
+      <p>Um edifício residencial de 10 pavimentos, CAA II, C30/CA-50, tem o pavimento tipo com as seguintes características: lajes 14 cm, viga principal contínua de 3 vãos (5m+7m+5m), pilar central de 30×60 cm com le = 2,8 m. Cargas: PP laje = 3,5 kN/m², sobrecarga = 2,5 kN/m², PP viga = auto (estimar). Largura tributária da viga = 4,0 m por lado.</p>
+      <p>Realize o projeto completo: <strong>(a)</strong> pré-dimensionamento de laje e viga; <strong>(b)</strong> levantamento de cargas na viga (PP + laje + SC); <strong>(c)</strong> análise estrutural da viga pelo Cross; <strong>(d)</strong> dimensionamento da viga à flexão e ao cisalhamento; <strong>(e)</strong> verificação de flecha no vão central; <strong>(f)</strong> dimensionamento do pilar central com Nd = 2.400 kN e M = 35 kN·m.</p>
+      <button class="gabarito-toggle" onclick="this.nextElementSibling.classList.toggle('visible')">Ver Roteiro de Solução</button>
+      <div class="gabarito-content">
+        <div class="formula-block">
+          <span class="comment">(a) PRÉ-DIM: h_laje ≥ L/40 = 400/40 = 10 cm → adotar 14 cm ✓</span>
+          <strong>h_viga ≥ L/12 = 700/12 = 58 cm → adotar h=65cm, bw=30cm</strong>
+          <br>
+          <span class="comment">(b) CARGAS:</span>
+          <strong>PP viga = 25·0,30·0,65 = 4,875 ≈ 5,0 kN/m</strong>
+          <strong>PP laje = 3,5·4,0 = 14,0 kN/m | SC = 2,5·4,0 = 10,0 kN/m</strong>
+          <strong>q_tot = 5+14+10 = 29 kN/m (carga característica)</strong>
+          <strong>qd = 1,4·29 = 40,6 kN/m (ELU — cargas permanentes dominam)</strong>
+          <br>
+          <span class="comment">(c) CROSS — viga contínua 3 vãos:</span>
+          <strong>K_AB = K_BC = 4EI/L → FD depende dos vãos relativos (5m e 7m diferentes!)</strong>
+          <span class="comment">MEP_AB = qd·5²/12 = 84,6 kN·m | MEP_BC = qd·7²/12 = 165,8 kN·m</span>
+          <span class="comment">Calcular FD em B, C e distribuir em múltiplos ciclos até convergência</span>
+          <br>
+          <span class="comment">(d) FLEXÃO: usar M_B,neg e M_vão_BC,pos do Cross</span>
+          <span class="comment">(e) FLECHA vão central: calcular Ie com Mcr e momento de serviço</span>
+          <span class="comment">(f) PILAR: λ = le/i = 280/(60/√12) = 280/17,3 = 16,2 &lt; 35 → pilar curto → sem 2ª ordem local</span>
+          <strong>Nd/(Ac·fcd) = 2400000/(300·600·18,21) = 0,733 | Md/(Ac·fcd·h) = 0,020</strong>
+          <span class="comment">→ Ábaco: ρ ≈ 1,5% → As ≈ 27 cm² (6φ25 = 29,5 cm²)</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bibliography">
+    <h3>📚 Bibliografia do Módulo 3</h3>
+    <div class="bib-entry"><strong>ABNT NBR 6118:2023</strong> — <em>Projeto de estruturas de concreto — Procedimento</em>. Rio de Janeiro: ABNT. [Norma central obrigatória]</div>
+    <div class="bib-entry"><strong>LEONHARDT, F.; MÖNNIG, E.</strong> — <em>Construções de Concreto</em>, Vols. 1–4, Interciência. [Referência alemã clássica — física dos modelos]</div>
+    <div class="bib-entry"><strong>CARVALHO, R.C.; FIGUEIREDO FILHO, J.R.</strong> — <em>Cálculo e Detalhamento de Estruturas Usuais de Concreto Armado</em>, 4ª ed., EDUFSCar, 2014.</div>
+    <div class="bib-entry"><strong>PINHEIRO, L.M.; MUZARDO, C.D.; SANTOS, S.P.</strong> — <em>Estruturas de Concreto</em>, EESC-USP. [Apostila completa e gratuita]</div>
+    <div class="bib-entry"><strong>FUSCO, P.B.</strong> — <em>Técnica de Armar as Estruturas de Concreto</em>, 2ª ed., Pini, 2013.</div>
+    <div class="bib-entry"><strong>ACI 318-19</strong> — <em>Building Code Requirements for Structural Concrete</em>. American Concrete Institute, 2019.</div>
+    <div class="bib-entry"><strong>ABNT NBR 7480:2007</strong> — <em>Aço destinado a armaduras para estruturas de concreto armado</em>. ABNT.</div>
+  </div>
+
+  <div class="ornament">✦ ✦ ✦</div>
+  <p style="text-align:center; color:var(--muted); font-size:0.82rem; font-style:italic">Módulo 3 de 10 — Engenharia Estrutural: Do Básico ao Avançado<br>Próximo: Módulo 4 — Dimensionamento em Estruturas de Aço (NBR 8800:2008)</p>
+
+</div>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const t = document.querySelector(a.getAttribute('href'));
+      if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+</script>
+</body>
+</html>
